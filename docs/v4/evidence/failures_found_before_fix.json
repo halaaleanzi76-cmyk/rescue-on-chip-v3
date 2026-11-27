@@ -16,5 +16,35 @@
    "cause": "features (time to peak, wash-in slope) computed on unsmoothed curves; threshold set on easy development data",
    "fix": "temporal Gaussian smoothing (sigma = 1 frame) before feature extraction; threshold re-calibrated on DEVELOPMENT data (new freeze v4-frozen-2)"
   }
- ]
+ ],
+ "round2": {
+  "found_by": "TEST set 1 evaluation (seeds 50000-50519) with frozen v4-frozen-2 \u2014 results recorded in test_evaluation.json BEFORE these fixes",
+  "time_utc": "2026-11-27T22:37:47.530163+00:00",
+  "failures": [
+   {
+    "id": "T1",
+    "observed": "guardrail abstained on 28/60 clean impaired, 23/30 mixed-mechanism cases: 'incomplete contrast passage'",
+    "cause": "wash-out completeness was required in BOTH territories; delayed wash-out in the affected territory is itself the impairment signature",
+    "fix": "require complete passage in the REFERENCE territory (acquisition long enough) and a peak inside the window in the affected territory; truncated runs (both incomplete) still abstain"
+   },
+   {
+    "id": "T2",
+    "observed": "22/30 small-motion (2-5 px) cases abstained as out-of-distribution",
+    "cause": "integer-pixel phase correlation on contrast-changing frames left sub-pixel misregistration artefacts after subtraction",
+    "fix": "register on high-pass filtered frames against the mask with sub-pixel (parabolic) peak refinement"
+   },
+   {
+    "id": "T3",
+    "observed": "TPAI AUROC 0.992 vs \u0394TTP 1.000 on answerable test cases; TPAI did not outperform the simpler baseline",
+    "cause": "weights were derived on an easy development set (AUROC 1.0 for every metric) so they carried no information",
+    "fix": "add a harder DEVELOPMENT set (mild severity, high noise; seeds 20000+) and re-derive weights there; evaluate on a NEW test set (seeds 60000+)"
+   },
+   {
+    "id": "T4",
+    "observed": "21 'noise_low' test cases were labelled POSITIVE without impairment in the generator",
+    "cause": "evaluation-set labelling bug in synth_sets.py (not a system error)",
+    "fix": "expected outcome derived from generator truth; synth_sets fixed"
+   }
+  ]
+ }
 }

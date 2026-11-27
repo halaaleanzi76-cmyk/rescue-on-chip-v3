@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 CACHE = ROOT / "docs" / "v4" / "evidence" / "cache"
 EV = ROOT / "docs" / "v4" / "evidence"
 CFG = Path(__file__).resolve().parents[1] / "v4" / "config.json"
-FROZEN_SHA = "4985f581df8299ca19fca5975a72151295c4bfbad860edad18560303e7d00a70"
+FROZEN_SHA = "cf5dea4c2a4922affe51c561d3b77410a39fb43f4dca626a2824c05ef34455ac"
 
 
 def boot_ci(values, fn, n=2000, seed=1):
@@ -48,7 +48,7 @@ def method_outcome(method: str, c: dict, cfg: dict) -> dict:
     if method == "B":
         return {"outcome": "POSITIVE" if (s or 0) >= cfg["tpai_threshold"] else "NEGATIVE", "score": s, "reliability": None}
     c2 = copy.deepcopy(cfg)
-    c2["ood_max"] = 1e9; c2["ood_ok"] = 1e9
+    c2["ood_ok"] = 1e9; c2["ood_max"] = 2e9
     from v4 import guardrail
     g = guardrail.evaluate([], ext["times"], ext, tp, None, [], c2)
     if g["abstain"] or s is None:
@@ -88,7 +88,18 @@ def auroc(scores, labels):
 def main():
     assert hashlib.sha256(CFG.read_bytes()).hexdigest() == FROZEN_SHA, "configuration changed after the freeze"
     cfg = json.loads(CFG.read_text(encoding="utf-8"))
-    test = json.loads((CACHE / "test.json").read_text(encoding="utf-8"))
+    import sys
+    split = sys.argv[1] if len(sys.argv) > 1 else "test2"
+    test = json.loads((CACHE / f"{split}.json").read_text(encoding="utf-8"))
+    # LABEL CORRECTION (documented in 16_ADVERSARIAL_AUDIT.md): synth_sets assigned "POSITIVE" at random to some
+    # 'noise_low' cases that the generator never impaired. For answerable cases the expected outcome is now derived
+    # from the generator's own ground truth (impaired -> POSITIVE, else NEGATIVE). Unanswerable categories unchanged.
+    relabelled = 0
+    for c in test:
+        if c["expected"] != "ABSTAIN":
+            exp = "POSITIVE" if c["truth"]["impaired"] else "NEGATIVE"
+            relabelled += exp != c["expected"]
+            c["expected"] = exp
     rows = []
     for c in test:
         r = {"seed": c["seed"], "category": c["category"], "expected": c["expected"], "n_frames": c["n_frames"],
@@ -146,8 +157,9 @@ def main():
         rc.append({"reliability_threshold": rt, "coverage": len(iss) / len(rows), "selective_risk": wr / len(iss) if iss else 0.0})
     per_cat = {}
     for r in rows:
-        pc = per_cat.setdefault(r["category"], {"n": 0, "expected": r["expected"], "D_correct": 0, "D_abstain": 0, "D_wrong": 0, "B_wrong": 0})
-        pc["n"] += 1
+        pc = per_cat.setdefault(r["category"], {"n": 0, "n_expected_positive": 0, "n_expected_negative": 0, "n_expected_abstain": 0,
+                                                "D_correct": 0, "D_abstain": 0, "D_wrong": 0, "B_wrong": 0})
+        pc["n"] += 1; pc["n_expected_" + r["expected"].lower()] += 1
         if r["D_outcome"] == "ABSTAIN":
             pc["D_abstain"] += 1
         elif r["expected"] == "ABSTAIN" or r["D_outcome"] != r["expected"]:
@@ -157,7 +169,7 @@ def main():
         if r["expected"] == "ABSTAIN" or r["B_outcome"] != r["expected"]:
             pc["B_wrong"] += 1
     fails = [r for r in rows if r["D_outcome"] != "ABSTAIN" and (r["expected"] == "ABSTAIN" or r["D_outcome"] != r["expected"])]
-    out = {"frozen_config_sha256": FROZEN_SHA, "n_test": len(rows), "summary": summ, "discrimination_answerable": disc,
+    out = {"split": split, "frozen_config_sha256": FROZEN_SHA, "n_test": len(rows), "labels_corrected_from_generator_truth": relabelled, "summary": summ, "discrimination_answerable": disc,
            "discrimination_mild_vs_normal": disc_mild, "risk_coverage_D": rc, "per_category": per_cat,
            "n_confident_incorrect_D": len(fails), "failure_seeds_D": [(r["seed"], r["category"], r["expected"], r["D_outcome"]) for r in fails]}
     (EV / "test_evaluation.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
@@ -166,6 +178,7 @@ def main():
         print(names[s["method"]], {k: (round(v, 3) if isinstance(v, float) else v) for k, v in s.items() if k in ("coverage", "selective_risk", "confident_incorrect_rate", "sensitivity_issued", "specificity_issued", "unanswerable_correctly_abstained")})
     print("AUROC answerable:", {k: round(v["auroc"], 3) for k, v in disc.items()})
     print("AUROC mild vs normal:", {k: round(v, 3) for k, v in disc_mild.items()})
+    print("relabelled:", relabelled)
     print("per category:", json.dumps(per_cat))
 
 

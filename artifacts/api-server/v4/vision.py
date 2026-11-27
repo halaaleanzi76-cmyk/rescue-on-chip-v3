@@ -30,13 +30,26 @@ def otsu(x: np.ndarray, bins=256) -> float:
 
 
 def phase_shift(ref: np.ndarray, img: np.ndarray) -> tuple[float, float, float]:
-    """Translation (dy, dx) aligning img to ref via phase correlation, with peak sharpness as confidence."""
+    """Translation (dy, dx) aligning img to ref via phase correlation with sub-pixel parabolic peak refinement."""
     F = np.fft.fft2(ref - ref.mean()) * np.conj(np.fft.fft2(img - img.mean()))
     F /= np.abs(F) + 1e-9
     r = np.real(np.fft.ifft2(F))
     i = np.unravel_index(np.argmax(r), r.shape)
-    dy, dx = [((v + s // 2) % s) - s // 2 for v, s in zip(i, r.shape)]
+    sub = []
+    for ax in (0, 1):
+        n = r.shape[ax]
+        im = list(i); ip = list(i)
+        im[ax] = (i[ax] - 1) % n; ip[ax] = (i[ax] + 1) % n
+        y0, y1, y2 = r[tuple(im)], r[i], r[tuple(ip)]
+        den = y0 - 2 * y1 + y2
+        sub.append(0.5 * (y0 - y2) / den if abs(den) > 1e-12 else 0.0)
+    dy, dx = [((v + s // 2) % s) - s // 2 + o for v, s, o in zip(i, r.shape, sub)]
     return float(dy), float(dx), float(r.max() / (np.abs(r).mean() * r.size ** 0.5 + 1e-9))
+
+
+def highpass(img: np.ndarray) -> np.ndarray:
+    """Bone/edge structure for registration (suppresses slowly varying contrast and illumination)."""
+    return ndimage.gaussian_filter(img, 1.0) - ndimage.gaussian_filter(img, 6.0)
 
 
 def frangi(img: np.ndarray, sigmas=(1.0, 1.5, 2.5, 3.5), beta=0.5, c_frac=0.5) -> np.ndarray:
@@ -126,6 +139,7 @@ def seg_model():
         if p.exists():
             import joblib
             _MODEL = joblib.load(p)
+            _MODEL["model"].set_params(n_jobs=1)   # no thread fan-out at inference (memory)
         else:
             _MODEL = False
     return _MODEL
@@ -197,17 +211,18 @@ def extract(frames: np.ndarray, times: np.ndarray, max_preview=256, cfg_seg: dic
         return {"ok": False, "reason": "Fewer than 4 usable frames.", "quality": q}
     f, t = f[good], times[good]
     # 2. motion correction (rigid translation to the first usable frame)
-    ref = ndimage.gaussian_filter(f[0], 2)
+    ref = highpass(np.log(np.clip(f[0], 1, None)))
     shifts, conf = [], []
     for k in range(len(f)):
-        dy, dx, c = phase_shift(ref, ndimage.gaussian_filter(f[k], 2))
-        if max(abs(dy), abs(dx)) < 2:          # sub-2 px peaks are dominated by contrast changes, not motion
+        dy, dx, c = phase_shift(ref, highpass(np.log(np.clip(f[k], 1, None))))
+        if max(abs(dy), abs(dx)) < 0.5:        # below half a pixel: treat as no motion
             dy = dx = 0.0
         shifts.append((dy, dx)); conf.append(c)
         if dy or dx:
             f[k] = ndimage.shift(f[k], (dy, dx), order=1, mode="nearest")
     sh = np.array(shifts)
     q["max_shift_px"] = float(np.abs(sh).max()); q["motion_frames"] = int((np.abs(sh).max(1) > 0.5).sum())
+    q["registration"] = "sub-pixel phase correlation on high-pass log frames"
     # 3. opacification signal. Raw run: log-subtraction against a pre-contrast mask. Pre-subtracted run: darkening
     #    relative to a smooth local background (no mask frame exists).
     L = np.log(np.clip(f, 1, None))

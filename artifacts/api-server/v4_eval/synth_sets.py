@@ -26,7 +26,7 @@ MECHS = ["viscosity", "constriction", "obstruction", "mixed"]
 
 def specs(split: str):
     from v4_synth.generator import CaseSpec
-    base = {"dev": 10000, "test": 50000, "blind": 90000}[split]
+    base = {"dev": 10000, "devhard": 20000, "test": 50000, "test2": 60000, "blind": 90000}[split]
     rng = np.random.default_rng(base)
     out = []
     k = 0
@@ -52,7 +52,12 @@ def specs(split: str):
         for _ in range(10): add("ood", "ABSTAIN", ood=str(rng.choice(["noise", "texture", "blank"])))
         for _ in range(10): add("corrupted", "ABSTAIN", corrupted=True)
         return out
-    n = {"test": 1, "blind": 0}[split]
+    if split == "devhard":
+        for _ in range(60): add("mild_impaired", "POSITIVE", **nuis(), **imp(sev=float(rng.uniform(0.10, 0.35))))
+        for _ in range(40): add("normal_noisy", "NEGATIVE", noise=float(rng.uniform(2, 8)), contrast=float(rng.uniform(0.5, 1.2)))
+        for _ in range(30): add("motion_small", "NEGATIVE", motion_px=float(rng.uniform(2, 5)))
+        for _ in range(30): add("impaired_noisy", "POSITIVE", noise=float(rng.uniform(2, 8)), **imp())
+        return out
     if split == "blind":
         for _ in range(8): add("clean_normal", "NEGATIVE", **nuis())
         for _ in range(8): add("clean_impaired", "POSITIVE", **nuis(), **imp())
@@ -63,7 +68,9 @@ def specs(split: str):
         return out
     for _ in range(60): add("clean_normal", "NEGATIVE", **nuis())
     for _ in range(60): add("clean_impaired", "POSITIVE", **nuis(), **imp())
-    for _ in range(40): add("noise_low", "NEGATIVE" if rng.random() < 0.5 else "POSITIVE", noise=float(rng.uniform(0.3, 0.7)))
+    for _ in range(40):
+        pos = bool(rng.random() < 0.5)
+        add("noise_low", "POSITIVE" if pos else "NEGATIVE", noise=float(rng.uniform(0.3, 0.7)), **(imp() if pos else {}))
     for _ in range(40):
         pos = bool(rng.random() < 0.5)
         add("noise_high", "POSITIVE" if pos else "NEGATIVE", noise=float(rng.uniform(4, 10)), **(imp() if pos else {}))
@@ -105,7 +112,7 @@ def stage1(split: str):
     CACHE.mkdir(parents=True, exist_ok=True)
     items = specs(split)
     t0 = time.time()
-    with ProcessPoolExecutor(max_workers=7) as ex:
+    with ProcessPoolExecutor(max_workers=3) as ex:
         res = list(ex.map(_run, items, chunksize=2))
     (CACHE / f"{split}.json").write_text(json.dumps(res), encoding="utf-8")
     print(split, len(res), "cases", round(time.time() - t0, 1), "s")

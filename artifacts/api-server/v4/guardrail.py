@@ -67,18 +67,21 @@ def evaluate(seq_issues, times, ext: dict, tp: dict | None, ref_ok: bool | None,
         reasons.append(f"Low contrast-to-noise ratio ({q['snr']:.1f}).")
     if q["snr"] < cfg["snr_bad"]:
         hard.append("Contrast-to-noise ratio too low.")
-    wo = []
+    # Passage: the REFERENCE territory must complete its passage (acquisition long enough); the affected territory may
+    # wash out late (that delay is the finding) but its peak must lie inside the window so timing is not censored.
+    wref, peak_ok = 0.0, False
     if tp:
-        for side in ("left", "right"):
-            w = tp["features"][side]["WO"]
-            if w is not None:
-                wo.append(w)
-    wmin = min(wo) if wo else 0.0
-    sub["passage"] = float(np.clip((wmin - 0.1) / (cfg["min_washout"] - 0.1 + 1e-9), 0, 1))
-    if wmin < cfg["min_washout"]:
-        reasons.append("Incomplete contrast passage: the acquisition ends before wash-out.")
-        if wmin < cfg["min_washout"] * 0.5:
-            hard.append("Contrast passage is incomplete; timing features are unreliable.")
+        aff = tp["affected_side"]; ref = "right" if aff == "left" else "left"
+        wref = tp["features"][ref]["WO"] if tp["features"][ref]["WO"] is not None else 0.0
+        ta, tend = tp["features"][aff]["TTP"], float(t[-1]) if n else 0.0
+        peak_ok = ta is not None and ta <= tend - 2 * med
+    sub["passage"] = float(np.clip((wref - 0.1) / (cfg["min_washout"] - 0.1 + 1e-9), 0, 1))
+    if wref < cfg["min_washout"]:
+        reasons.append("Incomplete contrast passage in the reference territory: the acquisition ends before wash-out.")
+        if wref < cfg["min_washout"] * 0.5:
+            hard.append("Acquisition too short: contrast has not passed through the reference territory.")
+    if tp and not peak_ok:
+        hard.append("Peak opacification of the affected territory is not inside the acquisition window (timing censored).")
     vf_ok = cfg["vessel_fraction"][0] <= q["vessel_fraction"] <= cfg["vessel_fraction"][1]
     sub["segment"] = float(np.clip((q["seg_stability_dice"] - 0.5) / 0.4, 0, 1)) * (1.0 if vf_ok else 0.3)
     if q["seg_stability_dice"] < 0.7:

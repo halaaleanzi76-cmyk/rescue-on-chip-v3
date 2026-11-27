@@ -53,13 +53,15 @@ def risk_cov(cases, outs):
 
 def main():
     dev = json.loads((CACHE / "dev.json").read_text(encoding="utf-8"))
+    hard = json.loads((CACHE / "devhard.json").read_text(encoding="utf-8")) if (CACHE / "devhard.json").exists() else []
     cfg = json.loads(CFG.read_text(encoding="utf-8"))
     cfg["tpai_weights"] = {k: 1.0 for k in COMPS}
     clean = [c for c in dev if c["category"] in ("clean_normal", "clean_impaired") and c["ext"]["ok"]]
-    labels = [c["expected"] == "POSITIVE" for c in clean]
+    weight_set = clean + [c for c in hard if c["ext"]["ok"]]          # weights/threshold: easy + hard development data
+    labels = [c["expected"] == "POSITIVE" for c in weight_set]
     # 1. TPAI component effect sizes (Cohen's d) on development data -> weights
     comps = {k: [] for k in COMPS}
-    for c in clean:
+    for c in weight_set:
         tp = tpai.compute(np.array(c["ext"]["times"]), c["ext"]["curves"], cfg)
         for k in COMPS:
             comps[k].append(tp["components"][k] if tp["components"][k] is not None else np.nan)
@@ -72,14 +74,14 @@ def main():
     w = {k: max(eff[k], 0.0) for k in COMPS}
     tot = sum(w.values()) or 1.0
     cfg["tpai_weights"] = {k: round(w[k] / tot, 4) for k in COMPS}
-    tp_scores = [tpai.compute(np.array(c["ext"]["times"]), c["ext"]["curves"], cfg)["tpai"] for c in clean]
+    tp_scores = [tpai.compute(np.array(c["ext"]["times"]), c["ext"]["curves"], cfg)["tpai"] for c in weight_set]
     tp_scores = [s if s is not None else 0.0 for s in tp_scores]
     j, thr = youden(tp_scores, labels)
     cfg["tpai_threshold"] = round(thr, 4)
     # simple baselines (same development data)
     base = {}
     for key in ("delta_ttp_s", "delta_arrival_s", "log_auc_ratio", "delta_mtt_s"):
-        vals = [tpai.simple_metrics(np.array(c["ext"]["times"]), c["ext"]["curves"])[key] for c in clean]
+        vals = [tpai.simple_metrics(np.array(c["ext"]["times"]), c["ext"]["curves"])[key] for c in weight_set]
         vals = [v if v is not None else 0.0 for v in vals]
         jj, tt = youden(vals, labels)
         base[key] = {"threshold": tt, "youden_j_dev": jj, "auroc_dev": auroc(vals, labels)}
@@ -95,13 +97,13 @@ def main():
     grid = []
     for rt in range(30, 91, 5):
         c2 = copy.deepcopy(cfg); c2["reliability_threshold"] = rt
-        r = risk_cov(dev, outcomes(dev, c2))
+        r = risk_cov(dev + hard, outcomes(dev + hard, c2))
         grid.append({"reliability_threshold": rt, **r})
     ok = [g for g in grid if g["selective_risk"] <= 0.05]
     pick = max(ok, key=lambda g: g["coverage"]) if ok else min(grid, key=lambda g: g["selective_risk"])
     cfg["reliability_threshold"] = pick["reliability_threshold"]
-    cfg["version"] = "v4-frozen-2"
-    cfg["status"] = "FROZEN — calibrated on development data only (seeds 10000–19999 synthetic); test/blind not used"
+    cfg["version"] = "v4-frozen-3"
+    cfg["status"] = "FROZEN — calibrated on development data only (synthetic seeds 10000–19999 + 20000–29999); test2/blind not used"
     cfg["baseline_thresholds"] = {k: v["threshold"] for k, v in base.items()}
     CFG.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
     sha = hashlib.sha256(CFG.read_bytes()).hexdigest()
