@@ -1,0 +1,15 @@
+{
+ "verdicts": {
+  "C": "PASS",
+  "B": "PASS",
+  "B_FF": "INCONCLUSIVE",
+  "causal": "INCONCLUSIVE",
+  "overall": "INCONCLUSIVE"
+ },
+ "causal_rmse_reduction_vs_B": [
+  0.006073357552751625,
+  0.018592924823889672,
+  0.0010028273319175097
+ ],
+ "model_version": "cdeltar-0.1.0"
+}
