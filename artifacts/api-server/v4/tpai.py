@@ -31,6 +31,9 @@ def load_config() -> dict:
 
 def features(t: np.ndarray, c: np.ndarray) -> dict:
     t, c = np.asarray(t, float), np.asarray(c, float)
+    if c.size >= 5:                       # temporal smoothing (sigma = 1 frame) — added after Experiment B finding B2
+        from scipy.ndimage import gaussian_filter1d
+        c = gaussian_filter1d(c, 1.0, mode="nearest")
     c = c - np.median(c[:2])
     P = float(c.max()) if c.size else 0.0
     out = {"P": P, "TTP": None, "AT": None, "WIS": None, "AUC": None, "MTT": None, "WO": None}
@@ -97,8 +100,10 @@ def reference_validity(t, curves: dict, aff: str, q: dict, cfg: dict | None = No
     reasons = []
     fr = features(t, territory_curve(curves, ref)); fa = features(t, territory_curve(curves, aff))
     noise = q.get("noise_sd", 1.0) + 1e-9
-    if fr["P"] / noise < cfg["ref_min_snr"]:
-        reasons.append("Reference territory is not adequately opacified (contralateral filling absent or too faint).")
+    # Both territories must be opacified: a non-filling territory (occlusion, one-sided injection) has no valid
+    # comparison and is not a no-reflow pattern (fix for Experiment B finding B1).
+    if min(fr["P"], fa["P"]) / noise < cfg["ref_min_snr"] or fr["TTP"] is None or fa["TTP"] is None:
+        reasons.append("One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison.")
     va, vr = curves[aff]["vessel_px"], curves[ref]["vessel_px"]
     ratio = (va + 1) / (vr + 1)
     if not (cfg["ref_area_ratio"][0] <= ratio <= cfg["ref_area_ratio"][1]):

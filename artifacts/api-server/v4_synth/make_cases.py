@@ -17,7 +17,7 @@ SPECS = {
     "case1": ("No substantial abnormality", CaseSpec(seed=101), None),
     "case2": ("Suspected perfusion impairment (left territory)", CaseSpec(seed=202, impaired=True, side="left", mechanism="obstruction", severity=0.8), None),
     "case3": ("Low-quality acquisition (truncated run + motion)", CaseSpec(seed=303, truncate_at=12, motion_px=9.0), None),
-    "case4": ("Controlled mechanism simulation with independent evidence", CaseSpec(seed=404, impaired=True, side="right", mechanism="viscosity", severity=0.8),
+    "case4": ("Controlled mechanism simulation with independent evidence", CaseSpec(seed=404, impaired=True, side="right", mechanism="viscosity", severity=0.45),
               {"relative_blood_viscosity": 1.45, "crossover_recovery_ratio": 1.35,
                "note": "SYNTHETIC independent evidence (simulated laboratory viscosity + Rescue-on-Chip crossover assay)"}),
 }

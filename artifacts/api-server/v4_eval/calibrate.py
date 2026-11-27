@@ -100,7 +100,7 @@ def main():
     ok = [g for g in grid if g["selective_risk"] <= 0.05]
     pick = max(ok, key=lambda g: g["coverage"]) if ok else min(grid, key=lambda g: g["selective_risk"])
     cfg["reliability_threshold"] = pick["reliability_threshold"]
-    cfg["version"] = "v4-frozen-1"
+    cfg["version"] = "v4-frozen-2"
     cfg["status"] = "FROZEN — calibrated on development data only (seeds 10000–19999 synthetic); test/blind not used"
     cfg["baseline_thresholds"] = {k: v["threshold"] for k, v in base.items()}
     CFG.write_text(json.dumps(cfg, indent=1), encoding="utf-8")

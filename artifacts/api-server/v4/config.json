@@ -1,14 +1,14 @@
 {
- "version": "v4-frozen-1",
+ "version": "v4-frozen-2",
  "status": "FROZEN \u2014 calibrated on development data only (seeds 10000\u201319999 synthetic); test/blind not used",
  "tpai_weights": {
-  "d1_ttp": 0.2133,
-  "d2_arrival": 0.2865,
-  "d3_auc": 0.1729,
-  "d4_washin": 0.1942,
-  "d5_mtt": 0.133
+  "d1_ttp": 0.2137,
+  "d2_arrival": 0.2864,
+  "d3_auc": 0.1732,
+  "d4_washin": 0.1926,
+  "d5_mtt": 0.134
  },
- "tpai_threshold": 0.1423,
+ "tpai_threshold": 0.1416,
  "ref_min_snr": 3.0,
  "ref_area_ratio": [
   0.4,
@@ -70,9 +70,9 @@
  "mech_crossover_min": 1.15,
  "mech_crossover_vessel_max": 1.05,
  "baseline_thresholds": {
-  "delta_ttp_s": 0.267773881088873,
-  "delta_arrival_s": 0.25992030613042916,
-  "log_auc_ratio": 0.08093832303105436,
-  "delta_mtt_s": 0.02372179475324865
+  "delta_ttp_s": 0.2975729199804782,
+  "delta_arrival_s": 0.2586265018748648,
+  "log_auc_ratio": 0.08059972597156716,
+  "delta_mtt_s": 0.026156483294029975
  }
 }

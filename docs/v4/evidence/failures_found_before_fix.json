@@ -1,0 +1,20 @@
+{
+ "found_by": "Experiment B (controlled curves, frozen config v4-frozen-1) \u2014 before any TEST-set evaluation was run",
+ "time_utc": "2026-11-27T22:22:20.166946+00:00",
+ "failures": [
+  {
+   "id": "B1",
+   "check": "invalid_reference_detected",
+   "observed": "a territory with NO opacification was labelled 'affected' and the opacified side was accepted as reference",
+   "cause": "affected-side rule fell back to AUC comparison with missing features; reference validity only checked the reference side",
+   "fix": "reference validity now requires BOTH territories to be adequately opacified (peak SNR) and both peaks to be defined"
+  },
+  {
+   "id": "B2",
+   "check": "noise_only_stays_below_threshold",
+   "observed": "curve noise SD 2 % of peak produced TPAI 0.151 > threshold 0.142 (false positive)",
+   "cause": "features (time to peak, wash-in slope) computed on unsmoothed curves; threshold set on easy development data",
+   "fix": "temporal Gaussian smoothing (sigma = 1 frame) before feature extraction; threshold re-calibrated on DEVELOPMENT data (new freeze v4-frozen-2)"
+  }
+ ]
+}

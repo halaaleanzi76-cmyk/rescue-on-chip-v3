@@ -1,0 +1,254 @@
+{
+ "checks": {
+  "symmetric_tpai_near_zero": true,
+  "monotone_in_delay": true,
+  "monotone_in_signal_loss": true,
+  "monotone_in_transit": true,
+  "always_in_0_1": true,
+  "invalid_reference_detected": true,
+  "noise_only_stays_below_threshold_at_sd_0.05": false
+ },
+ "rows": [
+  {
+   "group": "symmetric",
+   "param": 0,
+   "tpai": 0.0,
+   "affected": "right",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "delayed_arrival_s",
+   "param": 0,
+   "tpai": 0.0,
+   "affected": "right",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "delayed_arrival_s",
+   "param": 0.25,
+   "tpai": 0.10355618646271159,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "delayed_arrival_s",
+   "param": 0.5,
+   "tpai": 0.19710979710371135,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "delayed_arrival_s",
+   "param": 1.0,
+   "tpai": 0.35787922832031116,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "delayed_arrival_s",
+   "param": 1.5,
+   "tpai": 0.4888190095905045,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "delayed_arrival_s",
+   "param": 2.0,
+   "tpai": 0.5952805432142554,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "delayed_arrival_s",
+   "param": 3.0,
+   "tpai": 0.7515872712534206,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "reduced_signal_fraction",
+   "param": 1.0,
+   "tpai": 0.0,
+   "affected": "right",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "reduced_signal_fraction",
+   "param": 0.85,
+   "tpai": 0.08220017470850705,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "reduced_signal_fraction",
+   "param": 0.7,
+   "tpai": 0.1715921650631117,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "reduced_signal_fraction",
+   "param": 0.5,
+   "tpai": 0.3063838598391323,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "reduced_signal_fraction",
+   "param": 0.3,
+   "tpai": 0.4703005765624415,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "prolonged_transit_s",
+   "param": 2.5,
+   "tpai": 0.0,
+   "affected": "right",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "prolonged_transit_s",
+   "param": 3.0,
+   "tpai": 0.04733828554958286,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "prolonged_transit_s",
+   "param": 3.5,
+   "tpai": 0.08502675203026133,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "prolonged_transit_s",
+   "param": 4.5,
+   "tpai": 0.1415413727432031,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "prolonged_transit_s",
+   "param": 6.0,
+   "tpai": 0.19746180116725143,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "incomplete_passage",
+   "param": "truncated wash-out (MTT 30 s)",
+   "tpai": 0.0,
+   "affected": "right",
+   "missing": [],
+   "reference_valid": false,
+   "reason": "Contrast has not washed out of the reference territory within the acquisition."
+  },
+  {
+   "group": "noise_sd",
+   "param": 0.0,
+   "tpai": 0.0,
+   "affected": "right",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "noise_sd",
+   "param": 0.02,
+   "tpai": 0.11881528960251253,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "noise_sd",
+   "param": 0.05,
+   "tpai": 0.17882841460584653,
+   "affected": "right",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "noise_sd",
+   "param": 0.1,
+   "tpai": 0.19266521275896065,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "noise_sd",
+   "param": 0.2,
+   "tpai": 0.4383443107721354,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  },
+  {
+   "group": "invalid_reference",
+   "param": "contralateral flat",
+   "tpai": null,
+   "affected": "right",
+   "missing": [
+    "d1_ttp",
+    "d2_arrival",
+    "d3_auc",
+    "d4_washin",
+    "d5_mtt"
+   ],
+   "reference_valid": false,
+   "reason": "One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison."
+  },
+  {
+   "group": "ambiguous",
+   "param": "delay 0.5 s + amplitude 0.9",
+   "tpai": 0.24053846274753332,
+   "affected": "left",
+   "missing": [],
+   "reference_valid": true,
+   "reason": ""
+  }
+ ],
+ "threshold": 0.1416
+}

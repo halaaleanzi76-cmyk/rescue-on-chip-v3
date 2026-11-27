@@ -1,44 +1,44 @@
 {
- "config_sha256": "d7655695f246dc47c3f98ed9a8ad78c6121db5818027c6e8425344450e105c26",
+ "config_sha256": "4985f581df8299ca19fca5975a72151295c4bfbad860edad18560303e7d00a70",
  "n_dev_cases": 340,
  "n_dev_clean": 240,
  "cohens_d": {
-  "d1_ttp": 2.630180050883024,
-  "d2_arrival": 3.5328981537769675,
-  "d3_auc": 2.1324238621871507,
-  "d4_washin": 2.3949592091183742,
-  "d5_mtt": 1.6401376977968256
+  "d1_ttp": 2.632766581576346,
+  "d2_arrival": 3.5280114154636677,
+  "d3_auc": 2.133911029663949,
+  "d4_washin": 2.3723109847851407,
+  "d5_mtt": 1.6502440869632315
  },
  "weights": {
-  "d1_ttp": 0.2133,
-  "d2_arrival": 0.2865,
-  "d3_auc": 0.1729,
-  "d4_washin": 0.1942,
-  "d5_mtt": 0.133
+  "d1_ttp": 0.2137,
+  "d2_arrival": 0.2864,
+  "d3_auc": 0.1732,
+  "d4_washin": 0.1926,
+  "d5_mtt": 0.134
  },
- "tpai_threshold": 0.1423,
+ "tpai_threshold": 0.1416,
  "tpai_youden_j_dev": 1.0,
  "tpai_auroc_dev": 1.0,
  "baselines_dev": {
   "delta_ttp_s": {
-   "threshold": 0.267773881088873,
+   "threshold": 0.2975729199804782,
    "youden_j_dev": 1.0,
    "auroc_dev": 1.0
   },
   "delta_arrival_s": {
-   "threshold": 0.25992030613042916,
+   "threshold": 0.2586265018748648,
    "youden_j_dev": 1.0,
    "auroc_dev": 1.0
   },
   "log_auc_ratio": {
-   "threshold": 0.08093832303105436,
+   "threshold": 0.08059972597156716,
    "youden_j_dev": 0.9666666666666668,
-   "auroc_dev": 0.9897222222222222
+   "auroc_dev": 0.9888194444444445
   },
   "delta_mtt_s": {
-   "threshold": 0.02372179475324865,
-   "youden_j_dev": 0.8916666666666666,
-   "auroc_dev": 0.9715972222222222
+   "threshold": 0.026156483294029975,
+   "youden_j_dev": 0.8999999999999999,
+   "auroc_dev": 0.9625694444444445
   }
  },
  "ood": {
@@ -48,81 +48,81 @@
  "reliability_grid_dev": [
   {
    "reliability_threshold": 30,
-   "coverage": 0.5970588235294118,
-   "selective_risk": 0.009852216748768473,
-   "confident_incorrect_rate": 0.0058823529411764705
+   "coverage": 0.5852941176470589,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 35,
-   "coverage": 0.5970588235294118,
-   "selective_risk": 0.009852216748768473,
-   "confident_incorrect_rate": 0.0058823529411764705
+   "coverage": 0.5852941176470589,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 40,
-   "coverage": 0.5970588235294118,
-   "selective_risk": 0.009852216748768473,
-   "confident_incorrect_rate": 0.0058823529411764705
+   "coverage": 0.5852941176470589,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 45,
-   "coverage": 0.5970588235294118,
-   "selective_risk": 0.009852216748768473,
-   "confident_incorrect_rate": 0.0058823529411764705
+   "coverage": 0.5852941176470589,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 50,
-   "coverage": 0.5970588235294118,
-   "selective_risk": 0.009852216748768473,
-   "confident_incorrect_rate": 0.0058823529411764705
+   "coverage": 0.5852941176470589,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 55,
-   "coverage": 0.5941176470588235,
-   "selective_risk": 0.0049504950495049506,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "coverage": 0.5823529411764706,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 60,
-   "coverage": 0.5941176470588235,
-   "selective_risk": 0.0049504950495049506,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "coverage": 0.5823529411764706,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 65,
-   "coverage": 0.5941176470588235,
-   "selective_risk": 0.0049504950495049506,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "coverage": 0.5823529411764706,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 70,
-   "coverage": 0.5941176470588235,
-   "selective_risk": 0.0049504950495049506,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "coverage": 0.5823529411764706,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 75,
-   "coverage": 0.5911764705882353,
-   "selective_risk": 0.004975124378109453,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "coverage": 0.5794117647058824,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 80,
-   "coverage": 0.5911764705882353,
-   "selective_risk": 0.004975124378109453,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "coverage": 0.5764705882352941,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 85,
    "coverage": 0.5647058823529412,
-   "selective_risk": 0.005208333333333333,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   },
   {
    "reliability_threshold": 90,
-   "coverage": 0.5088235294117647,
-   "selective_risk": 0.005780346820809248,
-   "confident_incorrect_rate": 0.0029411764705882353
+   "coverage": 0.5058823529411764,
+   "selective_risk": 0.0,
+   "confident_incorrect_rate": 0.0
   }
  ],
  "reliability_threshold": 30
