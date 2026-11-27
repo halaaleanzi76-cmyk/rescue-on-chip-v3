@@ -1,0 +1,52 @@
+{
+ "n_train_pixels": 540000,
+ "fit_seconds": 6.748342514038086,
+ "threshold_table": [
+  {
+   "threshold": 0.3,
+   "val_dice_mean": 0.5553701514062163
+  },
+  {
+   "threshold": 0.35,
+   "val_dice_mean": 0.6036152628147178
+  },
+  {
+   "threshold": 0.4,
+   "val_dice_mean": 0.6379185942356447
+  },
+  {
+   "threshold": 0.45,
+   "val_dice_mean": 0.6567330865650927
+  },
+  {
+   "threshold": 0.5,
+   "val_dice_mean": 0.6670824091079728
+  },
+  {
+   "threshold": 0.55,
+   "val_dice_mean": 0.671216463973479
+  },
+  {
+   "threshold": 0.6,
+   "val_dice_mean": 0.6696057793560836
+  },
+  {
+   "threshold": 0.65,
+   "val_dice_mean": 0.6612109125368877
+  },
+  {
+   "threshold": 0.7,
+   "val_dice_mean": 0.645188074475161
+  },
+  {
+   "threshold": 0.75,
+   "val_dice_mean": 0.6214569899743531
+  },
+  {
+   "threshold": 0.8,
+   "val_dice_mean": 0.5872848084020654
+  }
+ ],
+ "chosen_threshold": 0.5499999999999999,
+ "val_dice_at_threshold": 0.671216463973479
+}

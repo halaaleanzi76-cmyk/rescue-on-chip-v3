@@ -1,0 +1,286 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Play, Pause, Upload, Loader2, Activity, FlaskConical, ShieldCheck, Clock, Info } from 'lucide-react';
+import { usePageTitle } from '@/components/shell';
+import { useI18n, type MessageKey } from '@/lib/i18n';
+import { apiJson } from '@/lib/auth';
+import { cn } from '@/lib/utils';
+
+type Preview = { raw: string[]; processed: string[]; overlay: string; ttp_map: string; roi_box: Record<string, number[]>; width: number; height: number; ttp_range_s: number[] };
+type Result = {
+  color: 'GREEN' | 'RED' | 'YELLOW' | 'GRAY'; headline: string; imaging_finding: string; outcome?: string;
+  tpai: number | null; tpai_threshold?: number; reliability: number; abstain: boolean; abstain_reasons: string[]; warnings: string[];
+  affected_territory: string | null; mechanism: { hypothesis: string; supported: boolean; reason: string };
+  estimated_relative_flow: number | null; timing_ms?: Record<string, number>; preview?: Preview | null; data_type?: string;
+  input?: { frames: number; size: number[] };
+};
+type Sim = {
+  baseline_flow_ul_min: number; simulated_flow_ul_min: number; normal_flow_ul_min: number; relative_improvement: number;
+  uncertainty_range: number[]; per_mechanism: Record<string, { relative_improvement: number; range: number[] }>;
+  assumptions: string[]; parameter_status: Record<string, string>;
+};
+type CaseInfo = { id: string; title: string; data_type: string; evidence: Record<string, number | string> | null };
+
+const COLORS: Record<string, { bg: string; ring: string; text: string; dot: string }> = {
+  GREEN: { bg: 'bg-[#E8F6EE]', ring: 'ring-[#1E8E4E]/40', text: 'text-[#14653A]', dot: 'bg-[#1E8E4E]' },
+  RED: { bg: 'bg-[#FBEBEA]', ring: 'ring-[#C0392B]/40', text: 'text-[#962D22]', dot: 'bg-[#C0392B]' },
+  YELLOW: { bg: 'bg-[#FDF5DE]', ring: 'ring-[#D4A017]/50', text: 'text-[#8A6508]', dot: 'bg-[#D4A017]' },
+  GRAY: { bg: 'bg-[#EEF1F4]', ring: 'ring-[#6B7C8F]/40', text: 'text-[#3B4C5E]', dot: 'bg-[#6B7C8F]' },
+};
+
+function toB64(buf: ArrayBuffer) {
+  let s = ''; const b = new Uint8Array(buf);
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function Viewer({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string }) {
+  const p = r?.preview;
+  const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [mode, setMode] = useState<'raw' | 'processed'>('processed');
+  const [showV, setShowV] = useState(true);
+  const [showT, setShowT] = useState(false);
+  const [showR, setShowR] = useState(true);
+  const n = p ? p.raw.length : 0;
+  useEffect(() => { setI(0); setPlaying(true); }, [p]);
+  useEffect(() => {
+    if (!playing || !n) return;
+    const id = setInterval(() => setI((x) => (x + 1) % n), 220);
+    return () => clearInterval(id);
+  }, [playing, n]);
+  if (!p) return (
+    <div className="aspect-square w-full rounded-2xl border border-dashed bg-[#0E1B2A] grid place-items-center text-sm text-[#9FB3C8] p-6 text-center" data-testid="viewer-empty">{t('v4.empty')}</div>
+  );
+  const frame = (mode === 'raw' ? p.raw : p.processed)[Math.min(i, n - 1)];
+  return (
+    <div className="space-y-2" data-testid="viewer">
+      <div className="relative w-full aspect-square overflow-hidden rounded-2xl bg-black" style={{ direction: 'ltr' }}>
+        <img src={`data:image/png;base64,${frame}`} alt={t('v4.viewer')} className="absolute inset-0 h-full w-full object-contain [image-rendering:auto]" data-testid="viewer-frame" />
+        {showT && <img src={`data:image/png;base64,${p.ttp_map}`} alt="" className="absolute inset-0 h-full w-full object-contain opacity-90" data-testid="overlay-ttp" />}
+        {showV && <img src={`data:image/png;base64,${p.overlay}`} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 mix-blend-screen" data-testid="overlay-vessels" />}
+        {showR && (
+          <svg viewBox={`0 0 ${p.width} ${p.height}`} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet">
+            {Object.entries(p.roi_box).map(([side, b]) => (
+              <g key={side}>
+                <rect x={b[0]} y={b[1]} width={b[2] - b[0]} height={b[3] - b[1]} fill="none"
+                  stroke={r?.affected_territory === side ? '#F5B041' : '#24B6B7'} strokeWidth={r?.affected_territory === side ? 2 : 1} strokeDasharray={r?.affected_territory === side ? '0' : '4 3'} />
+                <text x={b[0] + 3} y={b[1] + 10} fontSize="9" fill={r?.affected_territory === side ? '#F5B041' : '#7FD8D9'}>{side === 'left' ? 'L' : 'R'}</text>
+              </g>
+            ))}
+          </svg>
+        )}
+        <span className="absolute top-2 start-2 rounded bg-black/60 px-2 py-0.5 text-[10px] text-white">{r?.data_type}</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onClick={() => setPlaying((x) => !x)} data-testid="button-play" className="inline-flex items-center gap-1 rounded-full bg-[#10243A] px-3 py-1.5 text-white">
+          {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{playing ? t('v4.pause') : t('v4.play')}
+        </button>
+        <input type="range" min={0} max={Math.max(0, n - 1)} value={i} onChange={(e) => { setPlaying(false); setI(Number(e.target.value)); }} className="flex-1 min-w-[120px] accent-[#087F8C]" aria-label={t('v4.frame', { n: i + 1, t: n })} data-testid="frame-slider" />
+        <span className="font-num text-muted-foreground" data-testid="frame-label">{t('v4.frame', { n: i + 1, t: n })}</span>
+      </div>
+      <div className="flex flex-wrap gap-1.5 text-xs">
+        {(['raw', 'processed'] as const).map((m) => (
+          <button key={m} type="button" onClick={() => setMode(m)} data-testid={`toggle-${m}`}
+            className={cn('rounded-full border px-3 py-1', mode === m ? 'bg-[#087F8C] text-white border-[#087F8C]' : 'bg-white')}>{t(m === 'raw' ? 'v4.original' : 'v4.processed')}</button>
+        ))}
+        {[['v4.vessels', showV, setShowV, 'vessels'], ['v4.ttp', showT, setShowT, 'ttp'], ['v4.roi', showR, setShowR, 'roi']].map(([k, v, s, id]) => (
+          <button key={id as string} type="button" onClick={() => (s as (x: boolean) => void)(!(v as boolean))} data-testid={`toggle-${id}`}
+            className={cn('rounded-full border px-3 py-1', v ? 'bg-[#E6F4F5] border-[#087F8C] text-[#087F8C]' : 'bg-white')}>{t(k as MessageKey)}</button>
+        ))}
+      </div>
+      {showT && <div className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="h-2 w-28 rounded" style={{ background: 'linear-gradient(90deg,#087F8C,#24B6B7,#F5C842,#E87828,#C2410C)' }} />{t('v4.ttpLegend')}</div>}
+      <p className="text-[11px] text-muted-foreground">{t('v4.vesselNote')}</p>
+    </div>
+  );
+}
+
+function ResultCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string }) {
+  if (!r) return <div className="rounded-2xl border bg-white p-6 text-sm text-muted-foreground">{t('v4.empty')}</div>;
+  const c = COLORS[r.color];
+  const interp: MessageKey = r.color === 'GRAY' ? (r.abstain ? 'v4.interp.GRAYabstain' : 'v4.interp.GRAYimpaired') : (`v4.interp.${r.color}` as MessageKey);
+  return (
+    <div className={cn('rounded-2xl p-5 ring-2', c.bg, c.ring)} data-testid="result-card" data-color={r.color}>
+      <div className="flex items-center gap-3">
+        <span className={cn('h-5 w-5 rounded-full shrink-0', c.dot)} />
+        <div className={cn('text-xs font-bold tracking-wide', c.text)} data-testid="result-color">{r.color} · {t(`v4.c.${r.color}` as MessageKey)}</div>
+      </div>
+      <h2 className="mt-2 text-xl md:text-2xl font-extrabold text-[#10243A] leading-snug" data-testid="result-headline">{r.headline}</h2>
+      <p className="mt-1 text-sm text-[#3B5268]">{t(interp)}</p>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="rounded-xl bg-white/80 p-3">
+          <div className="text-[11px] text-muted-foreground flex items-center gap-1"><Activity className="h-3.5 w-3.5" />{t('v4.tpai')}</div>
+          <div className="font-num text-2xl font-bold text-[#10243A]" data-testid="result-tpai">{r.tpai == null ? '—' : r.tpai.toFixed(2)}</div>
+          {r.tpai_threshold != null && <div className="text-[10px] text-muted-foreground">{t('v4.threshold', { t: r.tpai_threshold.toFixed(2) })}</div>}
+        </div>
+        <div className="rounded-xl bg-white/80 p-3">
+          <div className="text-[11px] text-muted-foreground flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5" />{t('v4.reliability')}</div>
+          <div className="font-num text-2xl font-bold text-[#10243A]" data-testid="result-reliability">{Math.round(r.reliability)}<span className="text-sm text-muted-foreground">/100</span></div>
+          <div className="mt-1 h-1.5 rounded bg-[#E2EAF0]"><div className="h-1.5 rounded bg-[#087F8C]" style={{ width: `${Math.max(2, r.reliability)}%` }} /></div>
+        </div>
+      </div>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        <dt className="text-muted-foreground">{t('v4.findingImaging')}</dt><dd className="font-medium text-[#10243A]" data-testid="result-finding">{r.imaging_finding}</dd>
+        <dt className="text-muted-foreground">{t('v4.territory')}</dt><dd data-testid="result-territory">{r.affected_territory ? t(r.affected_territory === 'left' ? 'v4.left' : 'v4.right') : t('v4.none')}</dd>
+        <dt className="text-muted-foreground">{t('v4.mechanism')}</dt><dd data-testid="result-mechanism"><b>{r.mechanism.hypothesis}</b> <span className="text-xs text-muted-foreground">— {r.mechanism.reason}</span></dd>
+        <dt className="text-muted-foreground flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t('v4.time')}</dt>
+        <dd className="font-num" data-testid="result-time">{r.timing_ms ? `${(r.timing_ms.total_compute / 1000).toFixed(2)} s` : '—'}</dd>
+      </dl>
+      {r.abstain_reasons.length > 0 && (
+        <div className="mt-3 rounded-xl bg-white/80 p-3 text-xs" data-testid="result-reasons">
+          <div className="font-semibold text-[#10243A] mb-1">{t('v4.reasons')}</div>
+          <ul className="list-disc ps-4 space-y-0.5">{r.abstain_reasons.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+      )}
+      {r.warnings.length > 0 && !r.abstain && (
+        <details className="mt-2 text-xs text-[#3B5268]"><summary className="cursor-pointer">{t('v4.warnings')} ({r.warnings.length})</summary>
+          <ul className="list-disc ps-4 mt-1">{r.warnings.map((x) => <li key={x}>{x}</li>)}</ul></details>
+      )}
+      <p className="mt-2 text-[10px] text-muted-foreground flex items-start gap-1"><Info className="h-3 w-3 mt-0.5 shrink-0" />{t('v4.reliabilityNote')}</p>
+    </div>
+  );
+}
+
+function SimulateCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string }) {
+  const [sim, setSim] = useState<Sim | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [iv, setIv] = useState({ viscosity_reduction: 0.15, dilation: 0.1, obstruction_clearance: 0.3 });
+  useEffect(() => setSim(null), [r]);
+  const run = async () => {
+    setBusy(true);
+    try { setSim(await apiJson<Sim>('/api/v4/simulate', { method: 'POST', body: JSON.stringify({ estimated_relative_flow: r?.estimated_relative_flow ?? null, intervention: iv }) })); }
+    finally { setBusy(false); }
+  };
+  const pct = (x: number) => `${x >= 0 ? '+' : ''}${(100 * x).toFixed(0)} %`;
+  return (
+    <div className="rounded-2xl border bg-white p-5" data-testid="simulate-card">
+      <button type="button" onClick={run} disabled={busy} data-testid="button-simulate"
+        className="w-full rounded-xl bg-[#087F8C] px-5 py-4 text-lg font-extrabold tracking-wide text-white shadow hover:bg-[#066e79] disabled:opacity-60 inline-flex items-center justify-center gap-2">
+        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <FlaskConical className="h-5 w-5" />}{busy ? t('v4.simulating') : t('v4.simulate')}
+      </button>
+      <p className="mt-2 text-xs text-muted-foreground text-center">{t('v4.simulateSub')}</p>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+        {([['viscosity_reduction', 'v4.visc', 0.5], ['dilation', 'v4.dil', 0.5], ['obstruction_clearance', 'v4.clear', 1]] as const).map(([k, lab, mx]) => (
+          <label key={k} className="space-y-1"><span className="block text-muted-foreground">{t(lab)} <b className="font-num">{Math.round(iv[k] * 100)}%</b></span>
+            <input type="range" min={0} max={mx} step={0.05} value={iv[k]} onChange={(e) => setIv({ ...iv, [k]: Number(e.target.value) })} className="w-full accent-[#087F8C]" data-testid={`slider-${k}`} /></label>
+        ))}
+      </div>
+      {sim && (
+        <div className="mt-4 space-y-3" data-testid="sim-result">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-[#F1F5F8] p-2"><div className="text-[10px] text-muted-foreground">{t('v4.baseFlow')}</div><div className="font-num font-bold" data-testid="sim-base">{(sim.baseline_flow_ul_min / sim.normal_flow_ul_min * 100).toFixed(0)}%</div></div>
+            <div className="rounded-xl bg-[#E6F4F5] p-2"><div className="text-[10px] text-muted-foreground">{t('v4.simFlow')}</div><div className="font-num font-bold" data-testid="sim-after">{(sim.simulated_flow_ul_min / sim.normal_flow_ul_min * 100).toFixed(0)}%</div></div>
+            <div className="rounded-xl bg-[#10243A] text-white p-2"><div className="text-[10px] opacity-80">{t('v4.improve')}</div><div className="font-num font-bold" data-testid="sim-improve">{pct(sim.relative_improvement)}</div></div>
+          </div>
+          <div className="space-y-1 text-[11px]">
+            {[['v4.baseFlow', sim.baseline_flow_ul_min, '#9FB3C8'], ['v4.simFlow', sim.simulated_flow_ul_min, '#087F8C'], ['v4.normal', sim.normal_flow_ul_min, '#10243A']].map(([k, v, col]) => (
+              <div key={k as string} className="flex items-center gap-2"><span className="w-28 text-muted-foreground">{t(k as MessageKey)}</span>
+                <div className="flex-1 h-3 rounded bg-[#F1F5F8]"><div className="h-3 rounded" style={{ width: `${Math.min(100, (v as number) / sim.normal_flow_ul_min * 100)}%`, background: col as string }} /></div></div>
+            ))}
+          </div>
+          <div className="text-xs text-[#3B5268]" data-testid="sim-range">{t('v4.range')}: <b className="font-num">{pct(sim.uncertainty_range[0])} … {pct(sim.uncertainty_range[1])}</b></div>
+          <div className="text-xs"><div className="text-muted-foreground mb-1">{t('v4.perMech')}</div>
+            <div className="grid grid-cols-3 gap-1.5">{Object.entries(sim.per_mechanism).map(([m, v]) => (
+              <div key={m} className="rounded-lg border p-1.5 text-center"><div className="text-[10px] text-muted-foreground">{t(m === 'viscosity' ? 'v4.mViscosity' : m === 'constriction' ? 'v4.mConstriction' : 'v4.mObstruction')}</div><div className="font-num font-semibold">{pct(v.relative_improvement)}</div></div>
+            ))}</div></div>
+          <details className="text-[11px] text-[#3B5268]"><summary className="cursor-pointer font-medium">{t('v4.assumptions')}</summary>
+            <ul className="list-disc ps-4 mt-1 space-y-0.5">{sim.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
+            <div className="mt-1 font-medium">{t('v4.paramStatus')}</div>
+            <ul className="ps-4 list-disc">{Object.entries(sim.parameter_status).map(([k, v]) => <li key={k}><b>{k}</b>: {v}</li>)}</ul>
+          </details>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function V4Dashboard() {
+  const { t } = useI18n();
+  usePageTitle(t('v4.nav'));
+  const [cases, setCases] = useState<CaseInfo[]>([]);
+  const [r, setR] = useState<Result | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [presub, setPresub] = useState(false);
+  const [fps, setFps] = useState('4');
+  const [ev, setEv] = useState({ rv: '', xr: '' });
+  const [last, setLast] = useState<{ kind: 'case'; id: string } | { kind: 'upload'; payload: Record<string, unknown> } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { apiJson<CaseInfo[]>('/api/v4/cases').then(setCases).catch(() => setCases([])); }, []);
+  const evidence = useMemo(() => {
+    const rv = parseFloat(ev.rv), xr = parseFloat(ev.xr);
+    return (Number.isFinite(rv) || Number.isFinite(xr)) ? { relative_blood_viscosity: Number.isFinite(rv) ? rv : null, crossover_recovery_ratio: Number.isFinite(xr) ? xr : null } : null;
+  }, [ev]);
+  const analyzeCase = async (id: string, withEv = false) => {
+    setBusy(id); setErr(null);
+    try {
+      const c = cases.find((x) => x.id === id);
+      if (!withEv && c?.evidence) setEv({ rv: String(c.evidence.relative_blood_viscosity ?? ''), xr: String(c.evidence.crossover_recovery_ratio ?? '') });
+      else if (!withEv) setEv({ rv: '', xr: '' });
+      const body = withEv ? { evidence } : {};
+      setR(await apiJson<Result>(`/api/v4/cases/${id}/analyze`, { method: 'POST', body: JSON.stringify(body) }));
+      setLast({ kind: 'case', id });
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
+  };
+  const onFiles = async (files: FileList | null) => {
+    if (!files || !files.length) return;
+    setBusy('upload'); setErr(null);
+    try {
+      const arr = await Promise.all(Array.from(files).map(async (f) => ({ name: f.name, data_b64: toB64(await f.arrayBuffer()) })));
+      const payload = { files: arr, fps: parseFloat(fps) || null, presubtracted: presub, evidence };
+      setR(await apiJson<Result>('/api/v4/analyze', { method: 'POST', body: JSON.stringify(payload) }));
+      setLast({ kind: 'upload', payload });
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(null); if (fileRef.current) fileRef.current.value = ''; }
+  };
+  const reanalyze = async () => {
+    if (!last) return;
+    if (last.kind === 'case') return analyzeCase(last.id, true);
+    setBusy('upload');
+    try { setR(await apiJson<Result>('/api/v4/analyze', { method: 'POST', body: JSON.stringify({ ...last.payload, evidence }) })); } finally { setBusy(null); }
+  };
+  return (
+    <div className="max-w-[1400px] mx-auto px-3 md:px-5 py-4 space-y-4" data-testid="v4-dashboard">
+      <header className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-[#10243A]">{t('v4.title')}</h1>
+          <p className="text-sm text-[#3B5268] max-w-[80ch]">{t('v4.subtitle')}</p>
+        </div>
+        <span className="rounded-full border border-[#C2410C]/40 bg-[#FFF7F4] px-3 py-1 text-[11px] font-semibold text-[#9A3412]" data-testid="ruo-badge">{t('v4.ruo')}</span>
+      </header>
+      <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4">
+        <section className="rounded-2xl border bg-white p-3"><Viewer r={r} t={t} /></section>
+        <div className="space-y-4">
+          {busy && busy !== 'sim' ? <div className="rounded-2xl border bg-white p-6 text-sm flex items-center gap-2" data-testid="analyzing"><Loader2 className="h-4 w-4 animate-spin" />{t('v4.analyzing')}</div> : <ResultCard r={r} t={t} />}
+          {err && <p className="text-sm text-destructive" data-testid="error">{t('v4.err', { e: err })}</p>}
+          <SimulateCard r={r} t={t} />
+        </div>
+      </div>
+      <section className="rounded-2xl border bg-white p-3 flex flex-wrap items-center gap-2" data-testid="bottom-bar">
+        <label className="inline-flex items-center gap-2 rounded-xl bg-[#10243A] px-4 py-2.5 text-sm font-semibold text-white cursor-pointer hover:bg-[#16314f]">
+          <Upload className="h-4 w-4" />{t('v4.upload')}
+          <input ref={fileRef} type="file" multiple accept=".dcm,.dicom,.png,.jpg,.jpeg,.npz,application/dicom,image/*" className="hidden" onChange={(e) => onFiles(e.target.files)} data-testid="input-upload" />
+        </label>
+        <span className="text-[11px] text-muted-foreground">{t('v4.uploadHint')}</span>
+        <label className="inline-flex items-center gap-1 text-xs"><input type="checkbox" checked={presub} onChange={(e) => setPresub(e.target.checked)} data-testid="check-presub" />{t('v4.presub')}</label>
+        <label className="inline-flex items-center gap-1 text-xs"><input type="text" inputMode="decimal" value={fps} onChange={(e) => setFps(e.target.value)} className="w-12 rounded border px-1 py-0.5" />{t('v4.fps')}</label>
+        <span className="mx-1 h-6 w-px bg-[#E2EAF0]" />
+        {cases.map((c, k) => (
+          <button key={c.id} type="button" onClick={() => analyzeCase(c.id)} disabled={!!busy} data-testid={`case-${c.id}`} title={c.title}
+            className="rounded-xl border px-3 py-2 text-left hover:border-[#087F8C] disabled:opacity-50">
+            <div className="text-sm font-semibold text-[#10243A]">{t('v4.case', { n: k + 1 })}</div>
+            <div className="text-[10px] text-muted-foreground max-w-[170px] truncate">{c.title}</div>
+            <span className="mt-0.5 inline-block rounded bg-[#FFF4D6] px-1.5 text-[9px] font-bold text-[#8A6508]">{c.data_type}</span>
+          </button>
+        ))}
+      </section>
+      <details className="rounded-2xl border bg-white p-3 text-sm" data-testid="evidence-panel">
+        <summary className="cursor-pointer font-semibold text-[#10243A]">{t('v4.evidence')}</summary>
+        <div className="mt-2 flex flex-wrap items-end gap-3">
+          <label className="text-xs">{t('v4.evViscosity')}<input type="text" inputMode="decimal" value={ev.rv} onChange={(e) => setEv({ ...ev, rv: e.target.value })} className="block w-28 rounded border px-2 py-1" data-testid="input-ev-viscosity" /></label>
+          <label className="text-xs">{t('v4.evCrossover')}<input type="text" inputMode="decimal" value={ev.xr} onChange={(e) => setEv({ ...ev, xr: e.target.value })} className="block w-28 rounded border px-2 py-1" data-testid="input-ev-crossover" /></label>
+          <button type="button" onClick={reanalyze} disabled={!last || !!busy} className="rounded-full bg-[#087F8C] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50" data-testid="button-reanalyze">{t('v4.reanalyze')}</button>
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground">{t('v4.evNote')}</p>
+      </details>
+    </div>
+  );
+}

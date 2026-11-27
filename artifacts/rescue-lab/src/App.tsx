@@ -11,6 +11,7 @@ const Runs = lazy(() => import('@/pages/runs'));
 const Model = lazy(() => import('@/pages/model'));
 const Vascular = lazy(() => import('@/pages/vascular'));
 import Home from '@/pages/home';
+const V4Dashboard = lazy(() => import('@/pages/v4-dashboard'));
 const Validation = lazy(() => import('@/pages/validation'));
 const Results = lazy(() => import('@/pages/results'));
 const AccountPage = lazy(() => import('@/pages/account'));
@@ -39,7 +40,8 @@ function Router() {
     <RoutedErrorBoundary>
       <Suspense fallback={<div className="p-10 text-sm text-muted-foreground" role="status">…</div>}>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={V4Dashboard} />
+        <Route path="/workspace" component={Home} />
         <Route path="/lab" component={Laboratory} />
         <Route path="/validation" component={Validation} />
         <Route path="/results" component={Results} />

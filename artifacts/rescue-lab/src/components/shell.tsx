@@ -8,13 +8,9 @@ import { useI18n, type MessageKey } from '@/lib/i18n';
 import { apiJson, useAuth } from '@/lib/auth';
 
 const NAV: { href: string; label: MessageKey; icon: typeof Home; id: string; match?: string[] }[] = [
-  { href: '/', label: 'nav2.home', icon: Home, id: 'home' },
-  { href: '/lab', label: 'nav2.simulation', icon: FlaskConical, id: 'lab', match: ['/compare'] },
-  { href: '/vascular', label: 'nav2.vascular', icon: Network, id: 'vascular' },
-  { href: '/results', label: 'nav2.results', icon: BarChart3, id: 'results', match: ['/analysis'] },
-  { href: '/runs', label: 'nav2.runs', icon: History, id: 'runs' },
-  { href: '/validation', label: 'nav2.validation', icon: Shield, id: 'validation' },
-  { href: '/model', label: 'nav2.model', icon: Sigma, id: 'model' },
+  { href: '/', label: 'v4.nav', icon: Home, id: 'home' },
+  { href: '/workspace', label: 'v4.navWorkspace', icon: FlaskConical, id: 'workspace',
+    match: ['/lab', '/compare', '/vascular', '/results', '/analysis', '/runs', '/validation', '/model'] },
 ];
 
 function LanguageSwitch() {

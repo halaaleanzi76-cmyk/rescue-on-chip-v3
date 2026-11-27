@@ -12,6 +12,7 @@ from pathlib import Path
 from uuid import UUID
 
 import pandas as pd
+import numpy as np
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Query
 
@@ -277,6 +278,65 @@ def sensitivity(parameter: str = Query(...), points: int = Query(7, ge=3, le=11)
                 "note": "Reference configuration with chip variability set to 0 so that only the swept parameter changes.", "rows": rows}
     finally:
         slots.release()
+
+
+# ---------------------------------------------------------------- Rescue-on-Chip V4 (Research Use Only)
+V4_CASES = Path(__file__).resolve().parent / "v4" / "cases"
+
+
+def _v4_response(seq, evidence):
+    from v4 import analyze
+    out, ext = analyze.run(seq, evidence)
+    out["preview"] = ext.get("preview")
+    return out
+
+
+@app.get("/api/v4/cases", operation_id="v4ListCases")
+def v4_cases():
+    idx = json.loads((V4_CASES / "index.json").read_text(encoding="utf-8"))
+    return [{k: c[k] for k in ("id", "title", "data_type", "provenance", "evidence")} for c in idx]
+
+
+@app.post("/api/v4/cases/{case_id}/analyze", operation_id="v4AnalyzeCase")
+def v4_analyze_case(case_id: str, body: dict | None = None):
+    import time as _t
+    from v4 import io_seq
+    idx = {c["id"]: c for c in json.loads((V4_CASES / "index.json").read_text(encoding="utf-8"))}
+    if case_id not in idx:
+        raise HTTPException(404, "Unknown demonstration case")
+    t0 = _t.perf_counter()
+    z = np.load(V4_CASES / f"{case_id}.npz")
+    seq = io_seq.Sequence(z["frames"].astype(np.float64), z["times"].astype(np.float64), "demo-case",
+                          {"data_type": idx[case_id]["data_type"], "title": idx[case_id]["title"]}, [])
+    ev = (body or {}).get("evidence", idx[case_id].get("evidence"))
+    out = _v4_response(seq, ev)
+    out["timing_ms"]["decode"] = round(1000 * (_t.perf_counter() - t0) - out["timing_ms"]["total_compute"], 1)
+    out["data_type"] = idx[case_id]["data_type"]
+    return out
+
+
+@app.post("/api/v4/analyze", operation_id="v4AnalyzeUpload")
+def v4_analyze_upload(body: dict):
+    import time as _t
+    from v4 import io_seq
+    t0 = _t.perf_counter()
+    try:
+        seq = io_seq.load(body)
+    except io_seq.InputError as exc:
+        return {"color": "GRAY", "headline": "Insufficient data — no result issued", "abstain": True, "reliability": 0.0,
+                "abstain_reasons": [str(exc)], "warnings": [], "tpai": None, "research_use_only": True, "data_type": "USER UPLOAD",
+                "mechanism": {"hypothesis": "indeterminate", "supported": False, "reason": "Input could not be read."}}
+    t1 = _t.perf_counter()
+    out = _v4_response(seq, body.get("evidence"))
+    out["timing_ms"]["decode"] = round(1000 * (t1 - t0), 1)
+    out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
+    return out
+
+
+@app.post("/api/v4/simulate", operation_id="v4Simulate")
+def v4_simulate(body: dict):
+    from v4 import twin
+    return twin.simulate(body.get("estimated_relative_flow"), body.get("intervention") or {})
 
 
 # ---------------------------------------------------------------- production: serve the built web app
