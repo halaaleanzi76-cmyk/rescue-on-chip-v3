@@ -1,0 +1,87 @@
+{
+ "seed": 20261127,
+ "N_channels": 20,
+ "rho_matched": 0.6,
+ "noise": {
+  "flow": 0.02,
+  "mtt": 0.05,
+  "diam_m": 1e-06,
+  "chan_flow": 0.05,
+  "radius_cv": 0.03
+ },
+ "pressures_Pa": [
+  250.0,
+  500.0,
+  1000.0,
+  2000.0
+ ],
+ "P_clear_Pa": 2000.0,
+ "classes": [
+  "M0_healthy",
+  "M1_viscosity",
+  "M2_shear_thinning",
+  "M3_uniform_narrowing",
+  "M3b_swelling_same_geometry",
+  "M4_fixed_plugs",
+  "M5_reversible_plugs",
+  "M6_heterogeneous_narrowing",
+  "M7_focal_stenosis",
+  "M8_mixed_fluid_vessel",
+  "M9_plugs_plus_narrowing"
+ ],
+ "sets": {
+  "S1_bulk": [
+   "Qt_1000"
+  ],
+  "S2_crossover_2x2": [
+   "Qt_1000",
+   "Qr_1000"
+  ],
+  "S3_pressure_flow": [
+   "Qt_250",
+   "Qt_500",
+   "Qt_1000",
+   "Qt_2000",
+   "Qr_250",
+   "Qr_500",
+   "Qr_1000",
+   "Qr_2000"
+  ],
+  "S4_crossover_plus_MTT": [
+   "Qt_1000",
+   "Qr_1000",
+   "MTT"
+  ],
+  "S5_imaging_plus_crossover": [
+   "Qt_1000",
+   "Qr_1000",
+   "img_frac_noflow",
+   "img_d_mean",
+   "img_d_sd",
+   "img_focal"
+  ],
+  "S6_PROPOSED_fingerprint": [
+   "Qt_250",
+   "Qt_500",
+   "Qt_1000",
+   "Qt_2000",
+   "Qr_250",
+   "Qr_500",
+   "Qr_1000",
+   "Qr_2000",
+   "MTT",
+   "Qt_return"
+  ],
+  "S7_imaging_plus_challenge": [
+   "Qt_1000",
+   "Qr_1000",
+   "img_frac_noflow",
+   "img_d_mean",
+   "img_d_sd",
+   "img_focal",
+   "img_after_frac_noflow",
+   "Qt_return"
+  ]
+ },
+ "status": "synthetic cell-free hydraulics; no biology"
+}

@@ -1,0 +1,8 @@
+scenario,set,balanced_accuracy_hydraulic_classes,healthy_recall,recall_M0_healthy,recall_M1_viscosity,recall_M2_shear_thinning,recall_M4_fixed_plugs,recall_M5_reversible_plugs,recall_M6_heterogeneous_narrowing,recall_M7_focal_stenosis,recall_M8_mixed_fluid_vessel,recall_M9_plugs_plus_narrowing,recall_M3_or_M3b
+POSTHOC_grid_rho_max_0.90,S1_bulk,0.185,0.875,0.875,0.135,0.18,0.02,0.015,0.215,0.13,0.0,0.0,0.28
+POSTHOC_grid_rho_max_0.90,S2_crossover_2x2,0.383,0.87,0.87,0.42,0.53,0.045,0.045,0.235,0.185,1.0,0.0,0.5
+POSTHOC_grid_rho_max_0.90,S3_pressure_flow,0.5862499999999999,0.885,0.885,0.89,1.0,0.07,1.0,0.195,0.26,1.0,0.0,0.5625
+POSTHOC_grid_rho_max_0.90,S4_crossover_plus_MTT,0.6114999999999999,0.9,0.9,0.52,0.45,0.465,0.325,0.63,0.98,1.0,0.13,0.715
+POSTHOC_grid_rho_max_0.90,S5_imaging_plus_crossover,0.7827500000000001,0.97,0.97,0.46,0.475,0.645,0.28,1.0,1.0,1.0,1.0,0.9975
+POSTHOC_grid_rho_max_0.90,S6_PROPOSED_fingerprint,0.7707499999999999,0.88,0.88,0.915,1.0,0.47,1.0,0.645,0.98,1.0,0.07,0.7475
+POSTHOC_grid_rho_max_0.90,S7_imaging_plus_challenge,0.8785000000000001,0.97,0.97,0.495,0.475,0.845,1.0,1.0,1.0,1.0,1.0,1.0
