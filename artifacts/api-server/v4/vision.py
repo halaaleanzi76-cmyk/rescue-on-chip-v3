@@ -12,10 +12,42 @@ import base64
 import io
 import math
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 from scipy import ndimage
 
 # ------------------------------------------------------------------ helpers
+# Thread pool for independent per-frame / per-feature work. NumPy FFT and scipy.ndimage release the GIL, so this is
+# parallel; every element is computed by exactly the same code as before, so results are bit-identical.
+_POOL = ThreadPoolExecutor(max_workers=4)
+
+
+def pmap(fn, items):
+    return list(_POOL.map(fn, items))
+
+
+def gaussian_nd(x: np.ndarray, sigma) -> np.ndarray:
+    """Same result as ndimage.gaussian_filter(x, sigma) (default mode/truncate), with each 1-D pass split into
+    independent chunks along another axis and run in threads. Each 1-D line is filtered exactly as before."""
+    x = np.asarray(x, dtype=np.float64)
+    sig = list(sigma) if np.ndim(sigma) else [sigma] * x.ndim
+    cur = x
+    for ax, sg in enumerate(sig):
+        if sg <= 1e-15:
+            continue
+        split = next(a for a in range(x.ndim) if a != ax and x.shape[a] >= 4) if x.ndim > 1 else None
+        out = np.empty_like(cur)
+        if split is None:
+            out[...] = ndimage.gaussian_filter1d(cur, sg, axis=ax)
+        else:
+            n = cur.shape[split]; bounds = np.linspace(0, n, 5).astype(int)
+            def job(k, cur=cur, out=out, ax=ax, sg=sg, split=split):
+                sl = [slice(None)] * cur.ndim; sl[split] = slice(bounds[k], bounds[k + 1]); sl = tuple(sl)
+                out[sl] = ndimage.gaussian_filter1d(cur[sl], sg, axis=ax)
+            pmap(job, range(4))
+        cur = out
+    return cur if cur is not x else x.copy()
 
 
 def otsu(x: np.ndarray, bins=256) -> float:
@@ -29,9 +61,12 @@ def otsu(x: np.ndarray, bins=256) -> float:
     return float(c[np.argmax(w0 * w1 * (m0 - m1) ** 2)])
 
 
-def phase_shift(ref: np.ndarray, img: np.ndarray) -> tuple[float, float, float]:
-    """Translation (dy, dx) aligning img to ref via phase correlation with sub-pixel parabolic peak refinement."""
-    F = np.fft.fft2(ref - ref.mean()) * np.conj(np.fft.fft2(img - img.mean()))
+def phase_shift(ref: np.ndarray, img: np.ndarray, F_ref: np.ndarray | None = None) -> tuple[float, float, float]:
+    """Translation (dy, dx) aligning img to ref via phase correlation with sub-pixel parabolic peak refinement.
+    F_ref (FFT of the mean-removed reference) can be passed to avoid recomputing it for every frame (same result)."""
+    if F_ref is None:
+        F_ref = np.fft.fft2(ref - ref.mean())
+    F = F_ref * np.conj(np.fft.fft2(img - img.mean()))
     F /= np.abs(F) + 1e-9
     r = np.real(np.fft.ifft2(F))
     i = np.unravel_index(np.argmax(r), r.shape)
@@ -139,20 +174,33 @@ def seg_model():
         if p.exists():
             import joblib
             _MODEL = joblib.load(p)
-            _MODEL["model"].set_params(n_jobs=1)   # no thread fan-out at inference (memory)
+            _MODEL["model"].set_params(n_jobs=4)   # threaded tree evaluation: identical probabilities, ~3x faster
         else:
             _MODEL = False
     return _MODEL
+
+
+def forest_proba(model, X: np.ndarray) -> np.ndarray:
+    """Forest class probabilities with trees evaluated in threads but summed in FIXED tree order, then divided by
+    the number of trees -- the exact arithmetic of sklearn's single-threaded predict_proba (deterministic; the
+    threaded sklearn path sums in completion order, which can change the last floating-point bit)."""
+    X32 = np.ascontiguousarray(X, dtype=np.float32)
+    parts = pmap(lambda e: e.predict_proba(X32, check_input=False), model.estimators_)
+    out = np.zeros_like(parts[0])
+    for p in parts:
+        out += p
+    out /= len(model.estimators_)
+    return out
 
 
 def pixel_features(mop: np.ndarray, S: np.ndarray | None = None) -> np.ndarray:
     """Engineered per-pixel features (shared by training and inference)."""
     p1, p99 = np.percentile(mop, [1, 99.7])
     enh = np.clip((mop - p1) / (p99 - p1 + 1e-12), 0, 1)
-    feats = [enh, ndimage.gaussian_filter(enh, 1.0), ndimage.gaussian_filter(enh, 3.0),
-             enh - ndimage.gaussian_filter(enh, 6.0), ndimage.gaussian_gradient_magnitude(enh, 1.0)]
-    for sgm in (0.8, 1.2, 2.0, 3.0):
-        feats.append(frangi(enh, sigmas=(sgm,)))
+    jobs = [lambda: ndimage.gaussian_filter(enh, 1.0), lambda: ndimage.gaussian_filter(enh, 3.0),
+            lambda: enh - ndimage.gaussian_filter(enh, 6.0), lambda: ndimage.gaussian_gradient_magnitude(enh, 1.0)]
+    jobs += [(lambda sgm=sgm: frangi(enh, sigmas=(sgm,))) for sgm in (0.8, 1.2, 2.0, 3.0)]
+    feats = [enh] + pmap(lambda j: j(), jobs)
     if S is not None and len(S) > 1:
         sd = S.std(0); feats.append(sd / (np.percentile(sd, 99.7) + 1e-12))
         mn = S.mean(0); feats.append(mn / (np.percentile(np.abs(mn), 99.7) + 1e-12))
@@ -167,7 +215,7 @@ def segment_mop(mop: np.ndarray, cfg_seg: dict | None = None, S: np.ndarray | No
     m = seg_model() if cfg_seg.get("method", "auto") in ("auto", "hybrid") else False
     if m:
         F = pixel_features(mop, S)
-        prob = m["model"].predict_proba(F.reshape(-1, F.shape[-1]))[:, 1].reshape(mop.shape)
+        prob = forest_proba(m["model"], F.reshape(-1, F.shape[-1]))[:, 1].reshape(mop.shape)
         seg = prob > cfg_seg.get("prob_threshold", m["threshold"])
         lab, nlab = ndimage.label(seg)
         if nlab:
@@ -212,14 +260,18 @@ def extract(frames: np.ndarray, times: np.ndarray, max_preview=256, cfg_seg: dic
     f, t = f[good], times[good]
     # 2. motion correction (rigid translation to the first usable frame)
     ref = highpass(np.log(np.clip(f[0], 1, None)))
-    shifts, conf = [], []
-    for k in range(len(f)):
-        dy, dx, c = phase_shift(ref, highpass(np.log(np.clip(f[k], 1, None))))
+    F_ref = np.fft.fft2(ref - ref.mean())
+    def _reg(k):
+        dy, dx, c = phase_shift(ref, highpass(np.log(np.clip(f[k], 1, None))), F_ref)
         if max(abs(dy), abs(dx)) < 0.5:        # below half a pixel: treat as no motion
             dy = dx = 0.0
+        return dy, dx, c, (ndimage.shift(f[k], (dy, dx), order=1, mode="nearest") if (dy or dx) else None)
+    res = pmap(_reg, range(len(f)))           # frames are independent (ref is fixed before the loop)
+    shifts, conf = [], []
+    for k, (dy, dx, c, moved) in enumerate(res):
         shifts.append((dy, dx)); conf.append(c)
-        if dy or dx:
-            f[k] = ndimage.shift(f[k], (dy, dx), order=1, mode="nearest")
+        if moved is not None:
+            f[k] = moved
     sh = np.array(shifts)
     q["max_shift_px"] = float(np.abs(sh).max()); q["motion_frames"] = int((np.abs(sh).max(1) > 0.5).sum())
     q["registration"] = "sub-pixel phase correlation on high-pass log frames"
@@ -229,7 +281,7 @@ def extract(frames: np.ndarray, times: np.ndarray, max_preview=256, cfg_seg: dic
     q["presubtracted"] = bool(presubtracted)
     if presubtracted:
         n_mask = 0
-        S = np.stack([ndimage.gaussian_filter(Lk, 12) - Lk for Lk in L])
+        S = np.stack(pmap(lambda Lk: ndimage.gaussian_filter(Lk, 12) - Lk, L))
         S -= np.median(S, axis=(1, 2), keepdims=True)
     else:
         glob = -(L.reshape(len(L), -1).mean(1))
@@ -240,13 +292,14 @@ def extract(frames: np.ndarray, times: np.ndarray, max_preview=256, cfg_seg: dic
         S = mask[None] - L                               # positive = contrast (iodine attenuation)
     q["mask_frames"] = n_mask
     # 4. denoising (spatial gaussian + light temporal smoothing)
-    S = ndimage.gaussian_filter(S, (0.6, 1.0, 1.0))
+    S = gaussian_nd(S, (0.6, 1.0, 1.0))
     # 5. maximum-opacification image and vesselness
     mop = S.max(0)                                       # maximum opacification (S is already temporally smoothed)
+    alt = dict(cfg_seg or {}); alt["method"] = "classical"; alt.setdefault("sigmas", (0.8, 1.2, 2.0)); alt.setdefault("threshold", "quantile"); alt.setdefault("quantile", 0.90)
+    fut_alt = _POOL.submit(segment_mop, mop, alt)  # independent of the main segmentation
     seg, ves, enh = segment_mop(mop, cfg_seg, S)
     # segmentation stability: Dice between the main segmentation and an independent classical (Frangi) segmentation
-    alt = dict(cfg_seg or {}); alt["method"] = "classical"; alt.setdefault("sigmas", (0.8, 1.2, 2.0)); alt.setdefault("threshold", "quantile"); alt.setdefault("quantile", 0.90)
-    seg2, ves2, _ = segment_mop(mop, alt)
+    seg2, ves2, _ = fut_alt.result()
     inter = (seg & seg2).sum()
     q["seg_stability_dice"] = float(2 * inter / (seg.sum() + seg2.sum() + 1e-9))
     q["vessel_fraction"] = float(seg.mean())
@@ -288,8 +341,8 @@ def extract(frames: np.ndarray, times: np.ndarray, max_preview=256, cfg_seg: dic
     raw_g = np.nan_to_num(frames[good][:, ::step, ::step].astype(np.float64))
     lo, hi = np.percentile(raw_g[::4], [1, 99.5])          # one global window for the whole run
     s_hi = float(np.percentile(S[::4, ::2, ::2], 99.8)) + 1e-12
-    raw_prev = [png_b64(np.clip((fr - lo) / (hi - lo + 1e-12) * 255, 0, 255)) for fr in raw_g]
-    proc_prev = [png_b64(255 - np.clip(sk[::step, ::step] / s_hi * 255, 0, 255)) for sk in S]
+    raw_prev = pmap(lambda fr: png_b64(np.clip((fr - lo) / (hi - lo + 1e-12) * 255, 0, 255)), raw_g)
+    proc_prev = pmap(lambda sk: png_b64(255 - np.clip(sk[::step, ::step] / s_hi * 255, 0, 255)), S)
     seg_rgba = np.zeros((H, W, 4)); seg_rgba[seg] = [36, 182, 183, 200]
     roi_box = {}
     for side, m in territory.items():

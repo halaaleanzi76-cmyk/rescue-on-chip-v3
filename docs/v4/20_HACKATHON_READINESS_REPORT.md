@@ -1,0 +1,57 @@
+# 20 — Hackathon readiness report
+
+Research Use Only. Not clinically validated or approved. Every number below links to a file in `docs/v4/evidence/`,
+`docs/v5_answer/` or a commit.
+
+## Verdict: **PARTIALLY READY**
+The prototype works end to end on real files: upload, analysis, four-colour result, simulation, Arabic and English. Its
+safety behaviour is measured. But no evidence shows that it detects persistent perfusion impairment in real patients: no
+no-reflow labels exist, and the real-patient proxy studies were INCONCLUSIVE (V4) and NOT SUPPORTED (V5).
+
+## Score (evidence-based, out of 100)
+The "innovation" criterion is **excluded from all scores at the team's request**. Innovation is presented descriptively
+(poster section and `17_NOVELTY_AND_PRIOR_ART_REPORT.md`). The remaining five criteria are rescaled to 100. Judges may still score
+innovation themselves.
+
+| Criterion | Score | Evidence |
+| --- | --- | --- |
+| Interface and design | 8/10 | bilingual RTL UI; Arabic text for all backend messages (`v4-backend-ar.ts`); screenshots and demo `docs/v4/screenshots/`, `docs/v4/video/` |
+| Working functionality | 8/10 | 37 E2E passed, 0 suites failed (`logs/v4_test_all.log`); 30 blind uploads through the real UI |
+| Scientific safety | 8/10 | confident errors 33.5 % → 2.1 % (synthetic); 100 % of unanswerable inputs refused; 98.5 % refusal on out-of-scope real runs, but the 22 runs it issued were all POSITIVE (−1) |
+| Real-world evidence | 5/10 | segmentation Dice 0.62 on real DIAS; two pre-registered studies on 822 real AmTICIS runs, both without a positive result (rigour +, outcome −) |
+| Speed | 7/10 | `13_BENCHMARK_RESULTS.json`: compute median 1.87 s, p95 2.52 s (< 3 s); HTTP end-to-end median 4.47 s |
+| **Total** | **36/50 = 72/100** | |
+
+Earlier assessment in this round: 66/100 with innovation, 70/100 without it (same five criteria, before the real-patient studies and the speed-up).
+
+## What changed during this round
+| Area | Change | Evidence |
+| --- | --- | --- |
+| Speed | threaded, output-identical pipeline (1.88× faster under load; bit-identical on 36 inputs) | `evidence/speedup2_verification.json` |
+| Arabic | every backend headline, reason, assumption and parameter status translated; the result card no longer mixes languages | `e2e/v4.spec.ts` (Arabic test) |
+| Viewer | opens paused on the peak-opacification frame | dashboard |
+| Real patients | V4 frozen study (822 runs) and V5 one-sided study (411 frontal runs, train/test by patient cluster), both pre-registered and scored once | `AMTICIS_V4_RESULTS.md`, `AMTICIS_V5_RESULTS.md` |
+| Always-answer research add-on | V5-answer (API `/api/v5/*`) gives every answerable input a result with a confidence tier: 91.9 % answered vs V4 71.4 %; confident errors 0.4 % vs 1.7 % (synthetic) | `docs/v5_answer/01_TEST3_RESULTS.md` |
+
+## Requirement status
+| Requirement | Status |
+| --- | --- |
+| Upload a real DSA file and get a result | PASS |
+| Four engines (vessels, TPAI, guardrail, twin) | PASS |
+| Four-colour output including GRAY "mechanism indeterminate" | PASS |
+| Segmentation Dice ≥ 0.80 on real DSA | FAIL (0.62) |
+| TPAI better than simpler metrics | FAIL (0.982 vs Δarrival 0.998) |
+| Guardrail reduces confident errors | PASS (synthetic) |
+| Mechanism identification from DSA | FAIL by design (not identifiable); reported as GRAY: PASS |
+| Digital twin numerically accurate | PASS (max error 5e-4) |
+| Processing < 3 s | PASS for compute (p95 2.52 s); HTTP end-to-end 4.47 s |
+| Detection on real patients | BLOCKED (no no-reflow labels); proxy: INCONCLUSIVE / NOT SUPPORTED |
+| Bilingual UI, Research Use Only labelling | PASS |
+| Original Rescue-on-Chip infrastructure preserved | PASS |
+
+## What would stop a first place
+1. A judge asks "does it work on patients?" The honest answer is "not yet shown". Prepare answer 16a/16b in
+   `31_JUDGING_PREPARATION_EN.md`.
+2. TPAI, the named index, is not better than the simpler arrival-time difference.
+3. Segmentation is below target (0.62).
+4. Strong competitors with large private clinical datasets.

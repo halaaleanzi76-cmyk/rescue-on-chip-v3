@@ -73,21 +73,28 @@ def main():
     except Exception as exc:  # dataset not present
         dias = []
     # HTTP end-to-end through the running API, 30 runs
-    http = []
+    http, http_failed = [], []
     body = json.dumps(payload).encode()
-    for _ in range(30):
-        req = urllib.request.Request("http://127.0.0.1:8000/api/v4/analyze", data=body, headers={"Content-Type": "application/json"})
+    url = "http://127.0.0.1:8000/api/v4/analyze"
+    for i in range(31):                           # request 0 = untimed warm-up (server may have been paged out)
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
         t0 = time.perf_counter()
-        with urllib.request.urlopen(req, timeout=120) as r:
-            res = json.loads(r.read())
-        http.append(1000 * (time.perf_counter() - t0))
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                json.loads(r.read())
+        except Exception as exc:                  # failures are counted and reported, never dropped silently
+            http_failed.append(f"request {i}: {type(exc).__name__}: {exc}")
+            continue
+        if i:
+            http.append(1000 * (time.perf_counter() - t0))
     out = {
         "hardware": {"cpu": platform.processor(), "logical_cpus": psutil.cpu_count(), "ram_gb": round(psutil.virtual_memory().total / 2 ** 30, 1)},
         "software": {"python": platform.python_version(), "os": platform.platform(), "numpy": np.__version__},
         "input_A": {"description": "synthetic raw DSA, uncompressed DICOM", "resolution": [512, 512], "frames": 30, "bytes": len(raw)},
         "cold_start_ms": stats(cold), "warm_decode_ms": stats(dec), "warm_compute_ms": stats(comp),
         "warm_decode_plus_compute_ms": stats([a + b for a, b in zip(dec, comp)]),
-        "http_end_to_end_ms": stats(http), "http_note": "localhost; includes JSON/base64 transfer, decode, compute, preview PNG encoding, response",
+        "http_end_to_end_ms": stats(http) if http else None, "http_failed_requests": http_failed,
+        "cpu_load_percent_during_run": psutil.cpu_percent(1), "http_note": "localhost; includes JSON/base64 transfer, decode, compute, preview PNG encoding, response",
         "input_B_real_DIAS_800x800x6_compute_ms": stats(dias) if dias else None,
         "peak_rss_mb": round(rss_peak / 2 ** 20, 1),
         "target_under_3s_compute_met": stats(comp)["p95_ms"] < 3000,

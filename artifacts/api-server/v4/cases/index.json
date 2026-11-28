@@ -64,8 +64,8 @@
    "impaired": true,
    "side": "right",
    "mechanism": "viscosity",
-   "severity": 0.8,
-   "q_affected": 0.3846153846153846,
+   "severity": 0.45,
+   "q_affected": 0.5263157894736842,
    "v_affected": 1.0,
    "should_abstain": false
   },

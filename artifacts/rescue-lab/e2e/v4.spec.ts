@@ -2,7 +2,7 @@
 import { test, expect, setLang } from './fixtures';
 import path from 'node:path';
 
-const DEMO = path.resolve(__dirname, '../../../docs/v4/demo_inputs');
+const DEMO = path.resolve(process.cwd(), '../../docs/v4/demo_inputs');
 
 test('dashboard shows the RUO label and the four labelled demonstration cases', async ({ page, consoleErrors }) => {
   await setLang(page, 'en');
@@ -57,5 +57,8 @@ test('Arabic interface renders the dashboard right-to-left', async ({ page, cons
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByTestId('ruo-badge')).toContainText('للاستخدام البحثي فقط');
+  await page.getByTestId('case-case2').click();
+  await expect(page.getByTestId('result-headline')).toHaveText('يُشتبه بقصور في التروية — الآلية غير محددة', { timeout: 60_000 });
+  await expect(page.getByTestId('result-mechanism')).toContainText('غير محددة');
   void consoleErrors;
 });

@@ -3,12 +3,12 @@ import { test, expect, setLang } from './fixtures';
 
 const num = (s: string | null) => Number.parseFloat((s ?? '').replace(/[^\d.\-]/g, ''));
 
-test('home shows the platform tools and a live network demo, with no study or pitch content', async ({ page, consoleErrors }) => {
+test('research workspace shows the platform tools and a live network demo, with no study or pitch content', async ({ page, consoleErrors }) => {
   await setLang(page, 'en');
-  await page.goto('/');
+  await page.goto('/workspace');
   await expect(page.getByTestId('home-headline')).toBeVisible();
   await expect(page.getByTestId('link-home').locator('svg').first()).toBeVisible();
-  for (const id of ['home', 'lab', 'vascular', 'results', 'runs', 'validation', 'model']) await expect(page.getByTestId(`link-nav-${id}`)).toBeVisible();
+  for (const id of ['home', 'workspace']) await expect(page.getByTestId(`link-nav-${id}`)).toBeVisible();
   for (const id of ['lab', 'vascular', 'results', 'runs', 'compare', 'validation', 'model']) await expect(page.getByTestId(`tool-${id}`)).toBeVisible();
   await expect(page.getByTestId('button-judge-mode')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText(/PMID|Stroke 20|Judge Mode/);

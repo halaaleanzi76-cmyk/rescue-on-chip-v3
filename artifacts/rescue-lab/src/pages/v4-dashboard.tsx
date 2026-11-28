@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, Upload, Loader2, Activity, FlaskConical, ShieldCheck, Clock, Info } from 'lucide-react';
 import { usePageTitle } from '@/components/shell';
 import { useI18n, type MessageKey } from '@/lib/i18n';
+import { backendText } from '@/lib/v4-backend-ar';
 import { apiJson } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
@@ -12,6 +13,7 @@ type Result = {
   affected_territory: string | null; mechanism: { hypothesis: string; supported: boolean; reason: string };
   estimated_relative_flow: number | null; timing_ms?: Record<string, number>; preview?: Preview | null; data_type?: string;
   input?: { frames: number; size: number[] };
+  curves?: Record<string, { vessel: number[]; parenchyma: number[] }> | null;
 };
 type Sim = {
   baseline_flow_ul_min: number; simulated_flow_ul_min: number; normal_flow_ul_min: number; relative_improvement: number;
@@ -36,13 +38,21 @@ function toB64(buf: ArrayBuffer) {
 function Viewer({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string }) {
   const p = r?.preview;
   const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [mode, setMode] = useState<'raw' | 'processed'>('processed');
   const [showV, setShowV] = useState(true);
   const [showT, setShowT] = useState(false);
   const [showR, setShowR] = useState(true);
   const n = p ? p.raw.length : 0;
-  useEffect(() => { setI(0); setPlaying(true); }, [p]);
+  // open on the frame of maximum vessel opacification (the most informative still image); the user presses Play
+  const peak = useMemo(() => {
+    const c = r?.curves; if (!c || !p) return 0;
+    const sides = Object.values(c); const len = sides[0]?.vessel.length ?? 0;
+    let best = 0, bv = -Infinity;
+    for (let k = 0; k < len; k++) { const v = sides.reduce((a, sd) => a + (sd.vessel[k] ?? 0), 0); if (v > bv) { bv = v; best = k; } }
+    return Math.min(best, p.raw.length - 1);
+  }, [r, p]);
+  useEffect(() => { setI(peak); setPlaying(false); }, [p, peak]);
   useEffect(() => {
     if (!playing || !n) return;
     const id = setInterval(() => setI((x) => (x + 1) % n), 220);
@@ -94,7 +104,8 @@ function Viewer({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<stri
   );
 }
 
-function ResultCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string }) {
+function ResultCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string; lang: string }) {
+  const bt = (x: string | null | undefined) => backendText(x, lang);
   if (!r) return <div className="rounded-2xl border bg-white p-6 text-sm text-muted-foreground">{t('v4.empty')}</div>;
   const c = COLORS[r.color];
   const interp: MessageKey = r.color === 'GRAY' ? (r.abstain ? 'v4.interp.GRAYabstain' : 'v4.interp.GRAYimpaired') : (`v4.interp.${r.color}` as MessageKey);
@@ -104,7 +115,7 @@ function ResultCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<
         <span className={cn('h-5 w-5 rounded-full shrink-0', c.dot)} />
         <div className={cn('text-xs font-bold tracking-wide', c.text)} data-testid="result-color">{r.color} · {t(`v4.c.${r.color}` as MessageKey)}</div>
       </div>
-      <h2 className="mt-2 text-xl md:text-2xl font-extrabold text-[#10243A] leading-snug" data-testid="result-headline">{r.headline}</h2>
+      <h2 className="mt-2 text-xl md:text-2xl font-extrabold text-[#10243A] leading-snug" data-testid="result-headline">{bt(r.headline)}</h2>
       <p className="mt-1 text-sm text-[#3B5268]">{t(interp)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-white/80 p-3">
@@ -119,35 +130,36 @@ function ResultCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<
         </div>
       </div>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-        <dt className="text-muted-foreground">{t('v4.findingImaging')}</dt><dd className="font-medium text-[#10243A]" data-testid="result-finding">{r.imaging_finding}</dd>
+        <dt className="text-muted-foreground">{t('v4.findingImaging')}</dt><dd className="font-medium text-[#10243A]" data-testid="result-finding">{bt(r.imaging_finding)}</dd>
         <dt className="text-muted-foreground">{t('v4.territory')}</dt><dd data-testid="result-territory">{r.affected_territory ? t(r.affected_territory === 'left' ? 'v4.left' : 'v4.right') : t('v4.none')}</dd>
-        <dt className="text-muted-foreground">{t('v4.mechanism')}</dt><dd data-testid="result-mechanism"><b>{r.mechanism.hypothesis}</b> <span className="text-xs text-muted-foreground">— {r.mechanism.reason}</span></dd>
+        <dt className="text-muted-foreground">{t('v4.mechanism')}</dt><dd data-testid="result-mechanism"><b>{bt(r.mechanism.hypothesis)}</b> <span className="text-xs text-muted-foreground">— {bt(r.mechanism.reason)}</span></dd>
         <dt className="text-muted-foreground flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t('v4.time')}</dt>
         <dd className="font-num" data-testid="result-time">{r.timing_ms ? `${(r.timing_ms.total_compute / 1000).toFixed(2)} s` : '—'}</dd>
       </dl>
       {r.abstain_reasons.length > 0 && (
         <div className="mt-3 rounded-xl bg-white/80 p-3 text-xs" data-testid="result-reasons">
           <div className="font-semibold text-[#10243A] mb-1">{t('v4.reasons')}</div>
-          <ul className="list-disc ps-4 space-y-0.5">{r.abstain_reasons.map((x) => <li key={x}>{x}</li>)}</ul>
+          <ul className="list-disc ps-4 space-y-0.5">{r.abstain_reasons.map((x) => <li key={x}>{bt(x)}</li>)}</ul>
         </div>
       )}
       {r.warnings.length > 0 && !r.abstain && (
         <details className="mt-2 text-xs text-[#3B5268]"><summary className="cursor-pointer">{t('v4.warnings')} ({r.warnings.length})</summary>
-          <ul className="list-disc ps-4 mt-1">{r.warnings.map((x) => <li key={x}>{x}</li>)}</ul></details>
+          <ul className="list-disc ps-4 mt-1">{r.warnings.map((x) => <li key={x}>{bt(x)}</li>)}</ul></details>
       )}
       <p className="mt-2 text-[10px] text-muted-foreground flex items-start gap-1"><Info className="h-3 w-3 mt-0.5 shrink-0" />{t('v4.reliabilityNote')}</p>
     </div>
   );
 }
 
-function SimulateCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string }) {
+function SimulateCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string; lang: string }) {
+  const bt = (x: string | null | undefined) => backendText(x, lang);
   const [sim, setSim] = useState<Sim | null>(null);
   const [busy, setBusy] = useState(false);
   const [iv, setIv] = useState({ viscosity_reduction: 0.15, dilation: 0.1, obstruction_clearance: 0.3 });
   useEffect(() => setSim(null), [r]);
   const run = async () => {
     setBusy(true);
-    try { setSim(await apiJson<Sim>('/api/v4/simulate', { method: 'POST', body: JSON.stringify({ estimated_relative_flow: r?.estimated_relative_flow ?? null, intervention: iv }) })); }
+    try { setSim(await apiJson<Sim>('/api/v4/simulate', { method: 'POST', body: JSON.stringify({ estimated_relative_flow: null, intervention: iv }) })); }
     finally { setBusy(false); }
   };
   const pct = (x: number) => `${x >= 0 ? '+' : ''}${(100 * x).toFixed(0)} %`;
@@ -183,9 +195,9 @@ function SimulateCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Recor
               <div key={m} className="rounded-lg border p-1.5 text-center"><div className="text-[10px] text-muted-foreground">{t(m === 'viscosity' ? 'v4.mViscosity' : m === 'constriction' ? 'v4.mConstriction' : 'v4.mObstruction')}</div><div className="font-num font-semibold">{pct(v.relative_improvement)}</div></div>
             ))}</div></div>
           <details className="text-[11px] text-[#3B5268]"><summary className="cursor-pointer font-medium">{t('v4.assumptions')}</summary>
-            <ul className="list-disc ps-4 mt-1 space-y-0.5">{sim.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
+            <ul className="list-disc ps-4 mt-1 space-y-0.5">{sim.assumptions.map((a) => <li key={a}>{bt(a)}</li>)}</ul>
             <div className="mt-1 font-medium">{t('v4.paramStatus')}</div>
-            <ul className="ps-4 list-disc">{Object.entries(sim.parameter_status).map(([k, v]) => <li key={k}><b>{k}</b>: {v}</li>)}</ul>
+            <ul className="ps-4 list-disc">{Object.entries(sim.parameter_status).map(([k, v]) => <li key={k}><b>{bt(k)}</b>: {bt(v)}</li>)}</ul>
           </details>
         </div>
       )}
@@ -194,7 +206,7 @@ function SimulateCard({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Recor
 }
 
 export default function V4Dashboard() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   usePageTitle(t('v4.nav'));
   const [cases, setCases] = useState<CaseInfo[]>([]);
   const [r, setR] = useState<Result | null>(null);
@@ -249,9 +261,9 @@ export default function V4Dashboard() {
       <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4">
         <section className="rounded-2xl border bg-white p-3"><Viewer r={r} t={t} /></section>
         <div className="space-y-4">
-          {busy && busy !== 'sim' ? <div className="rounded-2xl border bg-white p-6 text-sm flex items-center gap-2" data-testid="analyzing"><Loader2 className="h-4 w-4 animate-spin" />{t('v4.analyzing')}</div> : <ResultCard r={r} t={t} />}
+          {busy && busy !== 'sim' ? <div className="rounded-2xl border bg-white p-6 text-sm flex items-center gap-2" data-testid="analyzing"><Loader2 className="h-4 w-4 animate-spin" />{t('v4.analyzing')}</div> : <ResultCard r={r} t={t} lang={lang} />}
           {err && <p className="text-sm text-destructive" data-testid="error">{t('v4.err', { e: err })}</p>}
-          <SimulateCard r={r} t={t} />
+          <SimulateCard r={r} t={t} lang={lang} />
         </div>
       </div>
       <section className="rounded-2xl border bg-white p-3 flex flex-wrap items-center gap-2" data-testid="bottom-bar">

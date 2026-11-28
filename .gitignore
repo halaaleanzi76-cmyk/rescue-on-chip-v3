@@ -67,3 +67,11 @@ __pycache__/
 # Playwright
 artifacts/rescue-lab/test-results/
 artifacts/rescue-lab/e2e-report/
+
+# generated deliverables (rebuild: python -m v4_eval.package)
+docs/v4/34_COMPLETE_SOURCE_CODE.txt
+docs/v4/35_COMPLETE_PROJECT.zip
+# large regenerable inputs / intermediate frames (rebuild with the capture specs and v4_eval scripts)
+docs/v4/video/frames-*/
+docs/v4/evidence/blind_inputs/
+docs/v4/evidence/bench_inputs/

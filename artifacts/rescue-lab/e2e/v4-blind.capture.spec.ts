@@ -5,7 +5,7 @@ import { test, expect, setLang } from './fixtures';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DIR = path.resolve(__dirname, '../../../docs/v4/evidence');
+const DIR = path.resolve(process.cwd(), '../../docs/v4/evidence');
 test.skip(!process.env.BLIND, 'set BLIND=1 to run the blind evaluation');
 
 test('blind unseen cases through the frontend', async ({ page }) => {

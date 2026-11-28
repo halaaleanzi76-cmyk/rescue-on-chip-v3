@@ -78,7 +78,7 @@ test.describe('language', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.getByTestId('button-lang').click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByTestId('link-nav-lab')).toHaveText(/Research Simulation/);
+    await expect(page.getByTestId('link-nav-workspace')).toHaveText(/Research Workspace/);
     await page.evaluate(() => window.localStorage.getItem('roc.lang')).then((v) => expect(v).toBe('en'));
     void consoleErrors;
   });

@@ -1,0 +1,1832 @@
+{
+ "dataset": "DIAS (CC BY 4.0, doi:10.5281/zenodo.11401368), official test split",
+ "n_test_sequences": 20,
+ "patient_ids_available": false,
+ "summary": {
+  "V4 hybrid (Frangi features + ExtraTrees)": {
+   "dice": 0.6205378224605759,
+   "iou": 0.4577589953345969,
+   "precision": 0.7105710189436294,
+   "recall": 0.5924956964057799,
+   "dice_ci95": [
+    0.5686065199858527,
+    0.662202015606409
+   ],
+   "dice_median": 0.6508912681369438,
+   "dice_min": 0.2982042384016661,
+   "dice_max": 0.7395894988066685,
+   "fragmentation_ratio": 0.010944585160273995
+  },
+  "Classical Frangi (best dev setting)": {
+   "dice": 0.4089401432212128,
+   "iou": 0.2733685175495696,
+   "precision": 0.46123924975949027,
+   "recall": 0.3799281369060604,
+   "dice_ci95": [
+    0.3328653752752243,
+    0.4881756658424728
+   ],
+   "dice_median": 0.36209426300918046,
+   "dice_min": 0.1420055238043132,
+   "dice_max": 0.7167848096652448,
+   "fragmentation_ratio": 0.00904427415411276
+  },
+  "Otsu on max-opacification": {
+   "dice": 0.2562295501194643,
+   "iou": 0.1569898832849284,
+   "precision": 0.4530872515683271,
+   "recall": 0.1975157998652467,
+   "dice_ci95": [
+    0.19013851706113014,
+    0.3282087009853012
+   ],
+   "dice_median": 0.20894465784163632,
+   "dice_min": 0.06836496963678593,
+   "dice_max": 0.5996739198595159,
+   "fragmentation_ratio": 0.10260865465793438
+  },
+  "Top-10 % intensity": {
+   "dice": 0.44977724715418965,
+   "iou": 0.3070817597454864,
+   "precision": 0.40821858457286336,
+   "recall": 0.5276293920739976,
+   "dice_ci95": [
+    0.3754610651683452,
+    0.5282012515665105
+   ],
+   "dice_median": 0.41136191821458945,
+   "dice_min": 0.15553689572125753,
+   "dice_max": 0.739009320037334,
+   "fragmentation_ratio": 0.4217344262218353
+  }
+ },
+ "per_sequence": [
+  {
+   "id": "test_s40",
+   "frames": 6,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6505048380311268,
+    "iou": 0.4820356948016469,
+    "precision": 0.699570191313329,
+    "recall": 0.6078709423789648,
+    "components_pred": 10,
+    "components_ref": 1325
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.6011331938633141,
+    "iou": 0.4297286855519083,
+    "precision": 0.7927395622585803,
+    "recall": 0.4841205211726316,
+    "components_pred": 3,
+    "components_ref": 1325
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.30299935880690226,
+    "iou": 0.178549937726526,
+    "precision": 0.9819147298752515,
+    "recall": 0.17913905425137341,
+    "components_pred": 144,
+    "components_ref": 1325
+   },
+   "Top-10 % intensity": {
+    "dice": 0.6775868189078812,
+    "iou": 0.5123866190960786,
+    "precision": 0.7158281249999888,
+    "recall": 0.64322419409187,
+    "components_pred": 470,
+    "components_ref": 1325
+   }
+  },
+  {
+   "id": "test_s41",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.2982042384016661,
+    "iou": 0.17522915800518354,
+    "precision": 0.5823792604289655,
+    "recall": 0.20041210035322435,
+    "components_pred": 13,
+    "components_ref": 1006
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.583850097382966,
+    "iou": 0.41227986973978925,
+    "precision": 0.5773232390312885,
+    "recall": 0.5905262204510328,
+    "components_pred": 7,
+    "components_ref": 1006
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.06836496963678593,
+    "iou": 0.0353922809237576,
+    "precision": 0.21823945379173149,
+    "recall": 0.040530749026355395,
+    "components_pred": 24,
+    "components_ref": 1006
+   },
+   "Top-10 % intensity": {
+    "dice": 0.632447024888127,
+    "iou": 0.4624661979448288,
+    "precision": 0.5344374999999917,
+    "recall": 0.7744769495516536,
+    "components_pred": 524,
+    "components_ref": 1006
+   }
+  },
+  {
+   "id": "test_s42",
+   "frames": 8,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6579537508138137,
+    "iou": 0.490261607014509,
+    "precision": 0.8360193639315878,
+    "recall": 0.5424220737913379,
+    "components_pred": 5,
+    "components_ref": 1251
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.36111614787951685,
+    "iou": 0.22034273350871314,
+    "precision": 0.36604991218395694,
+    "recall": 0.3563136132315451,
+    "components_pred": 10,
+    "components_ref": 1251
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.14148514980857244,
+    "iou": 0.07612807064414871,
+    "precision": 0.206428489724322,
+    "recall": 0.1076256361323134,
+    "components_pred": 54,
+    "components_ref": 1251
+   },
+   "Top-10 % intensity": {
+    "dice": 0.411726623740198,
+    "iou": 0.2592290659116669,
+    "precision": 0.36767187499999426,
+    "recall": 0.46777592239184823,
+    "components_pred": 207,
+    "components_ref": 1251
+   }
+  },
+  {
+   "id": "test_s43",
+   "frames": 7,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.7322561429635092,
+    "iou": 0.5776057512715927,
+    "precision": 0.7765231673036105,
+    "recall": 0.6927639550283088,
+    "components_pred": 8,
+    "components_ref": 1494
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.669545221433647,
+    "iou": 0.5032453806172378,
+    "precision": 0.8108021476079652,
+    "recall": 0.5702048522077183,
+    "components_pred": 5,
+    "components_ref": 1494
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.32422552152737266,
+    "iou": 0.1934780161008811,
+    "precision": 0.9946458288111573,
+    "recall": 0.1936797317478628,
+    "components_pred": 152,
+    "components_ref": 1494
+   },
+   "Top-10 % intensity": {
+    "dice": 0.739009320037334,
+    "iou": 0.5860545456681834,
+    "precision": 0.7792968749999879,
+    "recall": 0.702682521344632,
+    "components_pred": 411,
+    "components_ref": 1494
+   }
+  },
+  {
+   "id": "test_s44",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.5972810159557098,
+    "iou": 0.42580233300446374,
+    "precision": 0.509478508436907,
+    "recall": 0.7216484705419353,
+    "components_pred": 12,
+    "components_ref": 1418
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.34925802849493,
+    "iou": 0.21157639081321275,
+    "precision": 0.5524814846343512,
+    "recall": 0.25533589062653184,
+    "components_pred": 7,
+    "components_ref": 1418
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.27559064480458156,
+    "iou": 0.1598174145682191,
+    "precision": 0.3483527714319963,
+    "recall": 0.22797285334906606,
+    "components_pred": 256,
+    "components_ref": 1418
+   },
+   "Top-10 % intensity": {
+    "dice": 0.38871424217354994,
+    "iou": 0.24124475766353667,
+    "precision": 0.34873437499999455,
+    "recall": 0.4390479000688416,
+    "components_pred": 806,
+    "components_ref": 1418
+   }
+  },
+  {
+   "id": "test_s45",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.7395894988066685,
+    "iou": 0.5867846214439184,
+    "precision": 0.768053297378722,
+    "recall": 0.7131600265114989,
+    "components_pred": 4,
+    "components_ref": 597
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.1420055238043132,
+    "iou": 0.0764294650084616,
+    "precision": 0.11294040887342077,
+    "recall": 0.19121437513807382,
+    "components_pred": 9,
+    "components_ref": 597
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.22320403447323348,
+    "iou": 0.12562164638136164,
+    "precision": 0.1843741746500472,
+    "recall": 0.282752780027974,
+    "components_pred": 51,
+    "components_ref": 597
+   },
+   "Top-10 % intensity": {
+    "dice": 0.27069483753482665,
+    "iou": 0.15653387465110177,
+    "precision": 0.192781249999997,
+    "recall": 0.45430444068044573,
+    "components_pred": 97,
+    "components_ref": 597
+   }
+  },
+  {
+   "id": "test_s46",
+   "frames": 7,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.538298219826876,
+    "iou": 0.36826815642457517,
+    "precision": 0.7137288869640316,
+    "recall": 0.43209229155741197,
+    "components_pred": 20,
+    "components_ref": 1172
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.19936982643524487,
+    "iou": 0.11072225122194145,
+    "precision": 0.23199681821570928,
+    "recall": 0.17478837366094513,
+    "components_pred": 10,
+    "components_ref": 1172
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.1605557129309157,
+    "iou": 0.08728490123869986,
+    "precision": 0.23448573587076899,
+    "recall": 0.1220690688441059,
+    "components_pred": 71,
+    "components_ref": 1172
+   },
+   "Top-10 % intensity": {
+    "dice": 0.36744011721012326,
+    "iou": 0.2250699169345053,
+    "precision": 0.33699999999999475,
+    "recall": 0.40392538766948083,
+    "components_pred": 250,
+    "components_ref": 1172
+   }
+  },
+  {
+   "id": "test_s47",
+   "frames": 7,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6088361328169687,
+    "iou": 0.43764515969624873,
+    "precision": 0.8954232946885651,
+    "recall": 0.46121931743220396,
+    "components_pred": 9,
+    "components_ref": 1265
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.31731419804263206,
+    "iou": 0.1885760239217086,
+    "precision": 0.35175677674250805,
+    "recall": 0.2890150331562634,
+    "components_pred": 9,
+    "components_ref": 1265
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.21883075496841972,
+    "iou": 0.12285792356836918,
+    "precision": 0.3291156889400004,
+    "recall": 0.16390653751345063,
+    "components_pred": 40,
+    "components_ref": 1265
+   },
+   "Top-10 % intensity": {
+    "dice": 0.4000296038024407,
+    "iou": 0.2500231283985871,
+    "precision": 0.38004687499999407,
+    "recall": 0.42223032323021176,
+    "components_pred": 204,
+    "components_ref": 1265
+   }
+  },
+  {
+   "id": "test_s48",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.658118108549102,
+    "iou": 0.4904441387442211,
+    "precision": 0.7539083150819282,
+    "recall": 0.5839255944546725,
+    "components_pred": 10,
+    "components_ref": 1509
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.596296432241956,
+    "iou": 0.42480224880695006,
+    "precision": 0.8003892200817658,
+    "recall": 0.47513965663477997,
+    "components_pred": 7,
+    "components_ref": 1509
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.3847242851838054,
+    "iou": 0.23817870946421302,
+    "precision": 0.9316061593795137,
+    "recall": 0.24241759527360646,
+    "components_pred": 120,
+    "components_ref": 1509
+   },
+   "Top-10 % intensity": {
+    "dice": 0.671148645586253,
+    "iou": 0.5050592328156562,
+    "precision": 0.6941249999999892,
+    "recall": 0.6496446433271819,
+    "components_pred": 396,
+    "components_ref": 1509
+   }
+  },
+  {
+   "id": "test_s49",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6962230946256859,
+    "iou": 0.5340047762433715,
+    "precision": 0.6970251406112197,
+    "recall": 0.6954228922993556,
+    "components_pred": 12,
+    "components_ref": 335
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.14281938427239863,
+    "iou": 0.07690118185755736,
+    "precision": 0.1457112038643684,
+    "recall": 0.14004011448402995,
+    "components_pred": 8,
+    "components_ref": 335
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.08440113899270238,
+    "iou": 0.044059923353849215,
+    "precision": 0.08332784256879745,
+    "recall": 0.08550244518062594,
+    "components_pred": 48,
+    "components_ref": 335
+   },
+   "Top-10 % intensity": {
+    "dice": 0.15553689572125753,
+    "iou": 0.08432637950872895,
+    "precision": 0.13168749999999796,
+    "recall": 0.18993532102854913,
+    "components_pred": 106,
+    "components_ref": 335
+   }
+  },
+  {
+   "id": "test_s50",
+   "frames": 8,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.685408216002871,
+    "iou": 0.521384831661452,
+    "precision": 0.7978269588361542,
+    "recall": 0.6007577421480178,
+    "components_pred": 3,
+    "components_ref": 451
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.24204477816949496,
+    "iou": 0.13768540584182862,
+    "precision": 0.20755791126815457,
+    "recall": 0.29027564243355236,
+    "components_pred": 11,
+    "components_ref": 451
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.14465835798457707,
+    "iou": 0.07796858255573749,
+    "precision": 0.12952670429873797,
+    "recall": 0.1637931034482714,
+    "components_pred": 105,
+    "components_ref": 451
+   },
+   "Top-10 % intensity": {
+    "dice": 0.19909583366525732,
+    "iou": 0.11055326395877214,
+    "precision": 0.15620312499999756,
+    "recall": 0.27446189325718556,
+    "components_pred": 140,
+    "components_ref": 451
+   }
+  },
+  {
+   "id": "test_s51",
+   "frames": 6,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6466468258408037,
+    "iou": 0.47781084656083866,
+    "precision": 0.8305454963499216,
+    "recall": 0.5294225414040648,
+    "components_pred": 12,
+    "components_ref": 2368
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.30502412244218613,
+    "iou": 0.17995779555380845,
+    "precision": 0.35266397384111486,
+    "recall": 0.26872343543895155,
+    "components_pred": 10,
+    "components_ref": 2368
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.16006781689438315,
+    "iou": 0.08699658518076742,
+    "precision": 0.2504681647939977,
+    "recall": 0.11761688406858938,
+    "components_pred": 69,
+    "components_ref": 2368
+   },
+   "Top-10 % intensity": {
+    "dice": 0.422159662515742,
+    "iou": 0.2675553745753783,
+    "precision": 0.39194386449617147,
+    "recall": 0.4574234207826386,
+    "components_pred": 383,
+    "components_ref": 2368
+   }
+  },
+  {
+   "id": "test_s52",
+   "frames": 4,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6703338292485536,
+    "iou": 0.5041369360173475,
+    "precision": 0.538626091880493,
+    "recall": 0.8873015598818276,
+    "components_pred": 3,
+    "components_ref": 1214
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.7167848096652448,
+    "iou": 0.5585850409690487,
+    "precision": 0.7584112600019135,
+    "recall": 0.6794900585603365,
+    "components_pred": 1,
+    "components_ref": 1214
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.48369572263927696,
+    "iou": 0.31899647706672507,
+    "precision": 0.969591433620908,
+    "recall": 0.3222201109018929,
+    "components_pred": 206,
+    "components_ref": 1214
+   },
+   "Top-10 % intensity": {
+    "dice": 0.7115982574309354,
+    "iou": 0.5523108467798352,
+    "precision": 0.6776249999999895,
+    "recall": 0.7491578710981232,
+    "components_pred": 516,
+    "components_ref": 1214
+   }
+  },
+  {
+   "id": "test_s53",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.7150404206698108,
+    "iou": 0.556469193406488,
+    "precision": 0.7884469491708687,
+    "recall": 0.6541383806140963,
+    "components_pred": 4,
+    "components_ref": 540
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.5787813147485267,
+    "iou": 0.40724296742982646,
+    "precision": 0.607593059469049,
+    "recall": 0.5525783392527738,
+    "components_pred": 7,
+    "components_ref": 540
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.5996739198595159,
+    "iou": 0.42823877121488385,
+    "precision": 0.9908817739093367,
+    "recall": 0.42993301263316863,
+    "components_pred": 30,
+    "components_ref": 540
+   },
+   "Top-10 % intensity": {
+    "dice": 0.4114420880535184,
+    "iou": 0.25900351819681083,
+    "precision": 0.2772187499999957,
+    "recall": 0.7976442026704672,
+    "components_pred": 1120,
+    "components_ref": 540
+   }
+  },
+  {
+   "id": "test_s54",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6427825192471408,
+    "iou": 0.47360318325003026,
+    "precision": 0.7366365813225,
+    "recall": 0.5701414233576481,
+    "components_pred": 9,
+    "components_ref": 814
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.31965976454375516,
+    "iou": 0.19023514273998288,
+    "precision": 0.2739843193157464,
+    "recall": 0.38361085766422265,
+    "components_pred": 8,
+    "components_ref": 814
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.1770224646149822,
+    "iou": 0.09710622384471379,
+    "precision": 0.2054944226710806,
+    "recall": 0.15548015510948462,
+    "components_pred": 43,
+    "components_ref": 814
+   },
+   "Top-10 % intensity": {
+    "dice": 0.3855472772427122,
+    "iou": 0.2388098900686572,
+    "precision": 0.2984433121815464,
+    "recall": 0.5444514142335611,
+    "components_pred": 119,
+    "components_ref": 814
+   }
+  },
+  {
+   "id": "test_s55",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.37645158269338386,
+    "iou": 0.2318696373206398,
+    "precision": 0.7499183806725083,
+    "recall": 0.25130112686181877,
+    "components_pred": 19,
+    "components_ref": 834
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.4327031230132683,
+    "iou": 0.27608242533168237,
+    "precision": 0.5781797271158823,
+    "recall": 0.3457168310332378,
+    "components_pred": 10,
+    "components_ref": 834
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.12560017320648345,
+    "iou": 0.06700820785997626,
+    "precision": 0.3392267473857774,
+    "recall": 0.0770673460137837,
+    "components_pred": 71,
+    "components_ref": 834
+   },
+   "Top-10 % intensity": {
+    "dice": 0.6100810263863121,
+    "iou": 0.4389327996582031,
+    "precision": 0.6099999999999905,
+    "recall": 0.6101620743009767,
+    "components_pred": 371,
+    "components_ref": 834
+   }
+  },
+  {
+   "id": "test_s56",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.5812860396375386,
+    "iou": 0.4097274403989287,
+    "precision": 0.45617717745124187,
+    "recall": 0.8009507785166574,
+    "components_pred": 21,
+    "components_ref": 921
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.6351443316508728,
+    "iou": 0.4653564082853663,
+    "precision": 0.6769319109069275,
+    "recall": 0.5982159549181263,
+    "components_pred": 4,
+    "components_ref": 921
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.5908155529080366,
+    "iou": 0.41926062562446087,
+    "precision": 0.9114452798662818,
+    "recall": 0.4370643377934344,
+    "components_pred": 156,
+    "components_ref": 921
+   },
+   "Top-10 % intensity": {
+    "dice": 0.5591711601589014,
+    "iou": 0.38808992761455935,
+    "precision": 0.4431562499999931,
+    "recall": 0.7574713564618019,
+    "components_pred": 805,
+    "components_ref": 921
+   }
+  },
+  {
+   "id": "test_s57",
+   "frames": 4,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6512776982427607,
+    "iou": 0.4828849477718404,
+    "precision": 0.8425279444061742,
+    "recall": 0.5307905170989483,
+    "components_pred": 7,
+    "components_ref": 735
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.363072378138844,
+    "iou": 0.22180111893159793,
+    "precision": 0.37117093795840084,
+    "recall": 0.3553196761936157,
+    "components_pred": 8,
+    "components_ref": 735
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.19905856071485292,
+    "iou": 0.11053027953749892,
+    "precision": 0.2794996265869948,
+    "recall": 0.1545721130018141,
+    "components_pred": 73,
+    "components_ref": 735
+   },
+   "Top-10 % intensity": {
+    "dice": 0.40898740482458895,
+    "iou": 0.2570610729700085,
+    "precision": 0.3592187499999944,
+    "recall": 0.47476457954732215,
+    "components_pred": 277,
+    "components_ref": 735
+   }
+  },
+  {
+   "id": "test_s58",
+   "frames": 5,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.5758879439719802,
+    "iou": 0.4043838696079752,
+    "precision": 0.46606532687729,
+    "recall": 0.7534228644728723,
+    "components_pred": 10,
+    "components_ref": 824
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.402684371280663,
+    "iou": 0.25210068945704805,
+    "precision": 0.44520895427736557,
+    "recall": 0.367575067410132,
+    "components_pred": 7,
+    "components_ref": 824
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.36204632525145375,
+    "iou": 0.2210357538390297,
+    "precision": 0.37488085225678797,
+    "recall": 0.3500615199350677,
+    "components_pred": 214,
+    "components_ref": 824
+   },
+   "Top-10 % intensity": {
+    "dice": 0.41128174837566045,
+    "iou": 0.258876454623189,
+    "precision": 0.3295782647796606,
+    "recall": 0.5468467760936008,
+    "components_pred": 461,
+    "components_ref": 824
+   }
+  },
+  {
+   "id": "test_s59",
+   "frames": 8,
+   "V4 hybrid (Frangi features + ExtraTrees)": {
+    "dice": 0.6883763328655477,
+    "iou": 0.5248276240466645,
+    "precision": 0.7725400457665696,
+    "recall": 0.6207493294107334,
+    "components_pred": 9,
+    "components_ref": 1219
+   },
+   "Classical Frangi (best dev setting)": {
+    "dice": 0.22019581692048198,
+    "iou": 0.12371912540372093,
+    "precision": 0.21089216754133655,
+    "recall": 0.23035822445270768,
+    "components_pred": 10,
+    "components_ref": 1219
+   },
+   "Otsu on max-opacification": {
+    "dice": 0.09757053718243187,
+    "iou": 0.051287335004750356,
+    "precision": 0.09823915093305051,
+    "recall": 0.09691096305269324,
+    "components_pred": 49,
+    "components_ref": 1219
+   },
+   "Top-10 % intensity": {
+    "dice": 0.16184635482817286,
+    "iou": 0.08804832787144067,
+    "precision": 0.13937499999999783,
+    "recall": 0.1929566496495589,
+    "components_pred": 75,
+    "components_ref": 1219
+   }
+  }
+ ],
+ "real_pipeline_runs": [
+  {
+   "id": "test_s40",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 10.6,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 7.4689474000479095
+  },
+  {
+   "id": "test_s41",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.5,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.334268299979158
+  },
+  {
+   "id": "test_s42",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 6.6,
+   "reasons": [
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution).",
+    "One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison."
+   ],
+   "compute_s": 5.399800100014545
+  },
+  {
+   "id": "test_s43",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.8,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.247500900004525
+  },
+  {
+   "id": "test_s44",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 4.382672799983993
+  },
+  {
+   "id": "test_s45",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 4.2625992000103
+  },
+  {
+   "id": "test_s46",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 5.135264300042763
+  },
+  {
+   "id": "test_s47",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.8,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Motion too large for reliable subtraction.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.946254800015595
+  },
+  {
+   "id": "test_s48",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 10.8,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.085263199987821
+  },
+  {
+   "id": "test_s49",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 5.193799800006673
+  },
+  {
+   "id": "test_s50",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.1,
+   "reasons": [
+    "Contrast-to-noise ratio too low.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 6.05930530000478
+  },
+  {
+   "id": "test_s51",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.1,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.655870400019921
+  },
+  {
+   "id": "test_s52",
+   "frames": 4,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 8.6,
+   "reasons": [
+    "Only 4 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.530966599995736
+  },
+  {
+   "id": "test_s53",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.5,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.571037599991541
+  },
+  {
+   "id": "test_s54",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.1,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.475835599994753
+  },
+  {
+   "id": "test_s55",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.3,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.270726200018544
+  },
+  {
+   "id": "test_s56",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.5,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.595804699987639
+  },
+  {
+   "id": "test_s57",
+   "frames": 4,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.1,
+   "reasons": [
+    "Only 4 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.021007600007579
+  },
+  {
+   "id": "test_s58",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 15.6,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison."
+   ],
+   "compute_s": 4.416944600001443
+  },
+  {
+   "id": "test_s59",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.482343400013633
+  },
+  {
+   "id": "unlabeled_s60",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.4,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.353420200000983
+  },
+  {
+   "id": "unlabeled_s61",
+   "frames": 14,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.8,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 7.7436022000038065
+  },
+  {
+   "id": "unlabeled_s62",
+   "frames": 10,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.8,
+   "reasons": [
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.939203899994027
+  },
+  {
+   "id": "unlabeled_s63",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.6,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.929292200016789
+  },
+  {
+   "id": "unlabeled_s64",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.7,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.7836985000176355
+  },
+  {
+   "id": "unlabeled_s65",
+   "frames": 9,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.2,
+   "reasons": [
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution).",
+    "One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison.",
+    "Vessel extent differs too much between territories (ratio 3.95); sides are not comparable."
+   ],
+   "compute_s": 5.552602800016757
+  },
+  {
+   "id": "unlabeled_s66",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.5,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 6.015857400023378
+  },
+  {
+   "id": "unlabeled_s67",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 5.845526899967808
+  },
+  {
+   "id": "unlabeled_s68",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 4.996350800036453
+  },
+  {
+   "id": "unlabeled_s69",
+   "frames": 10,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.7,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.8024313999922015
+  },
+  {
+   "id": "unlabeled_s70",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.9,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 4.59429189999355
+  },
+  {
+   "id": "unlabeled_s71",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.7,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.512579099973664
+  },
+  {
+   "id": "unlabeled_s72",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.7,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.370601500035264
+  },
+  {
+   "id": "unlabeled_s73",
+   "frames": 14,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.1,
+   "reasons": [
+    "Contrast-to-noise ratio too low.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 6.467788299953099
+  },
+  {
+   "id": "unlabeled_s74",
+   "frames": 14,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.1,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 6.357350900012534
+  },
+  {
+   "id": "unlabeled_s75",
+   "frames": 4,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.5,
+   "reasons": [
+    "Only 4 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.184508400037885
+  },
+  {
+   "id": "unlabeled_s76",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.0,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.920741399982944
+  },
+  {
+   "id": "unlabeled_s77",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 12.3,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.773370199953206
+  },
+  {
+   "id": "unlabeled_s78",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.8,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 4.42622520000441
+  },
+  {
+   "id": "unlabeled_s79",
+   "frames": 10,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 10.7,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Contrast has not washed out of the reference territory within the acquisition."
+   ],
+   "compute_s": 5.502954299969133
+  },
+  {
+   "id": "unlabeled_s80",
+   "frames": 4,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.7,
+   "reasons": [
+    "Only 4 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.22983700002078
+  },
+  {
+   "id": "unlabeled_s81",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.225410599960014
+  },
+  {
+   "id": "unlabeled_s82",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.5,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Motion too large for reliable subtraction.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 5.205130300018936
+  },
+  {
+   "id": "unlabeled_s83",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.7,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Motion too large for reliable subtraction.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.194468399975449
+  },
+  {
+   "id": "unlabeled_s84",
+   "frames": 4,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.9,
+   "reasons": [
+    "Only 4 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 4.472445200022776
+  },
+  {
+   "id": "unlabeled_s85",
+   "frames": 9,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.3,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 6.00487050000811
+  },
+  {
+   "id": "unlabeled_s86",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.573398299980909
+  },
+  {
+   "id": "unlabeled_s87",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 11.3,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.798610099998768
+  },
+  {
+   "id": "unlabeled_s88",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 10.6,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.841826600022614
+  },
+  {
+   "id": "unlabeled_s89",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 7.9,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.454235100012738
+  },
+  {
+   "id": "unlabeled_s90",
+   "frames": 10,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 6.062948699982371
+  },
+  {
+   "id": "unlabeled_s91",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.3,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.815710199996829
+  },
+  {
+   "id": "unlabeled_s92",
+   "frames": 12,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.9,
+   "reasons": [
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution).",
+    "One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison."
+   ],
+   "compute_s": 7.254184100020211
+  },
+  {
+   "id": "unlabeled_s93",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.5,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.615650099993218
+  },
+  {
+   "id": "unlabeled_s94",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.832508000021335
+  },
+  {
+   "id": "unlabeled_s95",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 11.2,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Contrast has not washed out of the reference territory within the acquisition."
+   ],
+   "compute_s": 5.068611399969086
+  },
+  {
+   "id": "unlabeled_s96",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 6.2,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 4.96511129999999
+  },
+  {
+   "id": "unlabeled_s97",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.583674100053031
+  },
+  {
+   "id": "unlabeled_s98",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 24.9,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.112192199972924
+  },
+  {
+   "id": "unlabeled_s99",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 8.0,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.024074699962512
+  },
+  {
+   "id": "unlabeled_s100",
+   "frames": 4,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.9,
+   "reasons": [
+    "Only 4 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.487190199957695
+  },
+  {
+   "id": "unlabeled_s101",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 7.5,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.788737999973819
+  },
+  {
+   "id": "unlabeled_s102",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.3,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.697855599981267
+  },
+  {
+   "id": "unlabeled_s103",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.7,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.514518100011628
+  },
+  {
+   "id": "unlabeled_s104",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.442112200020347
+  },
+  {
+   "id": "unlabeled_s105",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 2.7,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.071439700026531
+  },
+  {
+   "id": "unlabeled_s106",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.7,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.671707300003618
+  },
+  {
+   "id": "unlabeled_s107",
+   "frames": 9,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.305190099985339
+  },
+  {
+   "id": "unlabeled_s108",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.476268100028392
+  },
+  {
+   "id": "unlabeled_s109",
+   "frames": 5,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.1,
+   "reasons": [
+    "Only 5 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.283699400024489
+  },
+  {
+   "id": "unlabeled_s110",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 11.1,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.822798899956979
+  },
+  {
+   "id": "unlabeled_s111",
+   "frames": 10,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 5.417652499978431
+  },
+  {
+   "id": "unlabeled_s112",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.0,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.072298300045077
+  },
+  {
+   "id": "unlabeled_s113",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 11.2,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.768177499994636
+  },
+  {
+   "id": "unlabeled_s114",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.4,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.883108899986837
+  },
+  {
+   "id": "unlabeled_s115",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 7.6,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 4.581425399985164
+  },
+  {
+   "id": "unlabeled_s116",
+   "frames": 6,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 0.5,
+   "reasons": [
+    "Only 6 usable frames (minimum 8).",
+    "Contrast-to-noise ratio too low.",
+    "Acquisition too short: contrast has not passed through the reference territory."
+   ],
+   "compute_s": 4.5520302999648266
+  },
+  {
+   "id": "unlabeled_s117",
+   "frames": 8,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.2,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.3532479999703355
+  },
+  {
+   "id": "unlabeled_s118",
+   "frames": 7,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 1.7,
+   "reasons": [
+    "Only 7 usable frames (minimum 8).",
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored)."
+   ],
+   "compute_s": 4.666287500003818
+  },
+  {
+   "id": "unlabeled_s119",
+   "frames": 10,
+   "color": "GRAY",
+   "outcome": "ABSTAIN",
+   "reliability": 3.2,
+   "reasons": [
+    "Acquisition too short: contrast has not passed through the reference territory.",
+    "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+    "Input does not resemble a cerebral DSA run seen during development (out-of-distribution)."
+   ],
+   "compute_s": 5.717199000006076
+  }
+ ],
+ "real_pipeline_counts": {
+  "ABSTAIN": 80,
+  "NEGATIVE": 0,
+  "POSITIVE": 0
+ }
+}

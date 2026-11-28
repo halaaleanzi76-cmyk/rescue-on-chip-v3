@@ -1,0 +1,33 @@
+# 19 — Scientific limitations
+
+1. **No clinical validation.** No patient outcome, no no-reflow reference standard (CT/MR perfusion), no reader study.
+2. **Detection performance is synthetic.** All TPAI / guardrail performance numbers come from an independent synthetic
+   generator. Its contrast dynamics (gamma-variate input, exponential residue, path delay) are simplifications of real
+   cerebral angiography. Real-world performance is unknown.
+3. **Real data are limited.** DIAS provides 60 labelled + 60 unlabelled short arterial-phase clips; no patient IDs; no
+   reperfusion or no-reflow labels; no frame timing. Real-image validation covers segmentation only.
+4. **Segmentation below target.** Dice 0.62 (95 % CI 0.57–0.66) on 20 real sequences vs the 0.80 engineering target.
+5. **TPAI adds no measurable value over Δarrival** on the synthetic test (AUROC 0.982 vs 0.998).
+6. **Coverage 51 %.** Large motion, missing frames and short acquisitions are refused; this is safe but limits usefulness.
+7. **Mechanism is not identifiable from DSA** (Experiment D). RED / YELLOW require independent non-DSA evidence, whose
+   thresholds (viscosity ≥ 1.2, crossover recovery ≥ 1.15) are illustrative, not clinically validated.
+8. **Territories are image halves.** The midline split is a simplification of arterial territories; overlapping vessels in
+   a single projection are not separated.
+9. **Input mode must be declared** (raw vs already subtracted); auto-detection failed on development data.
+10. **Digital twin** is a 0D Newtonian idealised network: no pulsatility, autoregulation, collaterals, non-Newtonian
+    rheology or patient-specific geometry; it says nothing about treatment response, drug choice or barrier safety.
+11. **Compressed DICOM is not decoded** (no external DICOM library was installed); such inputs are refused.
+12. **Self-review only.** The adversarial audit was not performed by independent experts.
+13. **Real-patient proxy studies did not show discrimination.** On 822 AmTICIS runs (unilateral injections, mTICI labels):
+    V4 abstained on 98.5 % of frontal runs, so the test was INCONCLUSIVE. The 6 issued frontal runs and 16 issued lateral runs
+    were all POSITIVE, including complete-reperfusion (T3) runs. The one-sided V5 index was NOT SUPPORTED on held-out patients
+    (AUROC 0.588). mTICI is a reperfusion-extent grade, not a no-reflow reference.
+14. **No unilateral-injection check.** V4 relies on the out-of-distribution and opacification checks to refuse one-sided runs;
+    an explicit check is needed.
+
+## Future validation pathway
+- Done: pre-registered plausibility study on AmTICIS (results above, items 13–14).
+- A bilateral (aortic-arch or both-carotid) DSA dataset with reperfusion labels, so that V4's left/right comparison is valid.
+- Retrospective study with post-procedural perfusion imaging as the no-reflow reference, with patient-level splits.
+- The original **Rescue-on-Chip** crossover assay as the biological pathway to test blood- vs vessel-associated hypotheses
+  that DSA cannot resolve (independent evidence input of the mechanism layer).

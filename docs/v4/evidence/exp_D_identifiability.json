@@ -1,0 +1,1560 @@
+{
+ "generator": "v4_synth.generator (independent of the inference code)",
+ "q": 0.6,
+ "v": 0.7,
+ "group1_pairs_with_identical_images": "10/10",
+ "group1_conclusion": "different mechanisms -> bit-identical DSA -> structurally non-identifiable from DSA",
+ "group2_leave_one_seed_out_accuracy_3class": 0.95,
+ "group2_confusion_rows_true_cols_pred": [
+  [
+   18,
+   2,
+   0
+  ],
+  [
+   1,
+   19,
+   0
+  ],
+  [
+   0,
+   0,
+   20
+  ]
+ ],
+ "group2_labels": [
+  "pure constriction (vessel)",
+  "pure obstruction",
+  "pure viscosity (blood)"
+ ],
+ "group2_blood_vs_vessel_rows_accuracy": 0.95,
+ "platform_never_assigned_red_or_yellow_without_evidence": true,
+ "platform_outputs": {
+  "GREEN": 0,
+  "GRAY": 80,
+  "RED": 0,
+  "YELLOW": 0
+ },
+ "rows": [
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31000,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.17906915544902133,
+   "delta_mtt_s": 0.05968868887690171,
+   "delta_ttp_s": 0.8844741135687189,
+   "frames_sha": "8ebd9685ef305cd9"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31001,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.14718206716024287,
+   "delta_mtt_s": 0.06637623562002837,
+   "delta_ttp_s": 0.9299015709637448,
+   "frames_sha": "2a3c564f48100a59"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31002,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.14028462543043252,
+   "delta_mtt_s": 0.06302196689342487,
+   "delta_ttp_s": 0.859726720681647,
+   "frames_sha": "2fa4f3fee2b45de9"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31003,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.18852042273037425,
+   "delta_mtt_s": 0.038947789740599426,
+   "delta_ttp_s": 0.9473027643788958,
+   "frames_sha": "e786feb96cc9e4dc"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31004,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.1948986130491061,
+   "delta_mtt_s": 0.04255181315224377,
+   "delta_ttp_s": 0.9230750037635609,
+   "frames_sha": "703086707ca545c8"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31005,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.25640427767419877,
+   "delta_mtt_s": 0.047549042722494494,
+   "delta_ttp_s": 1.196773015678306,
+   "frames_sha": "dcd9a53b901ac321"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31006,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.16719092230972216,
+   "delta_mtt_s": 0.07544587220412247,
+   "delta_ttp_s": 0.9093667810155166,
+   "frames_sha": "b0a1372a031d5dd1"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31007,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.15776684599760096,
+   "delta_mtt_s": 0.06562348123507622,
+   "delta_ttp_s": 0.8624004534160106,
+   "frames_sha": "ea35fcd2b59c2ece"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31008,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.19318845222239375,
+   "delta_mtt_s": 0.08316085063777123,
+   "delta_ttp_s": 0.9354522712219042,
+   "frames_sha": "007e7b3680a603f8"
+  },
+  {
+   "group_label": "vessel_only (mu=1, r=0.926, n=0.817)",
+   "mu_r_n": [
+    1.0,
+    0.9258200997725515,
+    0.8166666666666665
+   ],
+   "seed": 31009,
+   "noise": 1.0,
+   "q_true": 0.6000000000000001,
+   "v_true": 0.7000000000000001,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.18239287663053383,
+   "delta_mtt_s": 0.08000569584747774,
+   "delta_ttp_s": 0.9214618398550432,
+   "frames_sha": "b493d315c3acb176"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31000,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.17906915544902133,
+   "delta_mtt_s": 0.05968868887690171,
+   "delta_ttp_s": 0.8844741135687189,
+   "frames_sha": "8ebd9685ef305cd9"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31001,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.14718206716024287,
+   "delta_mtt_s": 0.06637623562002837,
+   "delta_ttp_s": 0.9299015709637448,
+   "frames_sha": "2a3c564f48100a59"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31002,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.14028462543043252,
+   "delta_mtt_s": 0.06302196689342487,
+   "delta_ttp_s": 0.859726720681647,
+   "frames_sha": "2fa4f3fee2b45de9"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31003,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.18852042273037425,
+   "delta_mtt_s": 0.038947789740599426,
+   "delta_ttp_s": 0.9473027643788958,
+   "frames_sha": "e786feb96cc9e4dc"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31004,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.1948986130491061,
+   "delta_mtt_s": 0.04255181315224377,
+   "delta_ttp_s": 0.9230750037635609,
+   "frames_sha": "703086707ca545c8"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31005,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.25640427767419877,
+   "delta_mtt_s": 0.047549042722494494,
+   "delta_ttp_s": 1.196773015678306,
+   "frames_sha": "dcd9a53b901ac321"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31006,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.16719092230972216,
+   "delta_mtt_s": 0.07544587220412247,
+   "delta_ttp_s": 0.9093667810155166,
+   "frames_sha": "b0a1372a031d5dd1"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31007,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.15776684599760096,
+   "delta_mtt_s": 0.06562348123507622,
+   "delta_ttp_s": 0.8624004534160106,
+   "frames_sha": "ea35fcd2b59c2ece"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31008,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.19318845222239375,
+   "delta_mtt_s": 0.08316085063777123,
+   "delta_ttp_s": 0.9354522712219042,
+   "frames_sha": "007e7b3680a603f8"
+  },
+  {
+   "group_label": "blood_viscosity+obstruction (mu=1.167, r=1, n=0.7)",
+   "mu_r_n": [
+    1.1666666666666667,
+    1.0,
+    0.7
+   ],
+   "seed": 31009,
+   "noise": 1.0,
+   "q_true": 0.5999999999999999,
+   "v_true": 0.7,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.18239287663053383,
+   "delta_mtt_s": 0.08000569584747774,
+   "delta_ttp_s": 0.9214618398550432,
+   "frames_sha": "b493d315c3acb176"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32000,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.021215069437146013,
+   "delta_mtt_s": 0.06756326832689385,
+   "delta_ttp_s": 1.203791764032025,
+   "frames_sha": "6201438e516be4c7"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32001,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.08478395551247271,
+   "delta_mtt_s": 0.037982343285571485,
+   "delta_ttp_s": 1.2406058906753774,
+   "frames_sha": "94701fdb2c830c0d"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32002,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.012284065615485893,
+   "delta_mtt_s": 0.0962795369794831,
+   "delta_ttp_s": 1.1999184601298785,
+   "frames_sha": "855ec4f6193941c0"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32003,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.05104452772696524,
+   "delta_mtt_s": 0.12546081426803246,
+   "delta_ttp_s": 1.4008832511079552,
+   "frames_sha": "1d3cfe3fe28ce403"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32004,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.01926207974088598,
+   "delta_mtt_s": 0.05480570773287052,
+   "delta_ttp_s": 1.197018491312158,
+   "frames_sha": "96d6496454888a1b"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32005,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.04116453495582927,
+   "delta_mtt_s": 0.044035643912095246,
+   "delta_ttp_s": 1.229881042649974,
+   "frames_sha": "31c50c2255ef1924"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32006,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.02229816656960808,
+   "delta_mtt_s": 0.04649462223506262,
+   "delta_ttp_s": 1.2173514157916294,
+   "frames_sha": "8c915b227e177bc0"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32007,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.033885625136323344,
+   "delta_mtt_s": 0.05989608066080443,
+   "delta_ttp_s": 1.1420884829728895,
+   "frames_sha": "dfff63cdba7eb4ea"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32008,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.012487137044718544,
+   "delta_mtt_s": 0.03775788656678136,
+   "delta_ttp_s": 1.1594813741608219,
+   "frames_sha": "ff4bb9b5745d0942"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32009,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.040117628920969844,
+   "delta_mtt_s": 0.07250957383555567,
+   "delta_ttp_s": 1.1602182365683635,
+   "frames_sha": "c1ab04df2c4a333f"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32010,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.028451841057909995,
+   "delta_mtt_s": 0.06489547691650399,
+   "delta_ttp_s": 1.2826555904889752,
+   "frames_sha": "05944eeea86a447f"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32011,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.043871736941114126,
+   "delta_mtt_s": 0.040259022253942955,
+   "delta_ttp_s": 1.2935979052893742,
+   "frames_sha": "9f30b94dd6e4c257"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32012,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.05494339144281802,
+   "delta_mtt_s": 0.0553301138573965,
+   "delta_ttp_s": 1.2580603970927946,
+   "frames_sha": "5dc25a41f226864c"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32013,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.05079453777461643,
+   "delta_mtt_s": 0.05474820195512775,
+   "delta_ttp_s": 1.5256395125610007,
+   "frames_sha": "827b823f74261bf0"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32014,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.058944100723533864,
+   "delta_mtt_s": 0.061873674052330685,
+   "delta_ttp_s": 1.2238791221773395,
+   "frames_sha": "28e13c072b380949"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32015,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.020598214083685295,
+   "delta_mtt_s": 0.04560475689056842,
+   "delta_ttp_s": 1.2935541375870931,
+   "frames_sha": "de99129a66659c61"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32016,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.06259703020168708,
+   "delta_mtt_s": 0.04502766756945187,
+   "delta_ttp_s": 1.326234671795807,
+   "frames_sha": "4c4314349aa9b940"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32017,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.040430537282981356,
+   "delta_mtt_s": 0.07316989514103245,
+   "delta_ttp_s": 1.2381657281590401,
+   "frames_sha": "d7d68971e81651ea"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32018,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.09391337755750848,
+   "delta_mtt_s": 0.030272659449352535,
+   "delta_ttp_s": 1.2545767728783712,
+   "frames_sha": "776a746833997066"
+  },
+  {
+   "group_label": "pure viscosity (blood)",
+   "mu_r_n": [
+    1.6666666666666667,
+    1.0,
+    1.0
+   ],
+   "seed": 32019,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 1.0,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.048104281334897,
+   "delta_mtt_s": 0.04283832779574315,
+   "delta_ttp_s": 1.5166854113994859,
+   "frames_sha": "bd4f8b738b3891aa"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32000,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.10512321658833185,
+   "delta_mtt_s": 0.07041013752420744,
+   "delta_ttp_s": 0.9736600122631813,
+   "frames_sha": "b9529ca533a8a35f"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32001,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.16146441193086578,
+   "delta_mtt_s": 0.046328102148260886,
+   "delta_ttp_s": 0.9928102640869767,
+   "frames_sha": "3b058ae18752ab84"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32002,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.11399884875455035,
+   "delta_mtt_s": 0.10236820100174171,
+   "delta_ttp_s": 0.9804100008070504,
+   "frames_sha": "4aa15d0f0ad744ff"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32003,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.1661400556211202,
+   "delta_mtt_s": 0.10214328341029599,
+   "delta_ttp_s": 0.7875662823643426,
+   "frames_sha": "fe6fa1904b68c477"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32004,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.0837424155837364,
+   "delta_mtt_s": 0.05739086690879125,
+   "delta_ttp_s": 0.9400385006599885,
+   "frames_sha": "4339a337abc3afdf"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32005,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.133450069458948,
+   "delta_mtt_s": 0.04504451856942859,
+   "delta_ttp_s": 1.0335943066318167,
+   "frames_sha": "94b40f98ab6194c3"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32006,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.12311134779314702,
+   "delta_mtt_s": 0.05026490335945821,
+   "delta_ttp_s": 0.9325950005916672,
+   "frames_sha": "ca8782b57cdbc8e1"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32007,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.13807173410174434,
+   "delta_mtt_s": 0.05456232406650585,
+   "delta_ttp_s": 0.920850290023095,
+   "frames_sha": "b5b22a07d0846012"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32008,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.10097082510081744,
+   "delta_mtt_s": 0.05380296571495613,
+   "delta_ttp_s": 0.9428237519382634,
+   "frames_sha": "5d04ab1a2963e4f2"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32009,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.17430385779516966,
+   "delta_mtt_s": 0.07641351388040318,
+   "delta_ttp_s": 0.759137777163466,
+   "frames_sha": "16e37345c1a780fe"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32010,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.10243005009070386,
+   "delta_mtt_s": 0.06260139565649991,
+   "delta_ttp_s": 1.0206451448384462,
+   "frames_sha": "ee21601a2ddfc7bd"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32011,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.12083023662949983,
+   "delta_mtt_s": 0.07820198571935766,
+   "delta_ttp_s": 1.065844260371291,
+   "frames_sha": "3132639e9786f84e"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32012,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.1547008284827185,
+   "delta_mtt_s": 0.08335995501548688,
+   "delta_ttp_s": 1.042615289423865,
+   "frames_sha": "97bc4f4f8ee6a409"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32013,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.12258076444869527,
+   "delta_mtt_s": 0.06703554264957035,
+   "delta_ttp_s": 0.9372371125497843,
+   "frames_sha": "4f8e3891606aa025"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32014,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.16425901628784734,
+   "delta_mtt_s": 0.09277492053251013,
+   "delta_ttp_s": 0.992239229144726,
+   "frames_sha": "35be08a611ff3cd5"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32015,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.13552291039570055,
+   "delta_mtt_s": 0.13940852193306164,
+   "delta_ttp_s": 1.1663217317550707,
+   "frames_sha": "e422cf8cf7b9d8b3"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32016,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.18230193913123782,
+   "delta_mtt_s": 0.09593744359688339,
+   "delta_ttp_s": 1.073051251273898,
+   "frames_sha": "7e64f5e6f32a42b1"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32017,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.12697768711099922,
+   "delta_mtt_s": 0.08148878709534912,
+   "delta_ttp_s": 1.0243789742425902,
+   "frames_sha": "4411dc852c9a8c86"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32018,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.1480678609752797,
+   "delta_mtt_s": 0.0448508329684878,
+   "delta_ttp_s": 1.0085447893300223,
+   "frames_sha": "354a6875812db7bb"
+  },
+  {
+   "group_label": "pure constriction (vessel)",
+   "mu_r_n": [
+    1.0,
+    0.8801117367933934,
+    1.0
+   ],
+   "seed": 32019,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.7745966692414834,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.1637927578687373,
+   "delta_mtt_s": 0.045736099183695256,
+   "delta_ttp_s": 1.1600726645383475,
+   "frames_sha": "dcde8ed28e3b634f"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32000,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.222484568785136,
+   "delta_mtt_s": 0.08432249147994808,
+   "delta_ttp_s": 0.8351614740341136,
+   "frames_sha": "36ee4ed15a046115"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32001,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.2659005510244014,
+   "delta_mtt_s": 0.06617584980803537,
+   "delta_ttp_s": 0.8526180417448508,
+   "frames_sha": "b22d93da57bfd2c6"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32002,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.270055093515583,
+   "delta_mtt_s": 0.15504681940032716,
+   "delta_ttp_s": 0.9378655850338866,
+   "frames_sha": "2ccc100cfc9d797f"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32003,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.3387659771355425,
+   "delta_mtt_s": 0.11150948592244347,
+   "delta_ttp_s": 0.9707649458518128,
+   "frames_sha": "34b93f1691dce6cc"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32004,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.19907096689721734,
+   "delta_mtt_s": 0.06345629399597641,
+   "delta_ttp_s": 0.8432833549483769,
+   "frames_sha": "5cc68bbe0a309c5b"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32005,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.24574256529801458,
+   "delta_mtt_s": 0.06675179397785014,
+   "delta_ttp_s": 0.9273630680582725,
+   "frames_sha": "8bfbcf59993a963c"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32006,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.24331150698927073,
+   "delta_mtt_s": 0.08525759137200506,
+   "delta_ttp_s": 0.8308810420459887,
+   "frames_sha": "a651a952fabb7d33"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32007,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.23963086434793368,
+   "delta_mtt_s": 0.07781417709596727,
+   "delta_ttp_s": 0.7558200984525092,
+   "frames_sha": "e41f48eb96dc5d08"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32008,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.21679264168663678,
+   "delta_mtt_s": 0.07646174742401568,
+   "delta_ttp_s": 0.787325996375734,
+   "frames_sha": "a098d8b178e362e2"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32009,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.3150464844040366,
+   "delta_mtt_s": 0.08375513234491505,
+   "delta_ttp_s": 0.4330653052937796,
+   "frames_sha": "410327975003c560"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32010,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.22328784479345581,
+   "delta_mtt_s": 0.08439096978987992,
+   "delta_ttp_s": 0.8819597125831615,
+   "frames_sha": "8ab740b85c068fda"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32011,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.24245289164615416,
+   "delta_mtt_s": 0.07263552975146936,
+   "delta_ttp_s": 0.9164727803408503,
+   "frames_sha": "02c17836f1b21b8d"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32012,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.25878049192777514,
+   "delta_mtt_s": 0.08274491199716305,
+   "delta_ttp_s": 0.9212883613846996,
+   "frames_sha": "c391c065aa1fad75"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32013,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.28410836052784527,
+   "delta_mtt_s": 0.07236513620498597,
+   "delta_ttp_s": 0.8304548826324147,
+   "frames_sha": "fe85be921a75aa6f"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32014,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.27087601585027565,
+   "delta_mtt_s": 0.09539735264371485,
+   "delta_ttp_s": 0.8286605210308835,
+   "frames_sha": "b2c8f91332ba254f"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32015,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.27213227355281894,
+   "delta_mtt_s": 0.1165902983878011,
+   "delta_ttp_s": 0.6355691189786725,
+   "frames_sha": "a2349663a8860325"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32016,
+   "noise": 1.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.2796311722075637,
+   "delta_mtt_s": 0.08726557560908477,
+   "delta_ttp_s": 0.880339453721235,
+   "frames_sha": "b4d6d7267e82f060"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32017,
+   "noise": 1.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.20590378001178947,
+   "delta_mtt_s": 0.08436442910175801,
+   "delta_ttp_s": 0.8479027618558677,
+   "frames_sha": "7b00a8c88d2f4b81"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32018,
+   "noise": 2.0,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.2661926535035332,
+   "delta_mtt_s": 0.05090576840628813,
+   "delta_ttp_s": 0.9157713670216605,
+   "frames_sha": "0155b50236e0c016"
+  },
+  {
+   "group_label": "pure obstruction",
+   "mu_r_n": [
+    1.0,
+    1.0,
+    0.6
+   ],
+   "seed": 32019,
+   "noise": 2.5,
+   "q_true": 0.6,
+   "v_true": 0.6,
+   "color": "GRAY",
+   "outcome": "POSITIVE",
+   "mechanism_output": "indeterminate",
+   "log_auc_ratio": 0.281108440576706,
+   "delta_mtt_s": 0.07087856623371946,
+   "delta_ttp_s": 0.836913692136461,
+   "frames_sha": "1c93b9fcc63e3a61"
+  }
+ ]
+}

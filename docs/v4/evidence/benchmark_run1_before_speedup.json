@@ -1,0 +1,72 @@
+{
+ "hardware": {
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "logical_cpus": 8,
+  "ram_gb": 7.8
+ },
+ "software": {
+  "python": "3.12.10",
+  "os": "Windows-11-10.0.26200-SP0",
+  "numpy": "2.5.5"
+ },
+ "input_A": {
+  "description": "synthetic raw DSA, uncompressed DICOM",
+  "resolution": [
+   512,
+   512
+  ],
+  "frames": 30,
+  "bytes": 15729078
+ },
+ "cold_start_ms": {
+  "n": 5,
+  "median_ms": 7797.060999961104,
+  "p95_ms": 9094.706000003498,
+  "max_ms": 9705.426699947566,
+  "min_ms": 7553.216400032397,
+  "mean_ms": 8368.284719984513
+ },
+ "warm_decode_ms": {
+  "n": 100,
+  "median_ms": 97.73440001299605,
+  "p95_ms": 153.72130001196638,
+  "max_ms": 244.01590001070872,
+  "min_ms": 83.01890001166612,
+  "mean_ms": 108.01970999978948
+ },
+ "warm_compute_ms": {
+  "n": 100,
+  "median_ms": 4467.29954998591,
+  "p95_ms": 6428.277200029697,
+  "max_ms": 410214.08299996983,
+  "min_ms": 3796.270999999251,
+  "mean_ms": 8654.761542004999
+ },
+ "warm_decode_plus_compute_ms": {
+  "n": 100,
+  "median_ms": 4577.072100015357,
+  "p95_ms": 6581.984499993268,
+  "max_ms": 410318.08079994516,
+  "min_ms": 3887.531999964267,
+  "mean_ms": 8762.781252004788
+ },
+ "http_end_to_end_ms": {
+  "n": 30,
+  "median_ms": 4124.612450017594,
+  "p95_ms": 4709.913400001824,
+  "max_ms": 4999.961800000165,
+  "min_ms": 4071.4049999951385,
+  "mean_ms": 4272.716623331265
+ },
+ "http_note": "localhost; includes JSON/base64 transfer, decode, compute, preview PNG encoding, response",
+ "input_B_real_DIAS_800x800x6_compute_ms": {
+  "n": 30,
+  "median_ms": 4611.785400018562,
+  "p95_ms": 5224.001099995803,
+  "max_ms": 5694.667399977334,
+  "min_ms": 4535.005000012461,
+  "mean_ms": 4719.05861000414
+ },
+ "peak_rss_mb": 263.9,
+ "target_under_3s_compute_met": false
+}

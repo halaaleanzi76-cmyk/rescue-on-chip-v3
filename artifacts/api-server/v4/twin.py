@@ -89,18 +89,22 @@ def _calibrate(mech: str, q_rel: float) -> dict:
 def simulate(q_rel_estimate: float | None, intervention: dict, n_mc: int = 60, seed: int = 7) -> dict:
     """intervention: {"viscosity_reduction": 0..0.5, "dilation": 0..0.5, "obstruction_clearance": 0..1}"""
     rng = np.random.default_rng(seed)
-    if q_rel_estimate is None or not math.isfinite(q_rel_estimate):
+    # Experiment G (TEST-2): the DSA-derived relative-flow estimate (MTT ratio) had MAE 0.43 vs 0.13 for a constant
+    # assumption, so imaging is NOT connected to the twin by default. The baseline flow is an ASSUMED scenario range
+    # (uniform 0.4–0.8 of normal) unless a caller explicitly supplies a value.
+    scenario = q_rel_estimate is None or not math.isfinite(q_rel_estimate)
+    if scenario:
         q_rel_estimate = 0.6
-        q_status = "assumed (no defensible estimate from imaging)"
+        q_status = "assumed scenario range 0.4–0.8 of normal (DSA-derived estimate not validated: MAE 0.43 vs 0.13 for a constant)"
     else:
         q_rel_estimate = float(np.clip(q_rel_estimate, 0.15, 1.0))
-        q_status = "estimated from DSA transit times under the constant-volume assumption"
+        q_status = "user-supplied value (not validated)"
     vr, dl, oc = intervention.get("viscosity_reduction", 0.15), intervention.get("dilation", 0.10), intervention.get("obstruction_clearance", 0.30)
     per_mech, samples = {}, []
     for mech in ("viscosity", "constriction", "obstruction"):
         vals = []
         for i in range(n_mc if mech != "viscosity" else 1):
-            q = q_rel_estimate * (1 + (rng.normal(0, 0.10) if i else 0))       # ±10 % uncertainty on the estimate
+            q = (rng.uniform(0.4, 0.8) if (scenario and i) else q_rel_estimate * (1 + (rng.normal(0, 0.10) if i else 0)))
             q = float(np.clip(q, 0.15, 1.0))
             st = _calibrate(mech, q)
             visc = st.get("visc", 1.0) * (1 - vr)
@@ -111,7 +115,7 @@ def simulate(q_rel_estimate: float | None, intervention: dict, n_mc: int = 60, s
             if mech == "viscosity":
                 # viscosity hypothesis: Monte Carlo in closed form (flow ~ 1/viscosity), still via the solver for i=0
                 for _ in range(n_mc - 1):
-                    qq = float(np.clip(q_rel_estimate * (1 + rng.normal(0, 0.10)), 0.15, 1.0))
+                    qq = float(np.clip(rng.uniform(0.4, 0.8) if scenario else q_rel_estimate * (1 + rng.normal(0, 0.10)), 0.15, 1.0))
                     vals.append((qq, min(1.0, qq / (1 - vr)) if vr < 1 else 1.0))
         arr = np.array(vals)
         rel = (arr[:, 1] - arr[:, 0]) / arr[:, 0]
@@ -133,7 +137,7 @@ def simulate(q_rel_estimate: float | None, intervention: dict, n_mc: int = 60, s
             "flows": "simulated (Poiseuille network solver)"},
         "assumptions": [
             "0D Newtonian Poiseuille network; no pulsatility, autoregulation, collaterals or non-Newtonian rheology.",
-            "Relative flow from DSA uses flow = volume / transit time with territory volume assumed unchanged.",
+            "Baseline relative flow is an assumed scenario range (0.4–0.8 of normal); it is not estimated from the angiogram.",
             "Mechanism magnitudes are not identifiable from DSA: results are shown as a range across hypotheses.",
             "Hypothetical simulation only: not a prediction of treatment response, drug choice, dose or barrier safety."],
     }
