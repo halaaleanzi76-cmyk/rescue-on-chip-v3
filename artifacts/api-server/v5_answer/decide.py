@@ -122,6 +122,10 @@ def decide(issues, times, ext: dict, cfg4: dict, cfg: dict | None = None, eviden
         keys, cap = set(), "LOW"                           # descriptor shift explained by measured motion
     if path != "censored" and (keys or x is None):
         key, reason, fix = stops[0] if stops else ("features", "Time-density features could not be computed.", INPUT_STOPS["features"][1])
+        if key == "ood" and any("Motion too large" in r for r in v4["abstain_reasons"]):
+            reason = (f"Severe motion ({q.get('max_shift_px', 0):.0f} px) or a non-DSA input: the image no longer matches a "
+                      "cerebral DSA run, so a perfusion finding would not be reliable.")
+            fix = "Repeat the acquisition with head immobilisation; if motion was not present, check that the correct series was exported."
         return {"kind": "INPUT_REPORT", "finding": None, "probability": None, "tier": None,
                 "headline": "Input does not contain the information needed for a perfusion finding",
                 "problem": reason, "how_to_fix": fix, "all_reasons": v4["abstain_reasons"], "v4": v4_view,

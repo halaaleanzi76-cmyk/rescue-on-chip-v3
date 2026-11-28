@@ -57,3 +57,20 @@ Known weakness: mild impairment (severity 0.10–0.35) is often called negative 
 - Answers on unanswerable cases, by tier. Any HIGH-tier answer on an unanswerable case counts as a confident error.
 - Accuracy per tier with 95 % bootstrap CI, and whether the development accuracies hold.
 TEST-3 results are reported as they come out, including if a target is missed.
+
+## Freeze — v5-answer-frozen-1 (committed before TEST-3 was generated)
+Config SHA-256: `81b61932927fa758bdd6ad08d987c822cdec351af98242abe1b3aebdc66726f6` (`v5_answer/FROZEN_SHA256`).
+Calibrated on V4 dev + devhard + dev3 (660 synthetic cases). Tiers: HIGH |p−0.5| ≥ 0.30; MODERATE ≥ 0.25; else LOW.
+
+| Output (development data) | n | accuracy |
+| --- | --- | --- |
+| ANSWER HIGH | 420 | 99.3 % |
+| ANSWER MODERATE | 27 | 96.3 % |
+| ANSWER LOW | 59 | 71.2 % |
+| Censored-delay ANSWER | 50 | 100 % (0 on unanswerable) |
+| INPUT REPORT | 104 | 60 unanswerable + 44 answerable |
+
+Decision made on development data before freezing: 35 of the 44 answerable INPUT REPORTs are large-motion runs (measured
+shift > 20 px) whose image descriptors overlap genuinely non-DSA inputs (textures with registration shift ≈ 117 px).
+Answering them would also answer non-DSA inputs, so they stay INPUT REPORTs. The message now names severe motion as the
+likely cause and asks for a repeat acquisition.

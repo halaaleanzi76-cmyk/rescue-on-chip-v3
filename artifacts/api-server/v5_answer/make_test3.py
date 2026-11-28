@@ -67,7 +67,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     items = dev3_specs() if split == "dev3" else test3_specs()
     t0 = time.time()
-    with ProcessPoolExecutor(max_workers=3) as ex:
+    with ProcessPoolExecutor(max_workers=int(__import__("os").environ.get("V5A_WORKERS", "2"))) as ex:
         res = list(ex.map(synth_sets._run, items, chunksize=2))
     OUT.write_text(json.dumps(res), encoding="utf-8")
     print(split, len(res), "cases", round(time.time() - t0, 1), "s")
