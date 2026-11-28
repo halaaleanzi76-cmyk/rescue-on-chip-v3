@@ -1,0 +1,101 @@
+{
+ "n_dev": 600,
+ "n_poor": 308,
+ "candidates": {
+  "logistic_C0.01": {
+   "cv_auroc_mean": 0.6476207877513147,
+   "folds": [
+    0.604,
+    0.657,
+    0.653,
+    0.638,
+    0.685
+   ]
+  },
+  "logistic_C0.1": {
+   "cv_auroc_mean": 0.666111715789309,
+   "folds": [
+    0.644,
+    0.674,
+    0.65,
+    0.673,
+    0.69
+   ]
+  },
+  "logistic_C1.0": {
+   "cv_auroc_mean": 0.6757906322096567,
+   "folds": [
+    0.676,
+    0.674,
+    0.658,
+    0.69,
+    0.681
+   ]
+  },
+  "gbt_d2_n100": {
+   "cv_auroc_mean": 0.7087500735539934,
+   "folds": [
+    0.671,
+    0.737,
+    0.64,
+    0.746,
+    0.748
+   ]
+  },
+  "gbt_d2_n300": {
+   "cv_auroc_mean": 0.7290850162999774,
+   "folds": [
+    0.712,
+    0.763,
+    0.648,
+    0.745,
+    0.776
+   ]
+  },
+  "gbt_d3_n100": {
+   "cv_auroc_mean": 0.7161508039753833,
+   "folds": [
+    0.673,
+    0.737,
+    0.659,
+    0.727,
+    0.784
+   ]
+  },
+  "gbt_d3_n300": {
+   "cv_auroc_mean": 0.7202361181697308,
+   "folds": [
+    0.691,
+    0.729,
+    0.647,
+    0.729,
+    0.805
+   ]
+  }
+ },
+ "single_feature_auroc_dev_unsigned": {
+  "view_S": 0.5,
+  "vessel_frac": 0.533,
+  "skeleton_density": 0.539,
+  "endpoint_density": 0.526,
+  "hull_frac": 0.502,
+  "vessel_top_reach": 0.517,
+  "vessel_centroid_height": 0.617,
+  "blush2": 0.606,
+  "blush3": 0.607,
+  "blush5": 0.612,
+  "grid_min": 0.593,
+  "grid_mean": 0.625,
+  "grid_cv": 0.603,
+  "grid_empty": 0.55,
+  "upper_lower_vessel_ratio": 0.637,
+  "cov_peak": 0.618,
+  "cov_auc": 0.625,
+  "cov_late": 0.565,
+  "ttp_iqr": 0.521,
+  "ttp_late_frac": 0.51,
+  "paren_delay": 0.54,
+  "paren_art_auc": 0.511,
+  "cov_peak_after_art": 0.521
+ }
+}

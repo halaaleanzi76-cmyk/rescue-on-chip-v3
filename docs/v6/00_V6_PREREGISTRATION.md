@@ -52,3 +52,13 @@ frontal results (best single V5 feature: lateral_medial_ratio, TEST AUROC 0.64).
 ## Limitations stated in advance
 Run-level labels; patient identity only from the case-number rule; unknown, possibly variable frame rate; single-centre
 dataset; mTICI is a visual grade with inter-rater variability; mTICI ≠ no-reflow.
+
+## Freeze (committed before any TEST run was featurised)
+- Development features: 600/600 runs extracted, 0 failures (`docs/v6/evidence/dev_features.jsonl`).
+- Change made on development data before freezing: the feature `frames` (acquisition length) was removed. Alone it
+  separated the classes (dev AUROC 0.59), which is an acquisition property, not perfusion, so it was treated as a
+  shortcut risk. Cross-validated AUROC with it 0.758, without it 0.729.
+- Selected by the pre-registered rule: gradient-boosted trees, depth 2, 300 trees; development CV AUROC 0.729
+  (folds 0.712, 0.763, 0.648, 0.745, 0.776). All candidates in `docs/v6/evidence/dev_cv.json`.
+- Frozen files: `artifacts/api-server/v6_onesided/frozen/` (model.pkl, model.json, FROZEN_SHA256). The TEST
+  feature extraction and the scoring script refuse to run if these or `features.py` change.
