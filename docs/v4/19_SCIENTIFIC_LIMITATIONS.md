@@ -23,6 +23,10 @@
     V4 abstained on 98.5 % of frontal runs, so the test was INCONCLUSIVE. The 6 issued frontal runs and 16 issued lateral runs
     were all POSITIVE, including complete-reperfusion (T3) runs. The one-sided V5 index was NOT SUPPORTED on held-out patients
     (AUROC 0.588). mTICI is a reperfusion-extent grade, not a no-reflow reference.
+15. **V6 (one-sided grading) is moderate and narrow.** On unseen patients it separates mTICI poor from good reperfusion
+    (AUROC 0.722, CI 0.618–0.810), but: single centre; mTICI is reperfusion extent, not no-reflow; AUROC 0.72 is not enough
+    for an individual decision; acquisition length was removed as a shortcut feature, but other acquisition confounds were not
+    tested; it is a research script and is not yet in the dashboard.
 14. **No unilateral-injection check.** V4 relies on the out-of-distribution and opacification checks to refuse one-sided runs;
     an explicit check is needed.
 

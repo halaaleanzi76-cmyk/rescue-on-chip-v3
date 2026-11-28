@@ -3,7 +3,7 @@
 Research Use Only. Not clinically validated or approved. Every number links to evidence in `docs/v4/evidence/`,
 `docs/v5_answer/` or a commit.
 
-**Final verdict: PARTIALLY READY.** **Score: 72 / 100** (innovation criterion excluded at the team's request).
+**Final verdict: PARTIALLY READY.** **Score: 76 / 100** (innovation criterion excluded at the team's request).
 
 1. **What changed?** V3 provided the Rescue-on-Chip research tools. V4 adds a DSA upload dashboard with four engines:
    vessel extraction, the TPAI index, a reliability guardrail that issues or abstains, and a digital twin. Results use a
@@ -23,6 +23,7 @@ Research Use Only. Not clinically validated or approved. Every number links to e
 8. **TPAI:**
    - Synthetic: AUROC 0.982.
    - Real patients: INCONCLUSIVE, because only 6 frontal runs were issued.
+   - V6 (a new one-sided method) was SUPPORTED on unseen patients: AUROC 0.722 (CI 0.618–0.810).
 9. **TPAI vs simpler metrics:** no gain. Δarrival scored 0.998.
 10. **Guardrail:** confident errors fell from 33.5 % to 2.1 % (synthetic). V5-answer reached 0.4 % on TEST-3.
 11. **Coverage and abstention:**
@@ -37,24 +38,24 @@ Research Use Only. Not clinically validated or approved. Every number links to e
 15. **Is the twin computational?** Yes. It is a 0D Newtonian network solved numerically, with no hard-coded outputs.
 16. **Twin error:** at most 5 × 10⁻⁴ (< 0.05 %).
 17. **Latency:** compute median 1.87 s, p95 2.52 s (100 runs, 512×512×30, laptop CPU, no GPU), so under the 3 s target; real DIAS 800×800 median 2.77 s; HTTP end-to-end median 4.47 s (includes transfer and preview images); cold start 3.97 s.
-18. **Strongest result:** the guardrail cut confident errors from 33.5 % to 2.1 %. On out-of-scope real data it
+18. **Strongest result:** the first pre-registered positive real-patient result: V6 separated poor from good reperfusion on 111 unseen patients' runs (AUROC 0.722). Also, the guardrail cut confident errors from 33.5 % to 2.1 %. On out-of-scope real data it
     abstained on 98.5 % of runs, with reasons.
 19. **Strongest defensible innovation claim:** integration and safety design rather than new components: an
     uncertainty-aware DSA pipeline that abstains, an explicit "mechanism indeterminate" output, and a twin that links
     findings to hypotheses testable on Rescue-on-Chip (`17_NOVELTY_AND_PRIOR_ART_REPORT.md`).
-20. **Unsupported:** detection in real patients, TPAI superiority over simpler metrics, mechanism discrimination, and any
+20. **Unsupported:** no-reflow detection in real patients (V6 grades reperfusion extent, not no-reflow), TPAI superiority over simpler metrics, mechanism discrimination, and any
     treatment-response value of the twin.
 21. **Three biggest weaknesses:**
-    1. No patient-level detection evidence. Two pre-registered real studies: V4 INCONCLUSIVE; V5 NOT SUPPORTED (AUROC 0.588).
+    1. Real-patient evidence is moderate and narrow: V6 AUROC 0.722, single centre, not yet in the dashboard; V4 INCONCLUSIVE, V5 NOT SUPPORTED.
     2. TPAI shows no gain over Δarrival.
     3. Segmentation is 0.62. The 22 AmTICIS runs that passed the guardrail were all POSITIVE.
 22. **Ready for a student medical hackathon?** Partially. It is live-demoable and scientifically honest, but clinical
     evidence is missing.
-23. **Score:** 72 / 100 (`20_HACKATHON_READINESS_REPORT.md`).
+23. **Score:** 76 / 100 (`20_HACKATHON_READINESS_REPORT.md`).
 24. **What would prevent first place:** "Does it work on patients?", no TPAI gain, segmentation below target, and
     competitors with private clinical data.
 25. **Poster:**
     - Full text: `23_POSTER_CONTENT_EN.md` and `24_POSTER_CONTENT_AR.md`.
     - Short versions: `25_POSTER_SHORT_VERSION_EN.md` and `26_POSTER_SHORT_VERSION_AR.md`.
     - Headline numbers: 2.1 % confident errors (vs 33.5 %), 100 % of unanswerable inputs refused, 0 / 30 blind errors,
-      Dice 0.62, 98.5 % correct abstention on out-of-scope real runs, 1.87 s.
+      Dice 0.62, 98.5 % correct abstention on out-of-scope real runs, V6 AUROC 0.72 on unseen real patients, 1.87 s.

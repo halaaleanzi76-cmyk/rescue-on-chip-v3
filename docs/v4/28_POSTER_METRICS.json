@@ -41,5 +41,15 @@
  "amticis_v5_verdict": "NOT SUPPORTED",
  "latency_http_median_ms": 4474,
  "latency_http_p95_ms": 5913,
- "latency_real_dias_median_ms": 2771
+ "latency_real_dias_median_ms": 2771,
+ "amticis_v6_lateral_test_auroc": 0.722,
+ "amticis_v6_lateral_test_ci95": [
+  0.618,
+  0.81
+ ],
+ "amticis_v6_verdict": "SUPPORTED",
+ "amticis_v6_T2A_vs_T2Bplus_auroc": 0.747,
+ "amticis_v6_frontal_test_auroc": 0.708,
+ "amticis_v6_n_test_runs": 111,
+ "amticis_v6_in_dashboard": false
 }

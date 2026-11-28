@@ -13,7 +13,7 @@ Status: PASS / PARTIAL / FAIL / BLOCKED. Evidence files are in `docs/v4/evidence
 | 7 | The guardrail reduces confident incorrect outputs | TEST-2: 33.5 % → 2.1 % (520 synthetic cases) | PASS (synthetic) |
 | 8 | The guardrail refuses unanswerable inputs | TEST-2: 100 % of corrupted / truncated / no-reference / OOD cases refused | PASS (synthetic) |
 | 9 | The system still issues useful results | coverage 51 %; clean normal 60/60 issued correctly | PARTIAL |
-| 10 | Detects persistent perfusion impairment in patients | no no-reflow labels exist. Proxy study on 822 real AmTICIS runs (mTICI): V4 INCONCLUSIVE, 6 of 411 frontal runs issued (`AMTICIS_V4_RESULTS.md`); V5 one-sided index NOT SUPPORTED, AUROC 0.588, 95 % CI 0.475–0.697 (`AMTICIS_V5_RESULTS.md`) | BLOCKED (no-reflow) / FAIL (V5 proxy) |
+| 10 | Detects persistent perfusion impairment in patients | no no-reflow labels exist. Proxy study on 822 real AmTICIS runs (mTICI): V4 INCONCLUSIVE, 6 of 411 frontal runs issued (`AMTICIS_V4_RESULTS.md`); V5 one-sided index NOT SUPPORTED, AUROC 0.588, 95 % CI 0.475–0.697 (`AMTICIS_V5_RESULTS.md`); V6 SUPPORTED, see claim 23 | BLOCKED (no-reflow) |
 | 11 | Distinguishes blood- vs vessel-associated mechanism from DSA | Experiment D: identical images for different mechanisms | FAIL (by design the platform does not claim it) |
 | 12 | Reports ambiguity when mechanism is not identifiable | Experiment D: 80/80 GRAY "mechanism indeterminate" | PASS |
 | 13 | Digital twin is computational and numerically accurate | Experiment E: max error 5e-4 | PASS |
@@ -25,4 +25,5 @@ Status: PASS / PARTIAL / FAIL / BLOCKED. Evidence files are in `docs/v4/evidence
 | 19 | Clinically validated / approved | — | NOT CLAIMED (Research Use Only) |
 | 20 | The guardrail abstains on real data outside its scope (unilateral injections) | AmTICIS: 405/411 frontal and 395/411 lateral runs abstained, with stated reasons; but the 22 issued runs were all POSITIVE, including 12 graded T3 | PARTIAL |
 | 22 | Every input gets a result: a tiered finding or an input report (V5-answer) | `docs/v5_answer/01_TEST3_RESULTS.md`: 91.9 % of answerable cases answered (target 95 %), HIGH-tier error 0.8 %, 0/150 invalid inputs given a finding (synthetic) | PARTIAL (coverage target not met; synthetic) |
+| 23 | Grades reperfusion (mTICI poor vs good) from a single unilateral DSA run on unseen real patients | `docs/v6/01_V6_TEST_RESULTS.md` (pre-registered 3b29767, frozen 5b93d9e, scored once 175c65f): lateral TEST AUROC 0.722 [0.618, 0.810]; T2A vs T2B+ 0.747 [0.608, 0.864]; frontal 0.708 [0.607, 0.799] | PASS (moderate, single centre; research script, not in the dashboard; mTICI ≠ no-reflow) |
 | 21 | Pre-registered real-patient evaluation (frozen before scoring, test scored once) | commits 58f615c → 265c928 → b0780cc; SHA checks in `v4_eval/amticis.py` and `v5_amticis/fit.py` | PASS |

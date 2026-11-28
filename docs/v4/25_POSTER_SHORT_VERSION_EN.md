@@ -19,7 +19,9 @@ thrombectomy (Ng et al., Stroke 2025).
 - **92 %** of answerable cases get a result with V5-answer (V4: 71 %), confident errors 0.4 % (synthetic TEST-3)
 
 **Real patients (822 AmTICIS runs, pre-registered):** V4 abstained on 98.5 % of one-sided runs (no valid reference), so the
-test is inconclusive; a one-sided index (V5) was not supported (AUROC 0.59).
+test is inconclusive; a one-sided index (V5) was not supported (AUROC 0.59). A new one-sided method (**V6**) was
+supported on 111 unseen patients: **AUROC 0.72** (95 % CI 0.62–0.81) for poor vs good reperfusion (moderate, single centre,
+reperfusion extent, not no-reflow).
 
 **Honest limits:** detection validated on synthetic data; mechanism (blood vs vessel) not identifiable from DSA alone;
 no clinical validation. Research Use Only.
