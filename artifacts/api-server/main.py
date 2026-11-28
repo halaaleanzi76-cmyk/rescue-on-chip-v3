@@ -366,9 +366,12 @@ def v5_analyze_case(case_id: str, body: dict | None = None):
 @app.post("/api/v5/analyze", operation_id="v5AnalyzeUpload")
 def v5_analyze_upload(body: dict):
     from v4 import io_seq
+    import dicom_compat
+    conversion = None
     try:
+        body, conversion = dicom_compat.normalize_payload(body)   # compressed / per-frame DICOM -> uncompressed multiframe
         seq = io_seq.load(body)
-    except io_seq.InputError as exc:
+    except (io_seq.InputError, dicom_compat.ConversionError) as exc:
         return {"v5": {"kind": "INPUT_REPORT", "finding": None, "tier": None,
                        "headline": "Input does not contain the information needed for a perfusion finding",
                        "problem": str(exc), "how_to_fix": "Upload an uncompressed DICOM multiframe or an ordered image sequence.",
@@ -376,6 +379,7 @@ def v5_analyze_upload(body: dict):
                 "data_type": "USER UPLOAD"}
     out = _v5_response(seq, body.get("evidence"))
     out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
+    out["input_conversion"] = conversion
     return out
 
 
