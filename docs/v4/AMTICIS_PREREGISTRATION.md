@@ -28,3 +28,19 @@ reference-territory check is expected to refuse many runs. Refusal is the design
 - If view/sequence metadata require assumptions (frame rate, subtraction), they are fixed in the loader before outputs are
   inspected and documented here as amendments with a timestamp.
 - Patient-level grouping is used for bootstrap if patient identifiers exist; otherwise run-level, stated as a limitation.
+
+## Amendment 1 — 2026-11-28 06:27 (format inspected from local zip headers and ONE file header; no V4 output computed or viewed)
+Facts observed: files are `AmTICIS/NNNN_<grade>_<view>[#before|#after]_anon.nii.gz`, float32 NIfTI, 38 frames per run on the
+first NIfTI axis, 512×512 or 800×800 pixels; pixdim = 1 (no timing stored); uniform grey background with dark vessels,
+i.e. already subtracted. Grades in filenames: T0, T1, T2A, T2B, (T2C), T3. Views: C (frontal/AP) and S (lateral).
+
+Fixed before any analysis:
+1. **Input mode:** `presubtracted = True` (declared, as V4 requires).
+2. **Frame rate:** unknown → V4's existing built-in default for undated image sequences, **4 frames/s** (not chosen for
+   AmTICIS). Limitation: Δarrival/ΔTTP rankings are invariant to this scale; TPAI and the timing guardrail are not.
+3. **Primary analysis = view C only** (V4's left/right territory comparison is only meaningful on a frontal view).
+   View S runs are processed too and reported separately as descriptive (expected to be inappropriate input).
+4. **Binary label:** poor = T0, T1, T2A; good = T2B, T2C, T3.
+5. **No exclusion** (all runs in the zip, both train/val split members; V4 was never trained on AmTICIS).
+6. **Bootstrap:** no patient identifiers; consecutive #before/#after runs are treated as one cluster; otherwise run-level.
+7. **Axis order:** frames = NIfTI axis 1 (time), images oriented as stored (no flip); same for every run.
