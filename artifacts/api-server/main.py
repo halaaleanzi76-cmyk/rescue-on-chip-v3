@@ -339,6 +339,46 @@ def v4_simulate(body: dict):
     return twin.simulate(body.get("estimated_relative_flow"), body.get("intervention") or {})
 
 
+# ---------------------------------------------------------------- Rescue-on-Chip V5-answer (Research Use Only)
+# Always returns a result (ANSWER with a confidence tier, or an INPUT_REPORT saying what is wrong with the input).
+# The unchanged V4 decision is returned next to it under "v4", so the V4 abstention stays visible.
+def _v5_response(seq, evidence):
+    from v5_answer import decide as v5
+    ans, out4, ext = v5.run(seq, evidence)
+    out4["preview"] = ext.get("preview")
+    return {"v5": ans, "v4_full": out4, "research_use_only": True}
+
+
+@app.post("/api/v5/cases/{case_id}/analyze", operation_id="v5AnalyzeCase")
+def v5_analyze_case(case_id: str, body: dict | None = None):
+    from v4 import io_seq
+    idx = {c["id"]: c for c in json.loads((V4_CASES / "index.json").read_text(encoding="utf-8"))}
+    if case_id not in idx:
+        raise HTTPException(404, "Unknown demonstration case")
+    z = np.load(V4_CASES / f"{case_id}.npz")
+    seq = io_seq.Sequence(z["frames"].astype(np.float64), z["times"].astype(np.float64), "demo-case",
+                          {"data_type": idx[case_id]["data_type"], "title": idx[case_id]["title"]}, [])
+    out = _v5_response(seq, (body or {}).get("evidence", idx[case_id].get("evidence")))
+    out["data_type"] = idx[case_id]["data_type"]
+    return out
+
+
+@app.post("/api/v5/analyze", operation_id="v5AnalyzeUpload")
+def v5_analyze_upload(body: dict):
+    from v4 import io_seq
+    try:
+        seq = io_seq.load(body)
+    except io_seq.InputError as exc:
+        return {"v5": {"kind": "INPUT_REPORT", "finding": None, "tier": None,
+                       "headline": "Input does not contain the information needed for a perfusion finding",
+                       "problem": str(exc), "how_to_fix": "Upload an uncompressed DICOM multiframe or an ordered image sequence.",
+                       "research_use_only": True}, "v4_full": None, "research_use_only": True,
+                "data_type": "USER UPLOAD"}
+    out = _v5_response(seq, body.get("evidence"))
+    out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
+    return out
+
+
 # ---------------------------------------------------------------- production: serve the built web app
 STATIC_DIR = Path(os.environ.get("STATIC_DIR", ROOT / "deploy" / "static")).resolve()
 if (STATIC_DIR / "index.html").is_file():

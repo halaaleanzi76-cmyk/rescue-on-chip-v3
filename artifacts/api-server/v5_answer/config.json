@@ -1,0 +1,49 @@
+{
+ "version": "v5-answer-dev-draft",
+ "status": "DRAFT (not frozen; TEST-3 refuses to run on it) \u2014 calibrated on synthetic development data only (V4 dev 10000+, devhard 20000+, dev3 30000+ if present); TEST-2, blind and TEST-3 not used",
+ "features": [
+  "delta_arrival_s",
+  "delta_ttp_s",
+  "log_auc_ratio",
+  "delta_mtt_s",
+  "tpai"
+ ],
+ "scaler_mean": [
+  0.41413018526320805,
+  0.8369941635144617,
+  0.1271654640140029,
+  0.05854740738799707,
+  0.20923376682219197
+ ],
+ "scaler_scale": [
+  0.5145118105025369,
+  1.1583421813983517,
+  0.17559440057932751,
+  0.07806492151252212,
+  0.22742147280129124
+ ],
+ "coef": [
+  4.950974924359781,
+  0.6173344804603648,
+  -0.9612924012684086,
+  0.45204319641049784,
+  2.700796631319246
+ ],
+ "intercept": 3.1571106075391517,
+ "tiers": {
+  "high_margin": 0.3,
+  "high_reliability": 0,
+  "moderate_margin": 0.26,
+  "moderate_reliability": 0
+ },
+ "tier_expected_accuracy": {
+  "HIGH": 0.992,
+  "MODERATE": 1.0,
+  "LOW": 0.667
+ },
+ "ood_motion_max_px": 20.0,
+ "censored_min_delay_s": 0.5,
+ "censored_expected_accuracy": 1.0,
+ "n_dev": 500,
+ "n_dev_fit": 440
+}
