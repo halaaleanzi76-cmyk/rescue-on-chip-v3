@@ -24,7 +24,7 @@ Browser (React) — V4 dashboard  ──JSON (base64 file)──►  FastAPI /ap
 
 | Module | File | Notes |
 | --- | --- | --- |
-| Input | `artifacts/api-server/v4/io_seq.py` | dependency-free DICOM reader (Implicit/Explicit VR Little Endian); compressed DICOM rejected with a reason |
+| Input | `artifacts/api-server/v4/io_seq.py` | dependency-free DICOM reader (Implicit/Explicit VR Little Endian). Compressed or per-frame DICOM is first converted by `artifacts/api-server/dicom_compat.py` (pydicom + GDCM) in the upload endpoints |
 | Engine 1 | `v4/vision.py` | classical CV + small supervised pixel classifier (`v4/models/seg_extratrees.joblib`, trained on DIAS training split, threshold from DIAS validation) |
 | Engine 2 | `v4/tpai.py` | equations in `05_TPAI_MATHEMATICAL_SPECIFICATION.md` |
 | Engine 3 | `v4/guardrail.py` | reliability score is not a diagnostic probability |

@@ -319,10 +319,13 @@ def v4_analyze_case(case_id: str, body: dict | None = None):
 def v4_analyze_upload(body: dict):
     import time as _t
     from v4 import io_seq
+    import dicom_compat
     t0 = _t.perf_counter()
+    conversion = None
     try:
+        body, conversion = dicom_compat.normalize_payload(body)   # compressed / per-frame DICOM -> uncompressed multiframe
         seq = io_seq.load(body)
-    except io_seq.InputError as exc:
+    except (io_seq.InputError, dicom_compat.ConversionError) as exc:
         return {"color": "GRAY", "headline": "Insufficient data — no result issued", "abstain": True, "reliability": 0.0,
                 "abstain_reasons": [str(exc)], "warnings": [], "tpai": None, "research_use_only": True, "data_type": "USER UPLOAD",
                 "mechanism": {"hypothesis": "indeterminate", "supported": False, "reason": "Input could not be read."}}
@@ -330,6 +333,7 @@ def v4_analyze_upload(body: dict):
     out = _v4_response(seq, body.get("evidence"))
     out["timing_ms"]["decode"] = round(1000 * (t1 - t0), 1)
     out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
+    out["input_conversion"] = conversion
     return out
 
 

@@ -76,8 +76,8 @@ poor data, and turning findings into explicit, testable mechanism hypotheses. It
 research-workflow tool; it has not been shown to change patient outcomes.
 
 ## 11. Feasibility and scalability
-Software-only, runs on a standard laptop CPU without internet. Reads uncompressed DICOM and image sequences. Web interface
-in English and Arabic. Hospital integration (PACS, compressed DICOM, regulatory work) is future work and not implemented.
+Software-only, runs on a standard laptop CPU without internet. Reads uncompressed and compressed DICOM and image sequences. Web interface
+in English and Arabic. Hospital integration (PACS, regulatory work) is future work and not implemented.
 
 ## 12. Limitations and future work
 - Clinical validation not performed; detection validated on synthetic data only.

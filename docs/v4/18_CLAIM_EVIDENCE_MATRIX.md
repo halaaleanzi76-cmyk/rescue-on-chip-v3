@@ -5,7 +5,7 @@ Status: PASS / PARTIAL / FAIL / BLOCKED. Evidence files are in `docs/v4/evidence
 | # | Claim | Evidence | Status |
 | --- | --- | --- | --- |
 | 1 | The platform analyses an uploaded DSA run and computes its outputs from that input | E2E `e2e/v4.spec.ts` (upload test); blind run through the frontend (`blind_results.json`, screenshots) | PASS |
-| 2 | Reads uncompressed DICOM multiframe and image sequences | `v4/io_seq.py`; DICOM round-trip test; demo DICOMs | PASS (compressed DICOM: not supported) |
+| 2 | Reads uncompressed DICOM multiframe and image sequences | `v4/io_seq.py`; DICOM round-trip test; demo DICOMs | PASS. Compressed DICOM (JPEG, JPEG Lossless, JPEG-LS, JPEG 2000, RLE) and one-file-per-frame series are converted by `dicom_compat.py` (pydicom + GDCM) before the unchanged loader; RLE result identical to the uncompressed original on demo case 2 |
 | 3 | Vessel segmentation on real DSA | `exp_A_segmentation.json`: Dice 0.62 on 20 real DIAS sequences | PARTIAL (target 0.80 not met) |
 | 4 | TPAI is a reproducible index in [0,1] with documented equations | `05_TPAI_MATHEMATICAL_SPECIFICATION.md`; `exp_B_tpai_curves.json` | PASS |
 | 5 | TPAI behaves as expected on controlled curves | Experiment B: 6/7 checks | PARTIAL (noise at 5 %) |

@@ -16,7 +16,8 @@
 9. **Input mode must be declared** (raw vs already subtracted); auto-detection failed on development data.
 10. **Digital twin** is a 0D Newtonian idealised network: no pulsatility, autoregulation, collaterals, non-Newtonian
     rheology or patient-specific geometry; it says nothing about treatment response, drug choice or barrier safety.
-11. **Compressed DICOM is not decoded** (no external DICOM library was installed); such inputs are refused.
+11. **Compressed DICOM** is now converted to an uncompressed multiframe (`dicom_compat.py`, pydicom + GDCM) before analysis. Lossless
+    formats give identical results on the demo case; lossy JPEG changes pixel values slightly and was checked on one case only.
 12. **Self-review only.** The adversarial audit was not performed by independent experts.
 13. **Real-patient proxy studies did not show discrimination.** On 822 AmTICIS runs (unilateral injections, mTICI labels):
     V4 abstained on 98.5 % of frontal runs, so the test was INCONCLUSIVE. The 6 issued frontal runs and 16 issued lateral runs

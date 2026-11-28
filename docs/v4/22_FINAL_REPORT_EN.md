@@ -13,7 +13,7 @@ Research Use Only. Not clinically validated or approved. Every number links to e
    vessel) cannot be determined from DSA.
 3. **Does it work?** As software, yes: 37 E2E tests passed, 0 suites failed, and 30 blind uploads went through the real
    UI. As a patient-level detector, it is not yet shown to work.
-4. **Functional components:** upload; uncompressed DICOM and image-sequence input; log subtraction; segmentation; TPAI;
+4. **Functional components:** upload; DICOM input (uncompressed, compressed and one-file-per-frame) and image sequences; log subtraction; segmentation; TPAI;
    guardrail; twin; viewer; simulation; bilingual UI. V5-answer is available as a research add-on through the API only.
 5. **Real DSA tested:**
    - 80 DIAS sequences, 20 of them for segmentation testing. Patient independence cannot be verified.

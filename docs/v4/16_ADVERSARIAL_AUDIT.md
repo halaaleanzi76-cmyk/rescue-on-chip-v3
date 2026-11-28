@@ -10,7 +10,7 @@ reviewer role. They are **not** independent external reviewers. No medical exper
 | Disconnected UI | Simulation values come from the solver (`/api/v4/simulate`); changing a slider changes the result (E2E test). | PASS |
 | Shared decision logic | API, calibration and evaluation call the same `analyze.decide()`. | PASS |
 | Fixture leakage | Demo cases are synthetic and labelled; their ground truth is stored separately and not read by the engines. | PASS |
-| Silent fallback | Compressed DICOM, missing frames, no reference → explicit abstention reason. | PASS |
+| Silent fallback | Unreadable or corrupt DICOM (compressed DICOM is now converted, and the response reports the source format in `input_conversion`), missing frames, no reference → explicit abstention reason. | PASS |
 
 ## Statistical review
 | Check | Finding | Status |
