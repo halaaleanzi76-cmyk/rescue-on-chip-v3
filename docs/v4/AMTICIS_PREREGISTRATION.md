@@ -44,3 +44,9 @@ Fixed before any analysis:
 5. **No exclusion** (all runs in the zip, both train/val split members; V4 was never trained on AmTICIS).
 6. **Bootstrap:** no patient identifiers; consecutive #before/#after runs are treated as one cluster; otherwise run-level.
 7. **Axis order:** frames = NIfTI axis 1 (time), images oriented as stored (no flip); same for every run.
+
+## Amendment 2 — 2026-11-28 06:28 (orientation; still no V4 output computed)
+Inspection of the darkest-over-time image of the first three C-view runs showed the stored arrays are rotated 90°
+(carotid entering from the right edge). Item 7 is replaced: each frame is **transposed** (array[:, :, t].T), which gives the
+standard frontal orientation (inflow at the bottom) for all three. One fixed rule for every run; no per-run adjustment.
+The same images confirm the risk stated in advance: unilateral injections with one hemisphere opacified only.
