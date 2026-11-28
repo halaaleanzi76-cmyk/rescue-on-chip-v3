@@ -57,3 +57,8 @@ After 80 of 822 runs the analysis process was stopped and resumed (the script sk
 extraction and decision outputs on 36 inputs (`evidence/speedup2_verification.json`); the only arithmetic change is that
 forest probabilities are summed in fixed tree order (equal to sklearn single-thread), a difference of at most ~1e-16
 versus the threaded sum. Part-1 log: `logs/amticis_run_part1.log`.
+
+## Amendment 4 — 2026-11-28 16:05 (analysis-time parsing; no V4 output viewed against labels yet)
+The runner's filename pattern missed the phase `#middle` (8 cases × 2 views), leaving their grade empty. The analysis step
+re-parses grade/view/phase from the filename with the corrected pattern, and patient clusters use the before → middle →
+after rule of V5 amendment 1 (`AMTICIS_V5_PREREGISTRATION.md`). The pipeline outputs themselves are unaffected.

@@ -104,11 +104,12 @@ def boot(s, y, cl, n=2000, seed=1):
 
 
 def cluster_ids(recs):
-    """Amendment 1 item 6: consecutive #before/#after case numbers form one cluster."""
+    """Amendment 4: before -> middle -> after consecutive case numbers form one patient cluster."""
+    ph = {int(r["case"]): r["phase"] for r in recs if r["case"]}
     out = {}
     for r in recs:
         c = int(r["case"]) if r["case"] else -1
-        if r["phase"] == "after":
+        while ph.get(c) in ("middle", "after") and ph.get(c - 1) in ("before", "middle"):
             c -= 1
         out[r["file"]] = c
     return out
@@ -137,9 +138,16 @@ def score_block(recs, key):
     return {"n": len(rows), "n_poor": n1, "n_good": n0, "auroc": a, "ci95": ci, "verdict": verdict}
 
 
+NAME2 = re.compile(r"(\d{4})_(T[0-3][ABC]?)_([CS])(?:#(before|middle|after))?_anon\.nii\.gz$")   # amendment 4
+
+
 def cmd_analyze():
     from collections import Counter
     recs = [json.loads(l) for l in RUNS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    for r in recs:                                   # amendment 4: re-parse with the corrected pattern
+        mt = NAME2.search(r["file"])
+        if mt:
+            r["case"], r["grade"], r["view"], r["phase"] = mt.group(1), mt.group(2), mt.group(3), mt.group(4)
     res = {"config_sha": FROZEN_SHA, "fps_assumed": FPS, "n_files": len(recs), "views": {}}
     for view in ("C", "S"):
         R = [r for r in recs if r["view"] == view]

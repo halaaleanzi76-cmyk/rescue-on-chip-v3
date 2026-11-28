@@ -20,7 +20,7 @@ from v4_eval.amticis import read_nifti
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "v4" / "evidence" / "v5_features.jsonl"
 SPLIT = Path(r"C:\Users\huawei\Downloads\rescue-on-chip-data\AmTICIS_download\train_val_split.json")
-NAME = re.compile(r"(\d{4})_(T[0-3][ABC]?)_C(?:#(before|after))?_anon")
+NAME = re.compile(r"(\d{4})_(T[0-3][ABC]?)_C(?:#(before|middle|after))?_anon")
 
 
 def features(frames: np.ndarray) -> dict:
@@ -85,9 +85,12 @@ def main(zpath: str):
             if m in done:
                 continue
             base = Path(m).name[:-7]; mt = NAME.search(base)
-            rec = {"file": m, "case": mt.group(1), "grade": mt.group(2), "phase": mt.group(3), "official_split": wanted[base]}
+            rec = {"file": m, "case": mt and mt.group(1), "grade": mt and mt.group(2), "phase": mt and mt.group(3),
+                   "official_split": wanted[base]}
             t0 = time.perf_counter()
             try:
+                if not mt:
+                    raise ValueError(f"unrecognised filename {base}")
                 rec.update(features(read_nifti(gzip.decompress(z.read(m)))))
                 rec["status"] = "ok"
             except Exception as e:

@@ -19,9 +19,31 @@ F = ["blush_extent", "distal_vessel_ratio", "lateral_medial_ratio", "parenchymal
 POOR, GOOD = {"T0", "T1", "T2A"}, {"T2B", "T2C", "T3"}
 
 
+SPLIT = Path(r"C:\Users\huawei\Downloads\rescue-on-chip-data\AmTICIS_download\train_val_split.json")
+_PH = None
+
+
+def phases():
+    """case number -> phase ('before'/'middle'/'after'/None) for all frontal runs in the authors' split file."""
+    global _PH
+    if _PH is None:
+        import re
+        pat = re.compile(r"(\d{4})_T[0-3][ABC]?_C(?:#(before|middle|after))?_anon")
+        d = json.loads(SPLIT.read_text(encoding="utf-8"))["CORONAL_VIEW"]
+        _PH = {int(m.group(1)): m.group(2) for k in d for x in d[k] if (m := pat.search(x))}
+    return _PH
+
+
+def cluster_of(case: int, ph: dict) -> int:
+    """Amendment 1: 'middle'/'after' joins case-1 if case-1 is 'before' or 'middle' (chained)."""
+    c = case
+    while ph.get(c) in ("middle", "after") and ph.get(c - 1) in ("before", "middle"):
+        c -= 1
+    return c
+
+
 def cluster(r):
-    c = int(r["case"])
-    return c - 1 if r["phase"] == "after" else c
+    return cluster_of(int(r["case"]), phases())
 
 
 def load():

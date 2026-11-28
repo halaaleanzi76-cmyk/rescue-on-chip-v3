@@ -44,3 +44,11 @@ no hyper-parameter search. Model coefficients and scaler are saved and hashed be
 ## Limitations stated in advance
 Run-level labels; no patient IDs beyond the before/after rule; unknown and possibly variable frame rate; single centre
 dataset; mTICI is a visual grade with inter-rater variability; mTICI ≠ no-reflow.
+
+## Amendment 1 — 2026-11-28 16:05 (before any V5 feature was compared with any label)
+Feature extraction stopped at run 47 on a filename phase not anticipated: `#middle` (8 frontal runs). Inspection of the
+case-number sequence shows multi-run patients as consecutive numbers `before` (n) → `middle` (n+1) → `after` (n+2).
+Patient-cluster rule replaced: a run whose phase is `middle` or `after` joins the cluster of case n−1 **if** case n−1 is
+`before` or `middle`; otherwise it starts its own cluster. Phases are read from the authors' split file for all frontal
+runs. The leakage fix and bootstrap use this rule. The filename parser now accepts `middle`, and parsing is inside the
+per-run error handling. Features already computed for runs 0–46 are unchanged (same code).
