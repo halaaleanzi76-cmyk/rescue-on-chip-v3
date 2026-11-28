@@ -50,3 +50,10 @@ Inspection of the darkest-over-time image of the first three C-view runs showed 
 (carotid entering from the right edge). Item 7 is replaced: each frame is **transposed** (array[:, :, t].T), which gives the
 standard frontal orientation (inflow at the bottom) for all three. One fixed rule for every run; no per-run adjustment.
 The same images confirm the risk stated in advance: unilateral injections with one hemisphere opacified only.
+
+## Amendment 3 — 2026-11-28 15:19 (execution note; no analysis rule changed)
+After 80 of 822 runs the analysis process was stopped and resumed (the script skips completed runs) on a faster
+`v4/vision.py` (thread parallelism). Configuration unchanged (same SHA). The new code was verified to give bit-identical
+extraction and decision outputs on 36 inputs (`evidence/speedup2_verification.json`); the only arithmetic change is that
+forest probabilities are summed in fixed tree order (equal to sklearn single-thread), a difference of at most ~1e-16
+versus the threaded sum. Part-1 log: `logs/amticis_run_part1.log`.
