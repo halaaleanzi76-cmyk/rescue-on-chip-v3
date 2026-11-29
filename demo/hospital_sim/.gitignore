@@ -1,0 +1,4 @@
+# generated DICOM studies (the real AmTICIS run must never be committed: CC BY-NC-ND, not redistributed)
+studies/
+# Orthanc runtime (config with local paths, archive storage, log)
+.orthanc/

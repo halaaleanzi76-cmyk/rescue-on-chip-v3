@@ -8,6 +8,7 @@ psycopg[binary]>=3.2
 pyyaml>=6
 pydicom>=3.0
 python-gdcm>=3.0
+pynetdicom>=2.1   # live hospital demo (demo/hospital_sim): DICOM C-STORE
 rdkit>=2024.3
 scikit-learn>=1.5
 scipy>=1.13
