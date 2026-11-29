@@ -97,7 +97,8 @@ def mean_dice(model, data, thr, tta=False):
     return float(np.mean([scores(upsample(predict(model, ch, tta) > thr, k, lab.shape), lab)["dice"] for ch, k, lab in data]))
 
 
-def train():
+def train(resume=False):
+    import os
     import torch
     if META.exists():
         sys.exit("Already frozen; refusing to retrain.")
@@ -107,7 +108,14 @@ def train():
     model = build(); opt = torch.optim.AdamW(model.parameters(), 1e-3, weight_decay=1e-4)
     bce = torch.nn.BCEWithLogitsLoss()
     best, best_state, t0, log = -1.0, None, time.perf_counter(), []
-    for ep in range(MAX_EPOCHS):
+    start_ep = 0
+    if resume:                                    # amendment 1: continue from the best checkpoint, remaining budget
+        ck = MODELS / "seg_v3_checkpoint.pt"
+        model.load_state_dict(torch.load(ck)); best_state = {k: v.clone() for k, v in model.state_dict().items()}
+        best = float(os.environ.get("SEG_V3_BEST", "0.7628")); done = float(os.environ.get("SEG_V3_ELAPSED", "2975"))
+        start_ep = int(os.environ.get("SEG_V3_START_EPOCH", "46"))
+        t0 -= done                                # elapsed time counts against the 150-minute budget
+    for ep in range(start_ep, MAX_EPOCHS):
         frac = min((time.perf_counter() - t0) / MAX_SECONDS, 1.0)
         for g in opt.param_groups:
             g["lr"] = 1e-3 * 0.5 * (1 + math.cos(math.pi * frac))       # cosine decay over the time budget
@@ -174,4 +182,4 @@ def test():
 
 
 if __name__ == "__main__":
-    {"train": train, "test": test}[sys.argv[1]]()
+    {"train": train, "resume": lambda: train(resume=True), "test": test}[sys.argv[1]]()
