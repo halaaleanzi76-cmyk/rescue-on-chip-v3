@@ -108,7 +108,7 @@ def train():
     import torch
     if META.exists():
         sys.exit("Ensemble already frozen.")
-    torch.set_num_threads(4)
+    torch.set_num_threads(int(__import__('os').environ.get('SEG_THREADS', '8')))   # all cores (member 2 restarted on 8)
     tr = [(lambda c: (c[0], label_at(s["label"], c[1], c[0].shape[1:])))(channels(s["frames"])) for s in sequences("training")]
     va = [(lambda c: (c[0], c[1], s["label"]))(channels(s["frames"])) for s in sequences("validation")]
     for i, seed in zip((1, 2, 3), SEEDS):

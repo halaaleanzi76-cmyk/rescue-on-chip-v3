@@ -1,0 +1,7 @@
+{
+ "member": 1,
+ "seed": 20261201,
+ "best_val_dice@0.5": 0.78336104719911,
+ "epochs": 161,
+ "sha256": "e452cf5d1396b4e5cd9f35312dce98f036de54916b9ad9882dff49a36d625958"
+}
