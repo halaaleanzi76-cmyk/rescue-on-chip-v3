@@ -1,6 +1,6 @@
 # Rescue-on-Chip V4 — short poster (English)
 
-**Title:** Rescue-on-Chip V4 — Uncertainty-Aware Angiographic Perfusion Analysis for Post-Recanalization No-Reflow Research
+**Title:** Rescue-on-Chip V4 — Confidence-Graded Angiographic Perfusion Analysis for Post-Recanalization No-Reflow Research
 
 **Tagline:** Recanalization is not reperfusion — every input gets a result: a finding with a stated confidence, or the exact reason the input cannot support one.
 
@@ -20,7 +20,7 @@ thrombectomy (Ng et al., Stroke 2025).
 
 **Real patients (822 AmTICIS runs, pre-registered):** V4 abstained on 98.5 % of one-sided runs (no valid reference), so the
 test is inconclusive; a one-sided index (V5) was not supported (AUROC 0.59). A new one-sided method (**V6**) was
-supported on 111 unseen patients: **AUROC 0.72** (95 % CI 0.62–0.81) for poor vs good reperfusion (moderate, single centre,
+supported on 111 unseen patients: **AUROC 0.72** (95 % CI 0.62–0.81) for poor vs good reperfusion; acquisition length alone scores 0.70, and V6 adjusted for it 0.69 (moderate, single centre,
 reperfusion extent, not no-reflow).
 
 **Honest limits:** detection validated on synthetic data; mechanism (blood vs vessel) not identifiable from DSA alone;

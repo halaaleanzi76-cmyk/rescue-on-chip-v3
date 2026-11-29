@@ -23,7 +23,7 @@ Research Use Only. Not clinically validated or approved. Every number links to e
 8. **TPAI:**
    - Synthetic: AUROC 0.982.
    - Real patients: INCONCLUSIVE, because only 6 frontal runs were issued.
-   - V6 (a new one-sided method) was SUPPORTED on unseen patients: AUROC 0.722 (CI 0.618–0.810).
+   - V6 (a new one-sided method) was SUPPORTED on unseen patients: AUROC 0.722 (CI 0.618–0.810). Caveat: frame count alone 0.70; V6 adjusted for it 0.69 (post-hoc).
 9. **TPAI vs simpler metrics:** no gain. Δarrival scored 0.998.
 10. **Guardrail:** confident errors fell from 33.5 % to 2.1 % (synthetic). V5-answer reached 0.4 % on TEST-3.
 11. **Coverage and abstention:**
@@ -41,7 +41,7 @@ Research Use Only. Not clinically validated or approved. Every number links to e
 18. **Strongest result:** the first pre-registered positive real-patient result: V6 separated poor from good reperfusion on 111 unseen patients' runs (AUROC 0.722). Also, the guardrail cut confident errors from 33.5 % to 2.1 %. On out-of-scope real data it
     abstained on 98.5 % of runs, with reasons.
 19. **Strongest defensible innovation claim:** integration and safety design rather than new components: an
-    uncertainty-aware DSA pipeline that abstains, an explicit "mechanism indeterminate" output, and a twin that links
+    confidence-graded DSA pipeline that abstains, an explicit "mechanism indeterminate" output, and a twin that links
     findings to hypotheses testable on Rescue-on-Chip (`17_NOVELTY_AND_PRIOR_ART_REPORT.md`).
 20. **Unsupported:** no-reflow detection in real patients (V6 grades reperfusion extent, not no-reflow), TPAI superiority over simpler metrics, mechanism discrimination, and any
     treatment-response value of the twin.

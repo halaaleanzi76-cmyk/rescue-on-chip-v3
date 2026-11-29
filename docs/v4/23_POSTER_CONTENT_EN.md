@@ -3,7 +3,7 @@
 All numbers are measured results from `docs/v4/evidence/`. Synthetic and real-image results are labelled.
 
 ## 1. Title
-**Rescue-on-Chip V4: An Uncertainty-Aware Angiographic Perfusion Analysis and Digital-Twin Platform for Post-Recanalization No-Reflow Research**
+**Rescue-on-Chip V4: A Confidence-Graded Angiographic Perfusion Analysis and Digital-Twin Platform for Post-Recanalization No-Reflow Research**
 
 ## 2. Tagline
 **Recanalization is not reperfusion — every input gets a result: a finding with a stated confidence, or the exact reason the input cannot support one.**
@@ -43,7 +43,7 @@ evidence). A 0D digital twin simulates hypothetical interventions as a range acr
 2. *Vessel extraction* — Hessian features and a pixel classifier trained on real DSA (DIAS) segment the vessels.
 3. *TPAI* — arrival, time-to-peak, wash-in, area and transit features are compared between territories.
 4. *Reliability guardrail* — quality, motion, passage, reference validity and out-of-distribution checks decide: issue or abstain.
-5. *Result + Digital twin* — four-colour result; a 0D Poiseuille network simulates hypothetical interventions with uncertainty ranges.
+5. *Result + Digital twin* — four-colour result; a 0D Poiseuille network simulates hypothetical interventions with ranges of possible outcomes.
 
 ## 8. Validation and results (headline metrics)
 | Metric | Value | Data |
@@ -58,7 +58,7 @@ Real patients (822 AmTICIS runs, pre-registered, scored once): V4 abstained on 9
 injections have no left/right reference), so its test was INCONCLUSIVE. The one-sided V5 index was NOT SUPPORTED (AUROC 0.588).
 V6 one-sided grading (new method, pre-registered, frozen before testing, scored once on 111 unseen patients'
 lateral runs): mTICI poor vs good AUROC 0.722 (95 % CI 0.618–0.810), SUPPORTED; T2A vs T2B+ 0.747; frontal 0.708.
-Moderate, single-centre; grades reperfusion extent, not no-reflow; runs inside the dashboard for subtracted runs.
+Caveat: acquisition length alone scores 0.70; adjusted for it, V6 scores 0.69 (post-hoc). Moderate, single-centre; grades reperfusion extent, not no-reflow; runs inside the dashboard for subtracted runs.
 V5-answer layer (synthetic TEST-3, 520 new cases, frozen before generation): a result for 91.9 % of answerable cases
 (V4: 71.4 %), confident errors 0.4 % (V4: 1.7 %), 0 of 150 invalid inputs given a finding. Synthetic only; it is not
 evidence of real-patient performance (real-patient one-sided index: NOT SUPPORTED, AUROC 0.588).
@@ -70,7 +70,7 @@ Detection results are synthetic. Clinical validation was not performed.
 | Confident incorrect outputs (synthetic test) | 33.7 % | **2.1 %** |
 | Refuses unreliable / unanswerable inputs | No (0 %) | **Yes (100 %)** |
 | States when mechanism cannot be determined | No | **Yes** |
-| Hypothetical intervention simulation with uncertainty | No | **Yes** |
+| Hypothetical intervention simulation with ranges of possible outcomes | No | **Yes** |
 | Detection AUROC (synthetic) | 0.980 | TPAI 0.982 (no gain; Δarrival 0.998) |
 
 ## 10. Potential impact (≈ 50 words)
@@ -88,7 +88,7 @@ in English and Arabic. Hospital integration (PACS, regulatory work) is future wo
 - Real data limited to 60 labelled + 60 unlabelled short DIAS clips; segmentation Dice 0.62 (target 0.80).
 - TPAI did not outperform the simpler arrival-time difference.
 - On 822 real AmTICIS runs, V4 correctly refused most one-sided runs, but 22 that passed were all called positive; V5 was not supported.
-- V6 graded reperfusion on unseen real patients (AUROC 0.72, moderate, single centre); it now runs inside the dashboard.
+- V6 graded reperfusion on unseen real patients (AUROC 0.72; 0.69 after adjusting for acquisition length; moderate, single centre); it now runs inside the dashboard.
 - Next: bilateral reperfusion-graded DSA, post-procedural perfusion imaging as reference, and the Rescue-on-Chip
   crossover assay as the biological pathway for mechanism hypotheses.
 

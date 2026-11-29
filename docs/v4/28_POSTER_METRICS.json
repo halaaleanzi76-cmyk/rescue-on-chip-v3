@@ -51,5 +51,12 @@
  "amticis_v6_T2A_vs_T2Bplus_auroc": 0.747,
  "amticis_v6_frontal_test_auroc": 0.708,
  "amticis_v6_n_test_runs": 111,
- "amticis_v6_in_dashboard": true
+ "amticis_v6_in_dashboard": true,
+ "amticis_v6_frame_count_alone_auroc_lateral": 0.703,
+ "amticis_v6_adjusted_for_frame_count_auroc_lateral": 0.694,
+ "amticis_v6_adjusted_ci95_lateral": [
+  0.588,
+  0.782
+ ],
+ "amticis_v6_confound_note": "post-hoc, docs/v6/02_V6_POSTHOC_CONFOUND_CHECK.md; never quote 0.72 without it"
 }

@@ -26,7 +26,7 @@ _MODEL = None
 # Frequencies below are descriptive, from the 111 lateral TEST runs (docs/v6/evidence/test_results.json, frozen model).
 BANDS = [
     (0.70, "poor_leaning", "Pattern leans toward POOR reperfusion (mTICI 0–2a)", 0.73),
-    (0.30, "uncertain", "Uncertain: the pattern does not lean clearly either way", 0.49),
+    (0.30, "borderline", "Borderline: the pattern sits between the two groups", 0.49),
     (0.00, "good_leaning", "Pattern leans toward GOOD reperfusion (mTICI 2b–3)", 0.15),
 ]
 PERFORMANCE = {
@@ -34,12 +34,15 @@ PERFORMANCE = {
     "test_auroc_frontal": 0.708, "test_auroc_frontal_ci95": [0.607, 0.799],
     "test_n_runs_per_view": 111,
     "sensitivity_at_0_5_lateral": 0.611, "specificity_at_0_5_lateral": 0.632,
-    "evidence": "docs/v6/01_V6_TEST_RESULTS.md",
+    "frame_count_alone_auroc_lateral": 0.703, "adjusted_for_frame_count_auroc_lateral": 0.694,
+    "frame_count_alone_auroc_frontal": 0.675, "adjusted_for_frame_count_auroc_frontal": 0.683,
+    "evidence": "docs/v6/01_V6_TEST_RESULTS.md; post-hoc confound check docs/v6/02_V6_POSTHOC_CONFOUND_CHECK.md",
 }
 CAVEATS = [
     "Grades reperfusion extent (mTICI), not tissue no-reflow.",
     "Moderate accuracy (AUROC 0.72 on unseen patients): a research signal, not an individual clinical decision.",
     "Developed and tested on a single-centre dataset (AmTICIS); performance on other scanners is unknown.",
+    "In AmTICIS, acquisition length alone predicts the grade almost as well (AUROC 0.70); adjusted for it, V6 scores 0.69.",
 ]
 
 
@@ -75,7 +78,9 @@ def grade(frames: np.ndarray, view: str | None, presubtracted: bool | None) -> d
         return _na("Select the projection (frontal or lateral) for the one-sided grade.")
     try:
         F, meta, model = _load()
-        feats = F.features(np.asarray(frames), view)
+        from v6_onesided.infer import to_amticis_convention   # 0-255 input untouched; other ranges rescaled, polarity fixed
+        f, notes = to_amticis_convention(np.asarray(frames))
+        feats = F.features(f, view)
     except ValueError as exc:                   # input checks inside the frozen feature code (frames, field of view)
         return _na(f"V6 could not analyse this run: {exc}.", view)
     except Exception as exc:  # noqa: BLE001 - reported, never hidden
@@ -87,7 +92,7 @@ def grade(frames: np.ndarray, view: str | None, presubtracted: bool | None) -> d
     score = float(model.predict_proba(x)[0, 1])
     band = next(b for b in BANDS if score >= b[0])
     return {"available": True, "view": view, "score_poor_reperfusion": score, "band": band[1], "headline": band[2],
-            "band_test_poor_fraction": band[3], "imputed_features": missing, "features": feats,
+            "band_test_poor_fraction": band[3], "imputed_features": missing, "input_notes": notes, "features": feats,
             "model": {"name": meta["selected"], "frozen_sha256": (_FROZEN / "FROZEN_SHA256").read_text().strip()},
             "performance": PERFORMANCE, "caveats": CAVEATS, "research_use_only": True}
 

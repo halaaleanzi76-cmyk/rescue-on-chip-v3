@@ -19,7 +19,7 @@ innovation themselves.
 | Interface and design | 8/10 | bilingual RTL UI; Arabic text for all backend messages (`v4-backend-ar.ts`); screenshots and demo `docs/v4/screenshots/`, `docs/v4/video/` |
 | Working functionality | 9/10 | 37 E2E passed, 0 suites failed (`logs/v4_test_all.log`); 30 blind uploads through the real UI; V6 one-sided grade integrated (E2E on a real AmTICIS run) |
 | Scientific safety | 8/10 | confident errors 33.5 % → 2.1 % (synthetic); 100 % of unanswerable inputs refused; 98.5 % refusal on out-of-scope real runs, but the 22 runs it issued were all POSITIVE (−1) |
-| Real-world evidence | 7/10 | segmentation Dice 0.62 on real DIAS; three pre-registered real-patient studies on AmTICIS: V4 INCONCLUSIVE, V5 NOT SUPPORTED, **V6 SUPPORTED (AUROC 0.722 on unseen patients)**; moderate, single centre, not no-reflow |
+| Real-world evidence | 7/10 | segmentation Dice 0.62 on real DIAS; three pre-registered real-patient studies on AmTICIS: V4 INCONCLUSIVE, V5 NOT SUPPORTED, **V6 SUPPORTED (AUROC 0.722 on unseen patients)**; but acquisition length alone scores 0.70 and V6 adjusted for it 0.69 (post-hoc); moderate, single centre, not no-reflow |
 | Speed | 7/10 | `13_BENCHMARK_RESULTS.json`: compute median 1.87 s, p95 2.52 s (< 3 s); HTTP end-to-end median 4.47 s |
 | **Total** | **39/50 = 78/100** | |
 

@@ -50,7 +50,7 @@ reviewer role. They are **not** independent external reviewers. No medical exper
 
 ## Novelty review
 See `17_NOVELTY_AND_PRIOR_ART_REPORT.md`. Component novelty: none. TPAI does not beat Δarrival. Defensible claim: the
-uncertainty-aware, evidence-gated integration.
+confidence-graded, evidence-gated integration.
 
 ## Hackathon-judge review (simulated)
 Strengths: working live demo on uploaded files; unusually honest evidence; clear refusal behaviour.

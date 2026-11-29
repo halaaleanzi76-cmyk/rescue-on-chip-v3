@@ -25,8 +25,9 @@
     (AUROC 0.588). mTICI is a reperfusion-extent grade, not a no-reflow reference.
 15. **V6 (one-sided grading) is moderate and narrow.** On unseen patients it separates mTICI poor from good reperfusion
     (AUROC 0.722, CI 0.618–0.810), but: single centre; mTICI is reperfusion extent, not no-reflow; AUROC 0.72 is not enough
-    for an individual decision; acquisition length was removed as a shortcut feature, but other acquisition confounds were not
-    tested. In the dashboard it runs only on runs declared already subtracted with a declared projection, because it was
+    for an individual decision; acquisition length was removed as an input, yet post-hoc it alone scores 0.70 on TEST (poor runs are longer: 35 vs 26
+    frames), and V6 adjusted for it scores 0.69 (lateral) / 0.68 (frontal). So V6 has image signal beyond acquisition length,
+    but only modestly more; with standardised acquisition expect about 0.68–0.69. Image size was not checked. In the dashboard it runs only on runs declared already subtracted with a declared projection, because it was
     developed only on such runs; on other scanners its behaviour is unknown. Large real runs take tens of seconds in total
     (mostly the V4 stage; V6 itself about 1 s).
 14. **No unilateral-injection check.** V4 relies on the out-of-distribution and opacification checks to refuse one-sided runs;

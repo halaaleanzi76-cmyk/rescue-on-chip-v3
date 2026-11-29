@@ -18,8 +18,9 @@ type Result = {
 };
 type V6 = {
   available: boolean; reason?: string; view?: string | null; score_poor_reperfusion?: number;
-  band?: 'poor_leaning' | 'uncertain' | 'good_leaning'; band_test_poor_fraction?: number; caveats: string[];
-  performance: { test_auroc_lateral: number; test_auroc_lateral_ci95: number[]; test_auroc_frontal: number; test_auroc_frontal_ci95: number[] };
+  band?: 'poor_leaning' | 'borderline' | 'good_leaning'; band_test_poor_fraction?: number; caveats: string[];
+  performance: { test_auroc_lateral: number; test_auroc_lateral_ci95: number[]; test_auroc_frontal: number; test_auroc_frontal_ci95: number[];
+    frame_count_alone_auroc_lateral: number; adjusted_for_frame_count_auroc_lateral: number; frame_count_alone_auroc_frontal: number; adjusted_for_frame_count_auroc_frontal: number };
 };
 type Sim = {
   baseline_flow_ul_min: number; simulated_flow_ul_min: number; normal_flow_ul_min: number; relative_improvement: number;
@@ -158,7 +159,7 @@ function ResultCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: R
 }
 
 const V6_STYLE: Record<string, string> = {
-  poor_leaning: 'bg-[#FBEBEA] text-[#962D22] ring-[#C0392B]/40', uncertain: 'bg-[#EEF1F4] text-[#3B4C5E] ring-[#6B7C8F]/40',
+  poor_leaning: 'bg-[#FBEBEA] text-[#962D22] ring-[#C0392B]/40', borderline: 'bg-[#EEF1F4] text-[#3B4C5E] ring-[#6B7C8F]/40',
   good_leaning: 'bg-[#E8F6EE] text-[#14653A] ring-[#1E8E4E]/40',
 };
 
@@ -187,6 +188,9 @@ function V6Card({ r, t, lang, isCase }: { r: Result | null; t: (k: MessageKey, v
           <p className="text-xs text-[#3B5268]" data-testid="v6-perf">{v.view === 'S'
             ? t('v6.perf', { a: v.performance.test_auroc_lateral.toFixed(2), lo: v.performance.test_auroc_lateral_ci95[0].toFixed(2), hi: v.performance.test_auroc_lateral_ci95[1].toFixed(2) })
             : t('v6.perf', { a: v.performance.test_auroc_frontal.toFixed(2), lo: v.performance.test_auroc_frontal_ci95[0].toFixed(2), hi: v.performance.test_auroc_frontal_ci95[1].toFixed(2) })}</p>
+          <p className="text-xs text-[#3B5268]" data-testid="v6-confound">{v.view === 'S'
+            ? t('v6.confound', { f: v.performance.frame_count_alone_auroc_lateral.toFixed(2), a: v.performance.adjusted_for_frame_count_auroc_lateral.toFixed(2) })
+            : t('v6.confound', { f: v.performance.frame_count_alone_auroc_frontal.toFixed(2), a: v.performance.adjusted_for_frame_count_auroc_frontal.toFixed(2) })}</p>
           <p className="text-[10px] text-muted-foreground">{t('v6.bandsDisclaimer')}</p>
         </div>
       )}

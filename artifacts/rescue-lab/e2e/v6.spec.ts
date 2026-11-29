@@ -22,16 +22,18 @@ test('V6 card states why it does not run on a raw (not subtracted) upload', asyn
 for (const lang of ['en', 'ar'] as const) {
   test(`V6 grades a real unilateral AmTICIS run when V4 abstains (${lang})`, async ({ page, consoleErrors }) => {
     test.skip(!RUN, 'set AMTICIS_RUN to a local AmTICIS .nii.gz run');
-    test.setTimeout(180_000);
+    test.setTimeout(420_000);   // large real run (76 frames); slower when the machine is shared
     await setLang(page, lang);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('/');
     await page.getByTestId('check-presub').check();
     await page.getByTestId('select-view').selectOption('S');
     await page.getByTestId('input-upload').setInputFiles(RUN!);
-    await expect(page.getByTestId('v6-card')).toHaveAttribute('data-available', 'yes', { timeout: 150_000 });
+    await expect(page.getByTestId('v6-card')).toHaveAttribute('data-available', 'yes', { timeout: 400_000 });
     await expect(page.getByTestId('v6-band')).toBeVisible();
     await expect(page.getByTestId('v6-score')).toHaveText(/^0\.\d\d$|^1\.00$/);
+    await expect(page.getByTestId('v6-confound')).toContainText('0.70');
+    await expect(page.getByTestId('v6-confound')).toContainText('0.69');
     await page.screenshot({ path: path.join(SHOTS, `${lang}-v6-amticis-real-run.png`) });
     void consoleErrors;
   });
