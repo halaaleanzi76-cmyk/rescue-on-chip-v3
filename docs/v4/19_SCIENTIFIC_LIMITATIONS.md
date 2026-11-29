@@ -33,6 +33,12 @@
     but only modestly more; with standardised acquisition expect about 0.68–0.69. Image size was not checked. In the dashboard it runs only on runs declared already subtracted with a declared projection, because it was
     developed only on such runs; on other scanners its behaviour is unknown. Large real runs take tens of seconds in total
     (mostly the V4 stage; V6 itself about 1 s).
+16. **V7 (two-view grading) is cross-validated, not externally tested.** Using the frontal and lateral runs together reaches
+    AUROC 0.77 [0.73–0.82] (per-repeat mean 0.76) on 411 injections, +0.07 over the one-view V6 design in the same folds
+    (`docs/v7/01_V7_RESULTS.md`). But: the TEST runs had already been used by V6, so this is a nested cross-validation over
+    all patients of one centre, not a held-out or external result; it needs both projections of the same injection;
+    mTICI is reperfusion extent, not no-reflow. The frame-count concern is smaller at injection level (frame count alone
+    0.61; V7 with its trend removed 0.77). Confirmation on another centre is the next required step.
 14. **No unilateral-injection check.** V4 relies on the out-of-distribution and opacification checks to refuse one-sided runs;
     an explicit check is needed.
 

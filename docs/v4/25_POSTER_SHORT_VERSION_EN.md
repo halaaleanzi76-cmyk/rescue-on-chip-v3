@@ -21,7 +21,8 @@ thrombectomy (Ng et al., Stroke 2025).
 **Real patients (822 AmTICIS runs, pre-registered):** V4 abstained on 98.5 % of one-sided runs (no valid reference), so the
 test is inconclusive; a one-sided index (V5) was not supported (AUROC 0.59). A new one-sided method (**V6**) was
 supported on 111 unseen patients: **AUROC 0.72** (95 % CI 0.62–0.81) for poor vs good reperfusion; acquisition length alone scores 0.70, and V6 adjusted for it 0.69 (moderate, single centre,
-reperfusion extent, not no-reflow).
+reperfusion extent, not no-reflow). Using **both views** of the same injection (**V7**) raised this to **AUROC 0.77** (95 % CI 0.73–0.82;
+pre-registered cross-validation on 411 injections, +0.07 over one view; frame count alone 0.61).
 
 **Honest limits:** detection validated on synthetic data; mechanism (blood vs vessel) not identifiable from DSA alone;
 no clinical validation. Research Use Only.

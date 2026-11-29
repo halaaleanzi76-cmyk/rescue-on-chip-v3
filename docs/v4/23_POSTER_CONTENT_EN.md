@@ -59,6 +59,10 @@ injections have no left/right reference), so its test was INCONCLUSIVE. The one-
 V6 one-sided grading (new method, pre-registered, frozen before testing, scored once on 111 unseen patients'
 lateral runs): mTICI poor vs good AUROC 0.722 (95 % CI 0.618–0.810), SUPPORTED; T2A vs T2B+ 0.747; frontal 0.708.
 Caveat: acquisition length alone scores 0.70; adjusted for it, V6 scores 0.69 (post-hoc). Moderate, single-centre; grades reperfusion extent, not no-reflow; runs inside the dashboard for subtracted runs.
+**V7 two-view grading** (frontal + lateral runs of the same injection; pre-registered nested cross-validation on 411
+injections / 331 patients, run once): **AUROC 0.77 (95 % CI 0.73–0.82)**, +0.07 (0.03–0.10) over the one-view design in the
+same folds, SUPPORTED; frame count alone 0.61, V7 with its trend removed 0.77. Cross-validated (not held-out or external),
+single centre; runs in the dashboard and the live hospital demo.
 V5-answer layer (synthetic TEST-3, 520 new cases, frozen before generation): a result for 91.9 % of answerable cases
 (V4: 71.4 %), confident errors 0.4 % (V4: 1.7 %), 0 of 150 invalid inputs given a finding. Synthetic only; it is not
 evidence of real-patient performance (real-patient one-sided index: NOT SUPPORTED, AUROC 0.588).
@@ -88,7 +92,7 @@ in English and Arabic. Hospital integration (PACS, regulatory work) is future wo
 - Real data limited to 60 labelled + 60 unlabelled short DIAS clips; segmentation Dice 0.72 with the new U-Net (target 0.80).
 - TPAI did not outperform the simpler arrival-time difference.
 - On 822 real AmTICIS runs, V4 correctly refused most one-sided runs, but 22 that passed were all called positive; V5 was not supported.
-- V6 graded reperfusion on unseen real patients (AUROC 0.72; 0.69 after adjusting for acquisition length; moderate, single centre); it now runs inside the dashboard.
+- V6 graded reperfusion on unseen real patients (AUROC 0.72; 0.69 after adjusting for acquisition length); with both views, V7 reaches 0.77 (cross-validated, 411 injections; 0.77 after removing the frame-count trend). Single centre; both run inside the dashboard.
 - Next: bilateral reperfusion-graded DSA, post-procedural perfusion imaging as reference, and the Rescue-on-Chip
   crossover assay as the biological pathway for mechanism hypotheses.
 

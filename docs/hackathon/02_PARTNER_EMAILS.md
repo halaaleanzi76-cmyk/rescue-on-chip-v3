@@ -15,7 +15,7 @@ sending. Do not attach any patient data.
 
 نحن فريق بحثي يضم [اسم طبيبة الامتياز]، طبيبة امتياز في [الجهة]، ومطوّر منصة Rescue-on-Chip. طوّرنا منصة تحلل صور القسطرة الدماغية (DSA) في نهاية عملية سحب الجلطة، وتقيّم مدى رجوع التروية للنسيج من تصوير بحقن من جهة واحدة.
 
-اختبرنا المنصة بخطة مسجلة مسبقاً على 111 تصويراً لمرضى حقيقيين من قاعدة بيانات منشورة لم يرها النظام أثناء التطوير، وكانت النتيجة AUROC 0.72 (فترة الثقة 95%: 0.62 إلى 0.81) للتمييز بين التروية الضعيفة والجيدة (mTICI). وعند الجمع بين الصورتين الأمامية والجانبية وصلت النتيجة إلى 0.74 في تحليل استكشافي.
+اختبرنا المنصة بخطة مسجلة مسبقاً على 111 تصويراً لمرضى حقيقيين من قاعدة بيانات منشورة لم يرها النظام أثناء التطوير، وكانت النتيجة AUROC 0.72 (فترة الثقة 95%: 0.62 إلى 0.81) للتمييز بين التروية الضعيفة والجيدة (mTICI). وعند استخدام الصورتين الأمامية والجانبية لنفس الحقنة وصلت إلى AUROC 0.77 (0.73 إلى 0.82) بتحقق متقاطع مسجّل مسبقاً على 411 حقنة من 331 مريضاً، وهي زيادة مثبتة إحصائياً.
 
 نطلب شراكة لدراسة استرجاعية بموافقة لجنة أخلاقيات البحث، تشمل:
 1. التحقق الخارجي على مرضى مستشفاكم.
@@ -41,7 +41,8 @@ We read your DSA-NRP work on predicting no-reflow from angiographic perfusion dy
 We have developed an open, frozen model that grades reperfusion from a single unilateral post-thrombectomy DSA run, plus
 a frame-rate-independent "microvascular transit score" built on the angiographic markers your study highlighted
 (decay time, peak slope, plateau). In a pre-registered test on unseen AmTICIS patients the reperfusion model reached
-AUROC 0.72 (95 % CI 0.62–0.81). No public dataset pairs DSA with a perfusion-based no-reflow reference, which is why
+AUROC 0.72 (95 % CI 0.62–0.81), and 0.77 (0.73–0.82) when both views of the injection are used (pre-registered nested
+cross-validation, 411 injections). No public dataset pairs DSA with a perfusion-based no-reflow reference, which is why
 we are writing to you.
 
 Would you consider running our frozen code locally on your cohort, so that no images leave UCLA, and sharing only
@@ -64,8 +65,9 @@ Dear Dr. [corresponding author, CVFSNet, Medical Image Analysis 2025],
 
 Thank you for releasing AmTICIS. We used it for a pre-registered study. A view-agnostic model developed only on
 patient clusters of the official training list, then frozen, graded poor vs good reperfusion on the lateral runs of
-unseen patients with AUROC 0.72 (95 % CI 0.62–0.81). Averaging frontal and lateral views gave 0.74 in an exploratory
-analysis. We note your cross-view fusion result points in the same direction.
+unseen patients with AUROC 0.72 (95 % CI 0.62–0.81). Using the frontal and lateral runs together (V7, pre-registered nested
+cross-validation on 411 injections / 331 patients) reached 0.77 (0.73–0.82), a supported +0.07 over one view. We note your
+cross-view fusion result points in the same direction.
 
 We are looking for an independent cohort for external validation. If you have access to another cohort, would you be
 open to running our frozen code locally and sharing summary results? We would pre-register the analysis and offer

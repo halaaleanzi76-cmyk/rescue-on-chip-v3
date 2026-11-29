@@ -69,5 +69,23 @@
  "tpai_v2_verdict": "NON-INFERIOR (not superior), synthetic",
  "noreflow_indicator_synthetic_auroc": 0.826,
  "noreflow_indicator_status": "synthetic only; not validated against perfusion imaging",
- "v6_fusion_test_auroc_exploratory": 0.744
+ "v6_fusion_test_auroc_exploratory": 0.744,
+ "amticis_v7_two_view_nested_cv_auroc": 0.774,
+ "amticis_v7_two_view_nested_cv_ci95": [
+  0.73,
+  0.817
+ ],
+ "amticis_v7_per_repeat_mean_auroc": 0.758,
+ "amticis_v7_v6_design_same_folds_auroc": 0.705,
+ "amticis_v7_delta_vs_v6": 0.069,
+ "amticis_v7_delta_ci95": [
+  0.034,
+  0.104
+ ],
+ "amticis_v7_frame_trend_removed_auroc": 0.767,
+ "amticis_v7_frame_count_alone_auroc": 0.614,
+ "amticis_v7_n_injections": 411,
+ "amticis_v7_n_patients": 331,
+ "amticis_v7_in_dashboard": true,
+ "amticis_v7_note": "pre-registered nested cross-validation (docs/v7/01_V7_RESULTS.md); single centre; not held-out or external; mTICI, not no-reflow"
 }
