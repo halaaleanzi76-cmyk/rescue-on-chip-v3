@@ -27,3 +27,10 @@ Same as v2: training split (30 sequences) for fitting, validation split (10) for
 Mean per-sequence Dice on the 20 test sequences with a 95 % bootstrap CI, same scoring code as v2.
 Reported as is, against: v2 0.719, published best 0.782, team aim 0.80. "Better than v2" only if the CI lower bound
 exceeds 0.719.
+
+## Amendment 1 — 2026-11-29 19:20 (before the test split was read; nothing frozen yet)
+Training stopped at epoch 45 after 49.6 minutes when the laptop slept / the session ended; the process did not survive.
+The best-validation checkpoint (validation Dice 0.763 at epoch 40, threshold 0.5, no TTA) was saved. Training resumes from
+that checkpoint with a fresh AdamW optimiser for the **remaining** time budget (150 − 49.6 ≈ 100 minutes), the cosine
+learning-rate schedule continuing from where it stopped. Selection rules, threshold choice, TTA and the single test read
+are unchanged. The machine is kept awake for the rest of the run.
