@@ -333,9 +333,16 @@ def v4_analyze_upload(body: dict):
                 "mechanism": {"hypothesis": "indeterminate", "supported": False, "reason": "Input could not be read."}}
     t1 = _t.perf_counter()
     # V6 (frozen, one-sided) runs first on an untouched copy of the frames; it is shown beside the V4 decision
-    v6 = v6_bridge.grade(seq.frames.copy(), body.get("view"), seq.metadata.get("presubtracted"))
-    t2 = _t.perf_counter()
-    out = _v4_response(seq, body.get("evidence"))
+    try:
+        v6 = v6_bridge.grade(seq.frames.copy(), body.get("view"), seq.metadata.get("presubtracted"))
+        t2 = _t.perf_counter()
+        out = _v4_response(seq, body.get("evidence"))
+    except MemoryError:            # numpy's _ArrayMemoryError subclasses MemoryError: answer clearly, never a bare 500
+        import gc; gc.collect()
+        return {"color": "GRAY", "headline": "Insufficient data — no result issued", "abstain": True, "reliability": 0.0,
+                "abstain_reasons": ["The server ran out of memory while analysing this run. Nothing was concluded; please try again."],
+                "warnings": [], "tpai": None, "research_use_only": True, "data_type": "USER UPLOAD",
+                "mechanism": {"hypothesis": "indeterminate", "supported": False, "reason": "Analysis did not complete."}}
     out["timing_ms"]["decode"] = round(1000 * (t1 - t0), 1)
     out["timing_ms"]["v6"] = round(1000 * (t2 - t1), 1)
     out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")

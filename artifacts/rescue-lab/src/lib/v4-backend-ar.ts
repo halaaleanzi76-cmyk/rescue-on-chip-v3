@@ -61,6 +61,8 @@ const EXACT: Record<string, string> = {
   'Moderate accuracy (AUROC 0.72 on unseen patients): a research signal, not an individual clinical decision.': 'دقة متوسطة (AUROC 0.72 على مرضى جدد): مؤشر بحثي، وليس قرارًا سريريًا لمريض بعينه.',
   'Developed and tested on a single-centre dataset (AmTICIS); performance on other scanners is unknown.': 'طُوِّرت واختُبرت على بيانات من مركز واحد (AmTICIS)؛ أداؤها على أجهزة ثانية غير معروف.',
   'Pattern leans toward POOR reperfusion (mTICI 0–2a)': 'النمط يميل إلى إعادة تروية ضعيفة (mTICI 0–2a)',
+  'The server ran out of memory while analysing this run. Nothing was concluded; please try again.': 'نفدت ذاكرة الخادم أثناء تحليل هذا الملف. ما انبنى أي استنتاج؛ حاول مرة ثانية.',
+  'Analysis did not complete.': 'التحليل ما اكتمل.',
   'Borderline: the pattern sits between the two groups': 'حدّي: النمط بين الفئتين',
   'In AmTICIS, acquisition length alone predicts the grade almost as well (AUROC 0.70); adjusted for it, V6 scores 0.69.': 'في AmTICIS، طول التصوير وحده يتنبأ بالدرجة تقريبًا بنفس القوة (AUROC 0.70)؛ وبعد استبعاد أثره تعطي V6 قيمة 0.69.',
   'Pattern leans toward GOOD reperfusion (mTICI 2b–3)': 'النمط يميل إلى إعادة تروية جيدة (mTICI 2b–3)',
