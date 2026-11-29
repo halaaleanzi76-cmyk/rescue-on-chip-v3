@@ -1,0 +1,15 @@
+{
+ "threshold": 0.4,
+ "val_dice_tta_by_threshold": {
+  "0.3": 0.7805685777726975,
+  "0.4": 0.7831184882826356,
+  "0.5": 0.782655825529207,
+  "0.6": 0.7801666851464216,
+  "0.7": 0.7745604621882853
+ },
+ "best_val_dice@0.5_no_tta": 0.7816266397435205,
+ "epochs_run": 119,
+ "weights_sha256": "088104c81538e130b8450942fa8aaf3f51aa8569aca363ee16649e79716254fe",
+ "seed": 20261130,
+ "preregistration": "docs/v4/SEG_V3_PREREGISTRATION.md (b0cf046)"
+}
