@@ -50,7 +50,7 @@ evidence). A 0D digital twin simulates hypothetical interventions as a range acr
 | --- | --- | --- |
 | **Confident incorrect outputs** | **2.1 %** with V4 vs 33.5 % without guardrail | 520 held-out synthetic cases (independent generator) |
 | **Unanswerable inputs refused** | **100 %** (corrupted, truncated, no reference, out-of-distribution) | same |
-| **Vessel segmentation on real DSA** | **Dice 0.62** (95 % CI 0.57–0.66) vs 0.41 classical | 20 real DIAS sequences |
+| **Vessel segmentation on real DSA** | **Dice 0.72 (95 % CI 0.70–0.74) with the new U-Net (v2; was 0.62 with V4 hybrid)**; classical 0.41 | 20 real DIAS sequences |
 | **Digital-twin numerical error** | **< 0.05 %** vs analytic and independent solvers | reference problems |
 | Coverage / sensitivity / specificity (issued) | 51 % / 98.6 % / 92.7 % | 520 synthetic cases |
 | Processing time | 1.87 s median, 2.52 s p95 (compute) | 512 × 512 × 30-frame DSA, laptop CPU |
@@ -71,7 +71,7 @@ Detection results are synthetic. Clinical validation was not performed.
 | Refuses unreliable / unanswerable inputs | No (0 %) | **Yes (100 %)** |
 | States when mechanism cannot be determined | No | **Yes** |
 | Hypothetical intervention simulation with ranges of possible outcomes | No | **Yes** |
-| Detection AUROC (synthetic) | 0.980 | TPAI 0.982 (no gain; Δarrival 0.998) |
+| Detection AUROC (synthetic) | 0.980 | TPAI v2 0.9997 (ties Δarrival; v1 0.982) |
 
 ## 10. Potential impact (≈ 50 words)
 V4 could help post-recanalization perfusion research by flagging abnormal contrast-flow patterns, refusing to over-interpret
@@ -85,7 +85,7 @@ in English and Arabic. Hospital integration (PACS, regulatory work) is future wo
 ## 12. Limitations and future work
 - Clinical validation not performed; detection validated on synthetic data only.
 - Mechanism (blood vs vessel) is not identifiable from DSA alone.
-- Real data limited to 60 labelled + 60 unlabelled short DIAS clips; segmentation Dice 0.62 (target 0.80).
+- Real data limited to 60 labelled + 60 unlabelled short DIAS clips; segmentation Dice 0.72 with the new U-Net (target 0.80).
 - TPAI did not outperform the simpler arrival-time difference.
 - On 822 real AmTICIS runs, V4 correctly refused most one-sided runs, but 22 that passed were all called positive; V5 was not supported.
 - V6 graded reperfusion on unseen real patients (AUROC 0.72; 0.69 after adjusting for acquisition length; moderate, single centre); it now runs inside the dashboard.

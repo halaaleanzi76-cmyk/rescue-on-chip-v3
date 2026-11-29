@@ -58,5 +58,16 @@
   0.588,
   0.782
  ],
- "amticis_v6_confound_note": "post-hoc, docs/v6/02_V6_POSTHOC_CONFOUND_CHECK.md; never quote 0.72 without it"
+ "amticis_v6_confound_note": "post-hoc, docs/v6/02_V6_POSTHOC_CONFOUND_CHECK.md; never quote 0.72 without it",
+ "segmentation_v2_dice_real": 0.719,
+ "segmentation_v2_dice_ci95": [
+  0.698,
+  0.74
+ ],
+ "tpai_v2_auroc_test4": 0.9997,
+ "delta_arrival_auroc_test4": 0.9997,
+ "tpai_v2_verdict": "NON-INFERIOR (not superior), synthetic",
+ "noreflow_indicator_synthetic_auroc": 0.826,
+ "noreflow_indicator_status": "synthetic only; not validated against perfusion imaging",
+ "v6_fusion_test_auroc_exploratory": 0.744
 }

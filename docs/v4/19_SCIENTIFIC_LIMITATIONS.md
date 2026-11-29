@@ -6,8 +6,11 @@
    cerebral angiography. Real-world performance is unknown.
 3. **Real data are limited.** DIAS provides 60 labelled + 60 unlabelled short arterial-phase clips; no patient IDs; no
    reperfusion or no-reflow labels; no frame timing. Real-image validation covers segmentation only.
-4. **Segmentation below target.** Dice 0.62 (95 % CI 0.57–0.66) on 20 real sequences vs the 0.80 engineering target.
-5. **TPAI adds no measurable value over Δarrival** on the synthetic test (AUROC 0.982 vs 0.998).
+4. **Segmentation below the 0.80 target, though improved.** V4 hybrid Dice 0.62; the pre-registered U-Net (v2) reaches
+   0.72 (95 % CI 0.70–0.74) on the same 20 real test sequences. Not yet wired into the frozen V4 pipeline (that needs
+   re-validation of the downstream results).
+5. **TPAI does not beat Δarrival.** v1 0.982 vs 0.998; the pre-registered v2 (learned weights) ties it on a new set
+   (0.9997 vs 0.9997): non-inferior, not superior. Synthetic data are at the ceiling, so superiority cannot be shown here.
 6. **Coverage 51 %.** Large motion, missing frames and short acquisitions are refused; this is safe but limits usefulness.
 7. **Mechanism is not identifiable from DSA** (Experiment D). RED / YELLOW require independent non-DSA evidence, whose
    thresholds (viscosity ≥ 1.2, crossover recovery ≥ 1.15) are illustrative, not clinically validated.

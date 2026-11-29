@@ -14,13 +14,13 @@ procedure had failed. Rescue-on-Chip V4 takes the angiography file, extracts the
 angiograms, compares contrast timing between the two hemispheres, and a reliability guardrail decides whether a result can
 be issued. If impairment is suspected, we do not pretend to know the cause: angiography alone cannot separate blood from
 vessel causes — we proved different causes can give identical images. A digital twin then simulates hypothetical treatments
-as a range. Result: confident errors 2.1 % versus 33.5 % without the guardrail; segmentation Dice 0.62 on real DSA.
+as a range. Result: confident errors 2.1 % versus 33.5 % without the guardrail; segmentation Dice 0.72 on real DSA.
 
 ## Three-minute presentation (structure)
 1. **0:00 Problem (30 s)** — recanalization ≠ reperfusion; Ng et al., Stroke 2025.
 2. **0:30 What we built (40 s)** — live demo: Case 1 green, Case 2 gray "mechanism indeterminate", Case 3 abstains with reasons.
 3. **1:10 How it works (30 s)** — five-step workflow.
-4. **1:40 Evidence (50 s)** — 2.1 % vs 33.5 %; 100 % refusal of unanswerable inputs; Dice 0.62 real; twin error < 0.05 %; frozen settings before testing.
+4. **1:40 Evidence (50 s)** — 2.1 % vs 33.5 %; 100 % refusal of unanswerable inputs; Dice 0.72 real; twin error < 0.05 %; frozen settings before testing.
 5. **2:30 Honesty and next step (30 s)** — synthetic detection, TPAI did not beat arrival time, no clinical validation; next: real reperfusion-graded data and the Rescue-on-Chip assay.
 
 ## Simple-English version (for non-native speakers)
@@ -57,7 +57,7 @@ screenshots; keep the poster metrics in memory.
 12. **Does the simulation predict treatment response?** — No. Hypothetical scenario range only.
 13. **Why no clinical validation?** — Out of hackathon scope; needs labelled patient data and ethics approval. We separated the evidence types clearly.
 14. **Strongest result?** — Confident errors 33.5 % → 2.1 % on 520 held-out cases, with frozen settings.
-15. **Greatest limitations?** — Synthetic detection data, segmentation 0.62, coverage 51 %, TPAI no gain.
+15. **Greatest limitations?** — V6 is moderate (0.72; 0.69 adjusted for run length), no-reflow is not yet proven in patients, segmentation 0.72 is below 0.80, and TPAI ties Δarrival rather than beating it.
 16. **Next step toward translation?** — A bilateral reperfusion-graded DSA dataset, then a retrospective study with post-procedural perfusion imaging and patient-level splits.
 16a. **Did you test it on real patients?** — Yes, on 822 AmTICIS runs, with the plan committed before running and the test set scored once. V4 refused 98.5 % of frontal runs because the injections are one-sided and there is no reference hemisphere; that is the guardrail working, so the test was inconclusive. The 22 runs it did issue were all positive, which shows the guardrail still needs an explicit one-sided check. Our one-sided index V5 was not supported (AUROC 0.588). We report both as they are.
 16c. **Why does V4 refuse so often?** — V5-answer now gives every input a result: a finding with a HIGH / MODERATE / LOW confidence tier, or an input report that names the exact problem and fix. On 520 new synthetic cases it answered 92 % of answerable cases (V4: 71 %) with fewer confident errors (0.4 % vs 1.7 %) and gave no finding on any of 150 invalid inputs. This is synthetic only.

@@ -1,0 +1,26 @@
+﻿
+==> Checking Python environment
+
+==> Checking Node dependencies
+
+==> Starting PostgreSQL (data in .data\pg)
+PostgreSQL 16.2 ready
+postgresql://postgres:@127.0.0.1:3364/rescue_on_chip
+
+==> Applying database migrations
+migrations up to date (2 files)
+
+==> Stopping any previous app processes on ports
+
+==> Starting API on http://127.0.0.1:8000
+
+==> Starting web app on http://localhost:5173
+
+==> Health checks
+  OK  API
+  OK  Web app
+  OK  Web -> API proxy
+
+Rescue-on-Chip is running:  http://localhost:5173
+API docs:                   http://127.0.0.1:8000/api/docs
+Stop everything:            .\stop.ps1

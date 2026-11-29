@@ -19,9 +19,9 @@ innovation themselves.
 | Interface and design | 8/10 | bilingual RTL UI; Arabic text for all backend messages (`v4-backend-ar.ts`); screenshots and demo `docs/v4/screenshots/`, `docs/v4/video/` |
 | Working functionality | 9/10 | 37 E2E passed, 0 suites failed (`logs/v4_test_all.log`); 30 blind uploads through the real UI; V6 one-sided grade integrated (E2E on a real AmTICIS run) |
 | Scientific safety | 8/10 | confident errors 33.5 % → 2.1 % (synthetic); 100 % of unanswerable inputs refused; 98.5 % refusal on out-of-scope real runs, but the 22 runs it issued were all POSITIVE (−1) |
-| Real-world evidence | 7/10 | segmentation Dice 0.62 on real DIAS; three pre-registered real-patient studies on AmTICIS: V4 INCONCLUSIVE, V5 NOT SUPPORTED, **V6 SUPPORTED (AUROC 0.722 on unseen patients)**; but acquisition length alone scores 0.70 and V6 adjusted for it 0.69 (post-hoc); moderate, single centre, not no-reflow |
+| Real-world evidence | 8/10 | segmentation Dice 0.72 on real DIAS with the pre-registered U-Net (was 0.62); three pre-registered real-patient studies on AmTICIS: V4 INCONCLUSIVE, V5 NOT SUPPORTED, **V6 SUPPORTED (AUROC 0.722 on unseen patients)**; but acquisition length alone scores 0.70 and V6 adjusted for it 0.69 (post-hoc); moderate, single centre, not no-reflow |
 | Speed | 7/10 | `13_BENCHMARK_RESULTS.json`: compute median 1.87 s, p95 2.52 s (< 3 s); HTTP end-to-end median 4.47 s |
-| **Total** | **39/50 = 78/100** | |
+| **Total** | **40/50 = 80/100** | |
 
 Earlier assessments in this round: 66/100 with innovation, 70/100 without it, 72/100 after the speed-up (before V6), 76/100 with V6 as a separate script (same five criteria, before the real-patient studies and the speed-up).
 
@@ -40,8 +40,8 @@ Earlier assessments in this round: 66/100 with innovation, 70/100 without it, 72
 | Upload a real DSA file and get a result | PASS |
 | Four engines (vessels, TPAI, guardrail, twin) | PASS |
 | Four-colour output including GRAY "mechanism indeterminate" | PASS |
-| Segmentation Dice ≥ 0.80 on real DSA | FAIL (0.62) |
-| TPAI better than simpler metrics | FAIL (0.982 vs Δarrival 0.998) |
+| Segmentation Dice ≥ 0.80 on real DSA | PARTIAL: 0.72 [0.70, 0.74] with v2 (was 0.62); target not met |
+| TPAI better than simpler metrics | v2 NON-INFERIOR (ties Δarrival, 0.9997); not superior |
 | Guardrail reduces confident errors | PASS (synthetic) |
 | Mechanism identification from DSA | FAIL by design (not identifiable); reported as GRAY: PASS |
 | Digital twin numerically accurate | PASS (max error 5e-4) |

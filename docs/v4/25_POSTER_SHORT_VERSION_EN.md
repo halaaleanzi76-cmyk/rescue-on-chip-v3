@@ -14,7 +14,7 @@ thrombectomy (Ng et al., Stroke 2025).
 - **2.1 %** confident errors vs 33.5 % without guardrail (520 held-out synthetic cases)
 - **100 %** of unanswerable inputs refused
 - **0 / 30** confident errors on blind cases uploaded through the real interface
-- **Dice 0.62** vessel segmentation on 20 real DSA sequences
+- **Dice 0.72** vessel segmentation on 20 real DSA sequences (new U-Net; was 0.62)
 - **< 0.05 %** digital-twin numerical error
 - **92 %** of answerable cases get a result with V5-answer (V4: 71 %), confident errors 0.4 % (synthetic TEST-3)
 

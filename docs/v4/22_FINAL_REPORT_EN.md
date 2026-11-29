@@ -3,7 +3,7 @@
 Research Use Only. Not clinically validated or approved. Every number links to evidence in `docs/v4/evidence/`,
 `docs/v5_answer/` or a commit.
 
-**Final verdict: PARTIALLY READY.** **Score: 78 / 100** (innovation criterion excluded at the team's request).
+**Final verdict: PARTIALLY READY.** **Score: 80 / 100** (innovation criterion excluded at the team's request).
 
 1. **What changed?** V3 provided the Rescue-on-Chip research tools. V4 adds a DSA upload dashboard with four engines:
    vessel extraction, the TPAI index, a reliability guardrail that issues or abstains, and a digital twin. Results use a
@@ -19,12 +19,12 @@ Research Use Only. Not clinically validated or approved. Every number links to e
    - 80 DIAS sequences, 20 of them for segmentation testing. Patient independence cannot be verified.
    - 822 AmTICIS runs (411 frontal, 411 lateral) with mTICI grades, clustered by patient using the before/middle/after rule.
 6. **Synthetic tests:** 520 cases in the final TEST-2 (1570 across all sets), plus 520 new cases in TEST-3 for V5-answer.
-7. **Segmentation:** Dice 0.62 (95 % CI 0.57–0.66) and IoU 0.46 on 20 real sequences. The target of 0.80 was not met.
+7. **Segmentation:** V4 hybrid Dice 0.62; the pre-registered U-Net (v2, scored once) **Dice 0.72 (95 % CI 0.70–0.74)** on the same 20 real sequences. Improvement supported; the 0.80 target was not met.
 8. **TPAI:**
-   - Synthetic: AUROC 0.982.
+   - Synthetic: AUROC 0.982 (v1); 0.9997 for TPAI v2 on the new TEST-4.
    - Real patients: INCONCLUSIVE, because only 6 frontal runs were issued.
    - V6 (a new one-sided method) was SUPPORTED on unseen patients: AUROC 0.722 (CI 0.618–0.810). Caveat: frame count alone 0.70; V6 adjusted for it 0.69 (post-hoc).
-9. **TPAI vs simpler metrics:** no gain. Δarrival scored 0.998.
+9. **TPAI vs simpler metrics:** v1 no gain (Δarrival 0.998); the pre-registered v2 ties Δarrival on a new set (0.9997 each): non-inferior, not superior.
 10. **Guardrail:** confident errors fell from 33.5 % to 2.1 % (synthetic). V5-answer reached 0.4 % on TEST-3.
 11. **Coverage and abstention:**
     - V4 on synthetic data: 51 % coverage, 49 % abstention; 100 % of unanswerable inputs refused.
@@ -48,14 +48,14 @@ Research Use Only. Not clinically validated or approved. Every number links to e
 21. **Three biggest weaknesses:**
     1. Real-patient evidence is moderate and narrow: V6 AUROC 0.722, single centre (now inside the dashboard); V4 INCONCLUSIVE, V5 NOT SUPPORTED.
     2. TPAI shows no gain over Δarrival.
-    3. Segmentation is 0.62. The 22 AmTICIS runs that passed the guardrail were all POSITIVE.
+    3. Segmentation improved to 0.72 but is below 0.80 and not yet wired into the frozen V4 pipeline. The 22 AmTICIS runs that passed the guardrail were all POSITIVE.
 22. **Ready for a student medical hackathon?** Partially. It is live-demoable and scientifically honest, but clinical
     evidence is missing.
-23. **Score:** 78 / 100 (`20_HACKATHON_READINESS_REPORT.md`).
+23. **Score:** 80 / 100 (`20_HACKATHON_READINESS_REPORT.md`).
 24. **What would prevent first place:** "Does it work on patients?", no TPAI gain, segmentation below target, and
     competitors with private clinical data.
 25. **Poster:**
     - Full text: `23_POSTER_CONTENT_EN.md` and `24_POSTER_CONTENT_AR.md`.
     - Short versions: `25_POSTER_SHORT_VERSION_EN.md` and `26_POSTER_SHORT_VERSION_AR.md`.
     - Headline numbers: 2.1 % confident errors (vs 33.5 %), 100 % of unanswerable inputs refused, 0 / 30 blind errors,
-      Dice 0.62, 98.5 % correct abstention on out-of-scope real runs, V6 AUROC 0.72 on unseen real patients, 1.87 s.
+      Dice 0.72 (was 0.62), 98.5 % correct abstention on out-of-scope real runs, V6 AUROC 0.72 on unseen real patients, 1.87 s.
