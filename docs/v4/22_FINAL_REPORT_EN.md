@@ -3,7 +3,7 @@
 Research Use Only. Not clinically validated or approved. Every number links to evidence in `docs/v4/evidence/`,
 `docs/v5_answer/` or a commit.
 
-**Final verdict: PARTIALLY READY.** **Score: 76 / 100** (innovation criterion excluded at the team's request).
+**Final verdict: PARTIALLY READY.** **Score: 78 / 100** (innovation criterion excluded at the team's request).
 
 1. **What changed?** V3 provided the Rescue-on-Chip research tools. V4 adds a DSA upload dashboard with four engines:
    vessel extraction, the TPAI index, a reliability guardrail that issues or abstains, and a digital twin. Results use a
@@ -14,7 +14,7 @@ Research Use Only. Not clinically validated or approved. Every number links to e
 3. **Does it work?** As software, yes: 37 E2E tests passed, 0 suites failed, and 30 blind uploads went through the real
    UI. As a patient-level detector, it is not yet shown to work.
 4. **Functional components:** upload; DICOM input (uncompressed, compressed and one-file-per-frame) and image sequences; log subtraction; segmentation; TPAI;
-   guardrail; twin; viewer; simulation; bilingual UI. V5-answer is available as a research add-on through the API only.
+   guardrail; twin; viewer; simulation; bilingual UI; the one-sided reperfusion grade (V6) inside the dashboard. V5-answer is available as a research add-on through the API only.
 5. **Real DSA tested:**
    - 80 DIAS sequences, 20 of them for segmentation testing. Patient independence cannot be verified.
    - 822 AmTICIS runs (411 frontal, 411 lateral) with mTICI grades, clustered by patient using the before/middle/after rule.
@@ -46,12 +46,12 @@ Research Use Only. Not clinically validated or approved. Every number links to e
 20. **Unsupported:** no-reflow detection in real patients (V6 grades reperfusion extent, not no-reflow), TPAI superiority over simpler metrics, mechanism discrimination, and any
     treatment-response value of the twin.
 21. **Three biggest weaknesses:**
-    1. Real-patient evidence is moderate and narrow: V6 AUROC 0.722, single centre, not yet in the dashboard; V4 INCONCLUSIVE, V5 NOT SUPPORTED.
+    1. Real-patient evidence is moderate and narrow: V6 AUROC 0.722, single centre (now inside the dashboard); V4 INCONCLUSIVE, V5 NOT SUPPORTED.
     2. TPAI shows no gain over Δarrival.
     3. Segmentation is 0.62. The 22 AmTICIS runs that passed the guardrail were all POSITIVE.
 22. **Ready for a student medical hackathon?** Partially. It is live-demoable and scientifically honest, but clinical
     evidence is missing.
-23. **Score:** 76 / 100 (`20_HACKATHON_READINESS_REPORT.md`).
+23. **Score:** 78 / 100 (`20_HACKATHON_READINESS_REPORT.md`).
 24. **What would prevent first place:** "Does it work on patients?", no TPAI gain, segmentation below target, and
     competitors with private clinical data.
 25. **Poster:**

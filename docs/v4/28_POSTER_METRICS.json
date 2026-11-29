@@ -51,5 +51,5 @@
  "amticis_v6_T2A_vs_T2Bplus_auroc": 0.747,
  "amticis_v6_frontal_test_auroc": 0.708,
  "amticis_v6_n_test_runs": 111,
- "amticis_v6_in_dashboard": false
+ "amticis_v6_in_dashboard": true
 }

@@ -14,6 +14,12 @@ type Result = {
   estimated_relative_flow: number | null; timing_ms?: Record<string, number>; preview?: Preview | null; data_type?: string;
   input?: { frames: number; size: number[] };
   curves?: Record<string, { vessel: number[]; parenchyma: number[] }> | null;
+  v6?: V6 | null;
+};
+type V6 = {
+  available: boolean; reason?: string; view?: string | null; score_poor_reperfusion?: number;
+  band?: 'poor_leaning' | 'uncertain' | 'good_leaning'; band_test_poor_fraction?: number; caveats: string[];
+  performance: { test_auroc_lateral: number; test_auroc_lateral_ci95: number[]; test_auroc_frontal: number; test_auroc_frontal_ci95: number[] };
 };
 type Sim = {
   baseline_flow_ul_min: number; simulated_flow_ul_min: number; normal_flow_ul_min: number; relative_improvement: number;
@@ -151,6 +157,45 @@ function ResultCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: R
   );
 }
 
+const V6_STYLE: Record<string, string> = {
+  poor_leaning: 'bg-[#FBEBEA] text-[#962D22] ring-[#C0392B]/40', uncertain: 'bg-[#EEF1F4] text-[#3B4C5E] ring-[#6B7C8F]/40',
+  good_leaning: 'bg-[#E8F6EE] text-[#14653A] ring-[#1E8E4E]/40',
+};
+
+function V6Card({ r, t, lang, isCase }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string; lang: string; isCase: boolean }) {
+  const bt = (x: string | null | undefined) => backendText(x, lang);
+  if (!r) return null;
+  const v = r.v6;
+  const primary = r.abstain;   // shown first when V4 could not compare the two sides
+  return (
+    <div className={cn('rounded-2xl border bg-white p-5', primary && 'ring-2 ring-[#087F8C]/50')} data-testid="v6-card" data-available={v?.available ? 'yes' : 'no'}>
+      <div className="text-sm font-bold text-[#10243A]">{t('v6.title')}</div>
+      <p className="text-[11px] text-muted-foreground">{t('v6.sub')}</p>
+      {!v || !v.available ? (
+        <p className="mt-3 text-xs text-[#3B5268]" data-testid="v6-na"><b>{t('v6.na')}:</b> {isCase || !v ? t('v6.demoNote') : bt(v.reason)}</p>
+      ) : (
+        <div className="mt-3 space-y-2">
+          <div className="flex items-center gap-3">
+            <span className={cn('rounded-full px-3 py-1 text-sm font-extrabold ring-2', V6_STYLE[v.band!])} data-testid="v6-band" data-band={v.band}>{t(`v6.band.${v.band}` as MessageKey)}</span>
+            <span className="text-xs text-muted-foreground">{t('v6.score')}: <b className="font-num text-[#10243A] text-base" data-testid="v6-score">{v.score_poor_reperfusion!.toFixed(2)}</b></span>
+            <span className="text-[11px] text-muted-foreground">{t(v.view === 'S' ? 'v4.viewS' : 'v4.viewC')}</span>
+          </div>
+          <div className="relative h-2 rounded bg-gradient-to-r from-[#1E8E4E] via-[#9FB3C8] to-[#C0392B]" dir="ltr">
+            <span className="absolute -top-1 h-4 w-1 rounded bg-[#10243A]" style={{ left: `calc(${(100 * v.score_poor_reperfusion!).toFixed(1)}% - 2px)` }} />
+          </div>
+          <p className="text-xs text-[#3B5268]">{t('v6.bandNote', { p: Math.round(100 * (v.band_test_poor_fraction ?? 0)) })}</p>
+          <p className="text-xs text-[#3B5268]" data-testid="v6-perf">{v.view === 'S'
+            ? t('v6.perf', { a: v.performance.test_auroc_lateral.toFixed(2), lo: v.performance.test_auroc_lateral_ci95[0].toFixed(2), hi: v.performance.test_auroc_lateral_ci95[1].toFixed(2) })
+            : t('v6.perf', { a: v.performance.test_auroc_frontal.toFixed(2), lo: v.performance.test_auroc_frontal_ci95[0].toFixed(2), hi: v.performance.test_auroc_frontal_ci95[1].toFixed(2) })}</p>
+          <p className="text-[10px] text-muted-foreground">{t('v6.bandsDisclaimer')}</p>
+        </div>
+      )}
+      <details className="mt-2 text-[11px] text-[#3B5268]"><summary className="cursor-pointer font-medium">{t('v6.caveats')}</summary>
+        <ul className="list-disc ps-4 mt-1 space-y-0.5">{(v?.caveats ?? []).map((c) => <li key={c}>{bt(c)}</li>)}</ul></details>
+    </div>
+  );
+}
+
 function SimulateCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string; lang: string }) {
   const bt = (x: string | null | undefined) => backendText(x, lang);
   const [sim, setSim] = useState<Sim | null>(null);
@@ -213,6 +258,7 @@ export default function V4Dashboard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [presub, setPresub] = useState(false);
+  const [view, setView] = useState<'' | 'C' | 'S'>('');
   const [fps, setFps] = useState('4');
   const [ev, setEv] = useState({ rv: '', xr: '' });
   const [last, setLast] = useState<{ kind: 'case'; id: string } | { kind: 'upload'; payload: Record<string, unknown> } | null>(null);
@@ -238,7 +284,7 @@ export default function V4Dashboard() {
     setBusy('upload'); setErr(null);
     try {
       const arr = await Promise.all(Array.from(files).map(async (f) => ({ name: f.name, data_b64: toB64(await f.arrayBuffer()) })));
-      const payload = { files: arr, fps: parseFloat(fps) || null, presubtracted: presub, evidence };
+      const payload = { files: arr, fps: parseFloat(fps) || null, presubtracted: presub, view: view || null, evidence };
       setR(await apiJson<Result>('/api/v4/analyze', { method: 'POST', body: JSON.stringify(payload) }));
       setLast({ kind: 'upload', payload });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(null); if (fileRef.current) fileRef.current.value = ''; }
@@ -261,7 +307,11 @@ export default function V4Dashboard() {
       <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4">
         <section className="rounded-2xl border bg-white p-3"><Viewer r={r} t={t} /></section>
         <div className="space-y-4">
-          {busy && busy !== 'sim' ? <div className="rounded-2xl border bg-white p-6 text-sm flex items-center gap-2" data-testid="analyzing"><Loader2 className="h-4 w-4 animate-spin" />{t('v4.analyzing')}</div> : <ResultCard r={r} t={t} lang={lang} />}
+          {busy && busy !== 'sim' ? <div className="rounded-2xl border bg-white p-6 text-sm flex items-center gap-2" data-testid="analyzing"><Loader2 className="h-4 w-4 animate-spin" />{t('v4.analyzing')}</div> : (
+            <>{r?.abstain && <V6Card r={r} t={t} lang={lang} isCase={last?.kind === 'case'} />}
+              <ResultCard r={r} t={t} lang={lang} />
+              {r && !r.abstain && <V6Card r={r} t={t} lang={lang} isCase={last?.kind === 'case'} />}</>
+          )}
           {err && <p className="text-sm text-destructive" data-testid="error">{t('v4.err', { e: err })}</p>}
           <SimulateCard r={r} t={t} lang={lang} />
         </div>
@@ -269,10 +319,14 @@ export default function V4Dashboard() {
       <section className="rounded-2xl border bg-white p-3 flex flex-wrap items-center gap-2" data-testid="bottom-bar">
         <label className="inline-flex items-center gap-2 rounded-xl bg-[#10243A] px-4 py-2.5 text-sm font-semibold text-white cursor-pointer hover:bg-[#16314f]">
           <Upload className="h-4 w-4" />{t('v4.upload')}
-          <input ref={fileRef} type="file" multiple accept=".dcm,.dicom,.png,.jpg,.jpeg,.npz,application/dicom,image/*" className="hidden" onChange={(e) => onFiles(e.target.files)} data-testid="input-upload" />
+          <input ref={fileRef} type="file" multiple accept=".dcm,.dicom,.png,.jpg,.jpeg,.npz,.nii,.gz,application/dicom,image/*" className="hidden" onChange={(e) => onFiles(e.target.files)} data-testid="input-upload" />
         </label>
         <span className="text-[11px] text-muted-foreground">{t('v4.uploadHint')}</span>
         <label className="inline-flex items-center gap-1 text-xs"><input type="checkbox" checked={presub} onChange={(e) => setPresub(e.target.checked)} data-testid="check-presub" />{t('v4.presub')}</label>
+        <label className="inline-flex items-center gap-1 text-xs">{t('v4.view')}
+          <select value={view} onChange={(e) => setView(e.target.value as '' | 'C' | 'S')} className="rounded border px-1 py-0.5" data-testid="select-view">
+            <option value="">{t('v4.viewNone')}</option><option value="C">{t('v4.viewC')}</option><option value="S">{t('v4.viewS')}</option>
+          </select></label>
         <label className="inline-flex items-center gap-1 text-xs"><input type="text" inputMode="decimal" value={fps} onChange={(e) => setFps(e.target.value)} className="w-12 rounded border px-1 py-0.5" />{t('v4.fps')}</label>
         <span className="mx-1 h-6 w-px bg-[#E2EAF0]" />
         {cases.map((c, k) => (

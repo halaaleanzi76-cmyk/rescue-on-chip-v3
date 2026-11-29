@@ -26,7 +26,9 @@
 15. **V6 (one-sided grading) is moderate and narrow.** On unseen patients it separates mTICI poor from good reperfusion
     (AUROC 0.722, CI 0.618–0.810), but: single centre; mTICI is reperfusion extent, not no-reflow; AUROC 0.72 is not enough
     for an individual decision; acquisition length was removed as a shortcut feature, but other acquisition confounds were not
-    tested; it is a research script and is not yet in the dashboard.
+    tested. In the dashboard it runs only on runs declared already subtracted with a declared projection, because it was
+    developed only on such runs; on other scanners its behaviour is unknown. Large real runs take tens of seconds in total
+    (mostly the V4 stage; V6 itself about 1 s).
 14. **No unilateral-injection check.** V4 relies on the out-of-distribution and opacification checks to refuse one-sided runs;
     an explicit check is needed.
 

@@ -7,7 +7,7 @@ Research Use Only. Not clinically validated or approved. Every number below link
 The prototype works end to end on real files: upload, analysis, four-colour result, simulation, Arabic and English. Its
 safety behaviour is measured. On real patients, a new one-sided method (V6) graded reperfusion on unseen patients with
 AUROC 0.72 (pre-registered, scored once): the first positive real-patient result. But it is moderate, single-centre and
-not yet in the dashboard; no no-reflow labels exist; V4 was INCONCLUSIVE and V5 NOT SUPPORTED on the same data.
+it now runs inside the dashboard (frozen model, hash-checked; shown when the run is declared already subtracted and the projection is given); no no-reflow labels exist; V4 was INCONCLUSIVE and V5 NOT SUPPORTED on the same data.
 
 ## Score (evidence-based, out of 100)
 The "innovation" criterion is **excluded from all scores at the team's request**. Innovation is presented descriptively
@@ -17,13 +17,13 @@ innovation themselves.
 | Criterion | Score | Evidence |
 | --- | --- | --- |
 | Interface and design | 8/10 | bilingual RTL UI; Arabic text for all backend messages (`v4-backend-ar.ts`); screenshots and demo `docs/v4/screenshots/`, `docs/v4/video/` |
-| Working functionality | 8/10 | 37 E2E passed, 0 suites failed (`logs/v4_test_all.log`); 30 blind uploads through the real UI |
+| Working functionality | 9/10 | 37 E2E passed, 0 suites failed (`logs/v4_test_all.log`); 30 blind uploads through the real UI; V6 one-sided grade integrated (E2E on a real AmTICIS run) |
 | Scientific safety | 8/10 | confident errors 33.5 % → 2.1 % (synthetic); 100 % of unanswerable inputs refused; 98.5 % refusal on out-of-scope real runs, but the 22 runs it issued were all POSITIVE (−1) |
 | Real-world evidence | 7/10 | segmentation Dice 0.62 on real DIAS; three pre-registered real-patient studies on AmTICIS: V4 INCONCLUSIVE, V5 NOT SUPPORTED, **V6 SUPPORTED (AUROC 0.722 on unseen patients)**; moderate, single centre, not no-reflow |
 | Speed | 7/10 | `13_BENCHMARK_RESULTS.json`: compute median 1.87 s, p95 2.52 s (< 3 s); HTTP end-to-end median 4.47 s |
-| **Total** | **38/50 = 76/100** | |
+| **Total** | **39/50 = 78/100** | |
 
-Earlier assessments in this round: 66/100 with innovation, 70/100 without it, 72/100 after the speed-up (before V6) (same five criteria, before the real-patient studies and the speed-up).
+Earlier assessments in this round: 66/100 with innovation, 70/100 without it, 72/100 after the speed-up (before V6), 76/100 with V6 as a separate script (same five criteria, before the real-patient studies and the speed-up).
 
 ## What changed during this round
 | Area | Change | Evidence |
@@ -46,7 +46,7 @@ Earlier assessments in this round: 66/100 with innovation, 70/100 without it, 72
 | Mechanism identification from DSA | FAIL by design (not identifiable); reported as GRAY: PASS |
 | Digital twin numerically accurate | PASS (max error 5e-4) |
 | Processing < 3 s | PASS for compute (p95 2.52 s); HTTP end-to-end 4.47 s |
-| Detection on real patients | BLOCKED for no-reflow (no labels). Reperfusion grading (mTICI): V6 PASS, AUROC 0.722 (moderate, research script) |
+| Detection on real patients | BLOCKED for no-reflow (no labels). Reperfusion grading (mTICI): V6 PASS, AUROC 0.722 (moderate), shown in the dashboard |
 | Bilingual UI, Research Use Only labelling | PASS |
 | Original Rescue-on-Chip infrastructure preserved | PASS |
 

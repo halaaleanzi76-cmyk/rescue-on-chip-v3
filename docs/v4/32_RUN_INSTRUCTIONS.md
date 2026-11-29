@@ -17,6 +17,9 @@ The previous platform tools are under **Research Workspace** (`/workspace`).
 3. Press **Case 3** (SYNTHETIC, low quality) → GRAY with the abstention reasons.
 4. Press **Case 4** (SYNTHETIC, with synthetic independent evidence) → the mechanism layer uses the evidence fields.
 5. **Upload DSA** → choose `docs/v4/demo_inputs/case1_SYNTHETIC.dcm` (or any DICOM, compressed or not, or a PNG sequence). Tick *Already subtracted* for subtracted DSA exports.
+   **One-sided grade (V6):** for a subtracted single-side run (for example an AmTICIS `.nii.gz` run), tick *Already
+   subtracted* and choose the projection (*Frontal* / *Lateral*) before uploading. The V6 card then shows the score, its band
+   and the tested performance; it is placed first when V4 cannot compare the two sides.
 6. Language button switches English / Arabic.
 
 ## Offline backup

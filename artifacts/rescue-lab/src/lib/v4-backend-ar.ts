@@ -54,10 +54,22 @@ const EXACT: Record<string, string> = {
     'مدى افتراضي 0.4–0.8 من الطبيعي (التقدير من DSA غير متحقق منه: خطأ 0.43 مقابل 0.13 لقيمة ثابتة)',
   'user-supplied value (not validated)': 'قيمة من المستخدم (غير متحقق منها)',
   affected_relative_flow: 'التدفق النسبي للمنطقة المتأثرة', territory_blood_volume: 'حجم الدم في المنطقة',
+  // V6 one-sided reperfusion grade
+  "V6 was developed on already-subtracted DSA only. Tick 'Already subtracted' if this run is a subtracted DSA export.": 'V6 طُوِّرت على صور DSA مطروحة مسبقًا فقط. فعّل خيار «مطروحة مسبقًا» إذا كان الملف تصوير DSA مطروح.',
+  'Select the projection (frontal or lateral) for the one-sided grade.': 'اختر زاوية التصوير (أمامي أو جانبي) عشان يطلع تقييم الجهة الوحدة.',
+  'Grades reperfusion extent (mTICI), not tissue no-reflow.': 'تقيّم مدى إعادة التروية (mTICI)، وليس انعدام الجريان في النسيج.',
+  'Moderate accuracy (AUROC 0.72 on unseen patients): a research signal, not an individual clinical decision.': 'دقة متوسطة (AUROC 0.72 على مرضى جدد): مؤشر بحثي، وليس قرارًا سريريًا لمريض بعينه.',
+  'Developed and tested on a single-centre dataset (AmTICIS); performance on other scanners is unknown.': 'طُوِّرت واختُبرت على بيانات من مركز واحد (AmTICIS)؛ أداؤها على أجهزة ثانية غير معروف.',
+  'Pattern leans toward POOR reperfusion (mTICI 0–2a)': 'النمط يميل إلى إعادة تروية ضعيفة (mTICI 0–2a)',
+  'Uncertain: the pattern does not lean clearly either way': 'غير محسوم: النمط ما يميل بوضوح لأي جهة',
+  'Pattern leans toward GOOD reperfusion (mTICI 2b–3)': 'النمط يميل إلى إعادة تروية جيدة (mTICI 2b–3)',
   mechanism_magnitudes: 'شدة الآليات', network_geometry: 'هندسة الشبكة', intervention_effects: 'تأثيرات التدخل', flows: 'التدفقات',
 };
 
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^V6 could not analyse this run: fewer than 4 frames\.$/, () => 'V6 ما قدرت تحلل هذا التصوير: عدد الإطارات أقل من 4.'],
+  [/^V6 could not analyse this run: field of view too small\.$/, () => 'V6 ما قدرت تحلل هذا التصوير: مجال الرؤية صغير جدًا.'],
+  [/^V6 unavailable: (.*)$/, (m) => `V6 غير متاحة: ${m[1]}`],
   [/^Vessel extent differs too much between territories \(ratio ([\d.]+)\); sides are not comparable\.$/, (m) => `امتداد الأوعية مختلف جدًا بين المنطقتين (النسبة ${m[1]})؛ الجهتان غير قابلتين للمقارنة.`],
   [/^Overall data reliability (\d+)\/100 is below the issuing threshold \((\d+)\)\.$/, (m) => `موثوقية البيانات الإجمالية ${m[1]}/100 أقل من حد الإصدار (${m[2]}).`],
   [/^Only (\d+) usable frames \(minimum (\d+)\)\.$/, (m) => `${m[1]} إطارات صالحة فقط (الحد الأدنى ${m[2]}).`],

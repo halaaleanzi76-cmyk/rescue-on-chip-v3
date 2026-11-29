@@ -58,7 +58,7 @@ Real patients (822 AmTICIS runs, pre-registered, scored once): V4 abstained on 9
 injections have no left/right reference), so its test was INCONCLUSIVE. The one-sided V5 index was NOT SUPPORTED (AUROC 0.588).
 V6 one-sided grading (new method, pre-registered, frozen before testing, scored once on 111 unseen patients'
 lateral runs): mTICI poor vs good AUROC 0.722 (95 % CI 0.618–0.810), SUPPORTED; T2A vs T2B+ 0.747; frontal 0.708.
-Moderate, single-centre; grades reperfusion extent, not no-reflow; research script, not yet in the dashboard.
+Moderate, single-centre; grades reperfusion extent, not no-reflow; runs inside the dashboard for subtracted runs.
 V5-answer layer (synthetic TEST-3, 520 new cases, frozen before generation): a result for 91.9 % of answerable cases
 (V4: 71.4 %), confident errors 0.4 % (V4: 1.7 %), 0 of 150 invalid inputs given a finding. Synthetic only; it is not
 evidence of real-patient performance (real-patient one-sided index: NOT SUPPORTED, AUROC 0.588).
@@ -88,7 +88,7 @@ in English and Arabic. Hospital integration (PACS, regulatory work) is future wo
 - Real data limited to 60 labelled + 60 unlabelled short DIAS clips; segmentation Dice 0.62 (target 0.80).
 - TPAI did not outperform the simpler arrival-time difference.
 - On 822 real AmTICIS runs, V4 correctly refused most one-sided runs, but 22 that passed were all called positive; V5 was not supported.
-- V6 graded reperfusion on unseen real patients (AUROC 0.72, moderate, single centre); it is not yet in the dashboard.
+- V6 graded reperfusion on unseen real patients (AUROC 0.72, moderate, single centre); it now runs inside the dashboard.
 - Next: bilateral reperfusion-graded DSA, post-procedural perfusion imaging as reference, and the Rescue-on-Chip
   crossover assay as the biological pathway for mechanism hypotheses.
 

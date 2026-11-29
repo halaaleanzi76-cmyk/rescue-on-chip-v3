@@ -75,3 +75,5 @@ docs/v4/35_COMPLETE_PROJECT.zip
 docs/v4/video/frames-*/
 docs/v4/evidence/blind_inputs/
 docs/v4/evidence/bench_inputs/
+# screenshots showing AmTICIS images (CC BY-NC-ND): kept local, not redistributed
+docs/v4/screenshots/*-v6-amticis-*
