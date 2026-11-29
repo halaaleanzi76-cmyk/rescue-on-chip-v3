@@ -43,6 +43,12 @@ export const v4 = defineMessages({
   'v6.bandsDisclaimer': 'Band cut-offs (0.3 / 0.7) are for display only and were chosen after testing; they are not validated thresholds.',
   'v6.confound': 'Caveat: in this dataset acquisition length alone scores {f}; adjusted for it, V6 scores {a}.',
   'v6.caveats': 'Limits', 'v6.demoNote': 'Demonstration cases are synthetic raw runs; V6 runs on uploaded, already-subtracted runs.',
+  'v7.title': 'Two-view reperfusion grade (V7)', 'v7.sub': 'Uses the frontal and the lateral run of the same injection together.',
+  'v7.perView': 'frontal {c} · lateral {s}',
+  'v7.bandNote': 'In cross-validation, {p} % of injections in this band had poor reperfusion.',
+  'v7.perf': 'Cross-validated on 411 injections (331 patients): AUROC {a} (95 % CI {lo}–{hi}). Acquisition length alone: {f}; adjusted for it: {adj}.',
+  'v7.second': '+ Other view (V7)', 'v7.secondSet': 'Other view: {n}', 'v7.clear': 'remove',
+  'v7.secondHint': 'Optional: add the other projection of the same injection (choose this file first, then upload the main run with its projection selected).',
 }, {
   'v4.nav': 'لوحة V4', 'v4.navWorkspace': 'مساحة البحث',
   'v4.title': 'Rescue-on-Chip V4',
@@ -85,4 +91,10 @@ export const v4 = defineMessages({
   'v6.bandsDisclaimer': 'حدود النطاقات (0.3 / 0.7) للعرض فقط، واخترناها بعد الاختبار؛ وليست حدودًا متحققًا منها.',
   'v6.confound': 'تنبيه: في هذي البيانات طول التصوير وحده يعطي {f}؛ وبعد استبعاد أثره تعطي V6 قيمة {a}.',
   'v6.caveats': 'الحدود', 'v6.demoNote': 'حالات العرض اصطناعية وغير مطروحة؛ V6 تشتغل على الملفات المرفوعة المطروحة مسبقًا.',
+  'v7.title': 'تقييم إعادة التروية بالمنظرين (V7)', 'v7.sub': 'يستخدم المنظر الأمامي والجانبي لنفس الحقنة مع بعض.',
+  'v7.perView': 'الأمامي {c} · الجانبي {s}',
+  'v7.bandNote': 'في التحقق المتقاطع، {p} % من الحقن في هذا النطاق كانت إعادة التروية فيها ضعيفة.',
+  'v7.perf': 'تحقق متقاطع على 411 حقنة (331 مريضًا): AUROC {a} (فترة ثقة 95 %: {lo}–{hi}). طول التصوير وحده: {f}؛ وبعد استبعاد أثره: {adj}.',
+  'v7.second': '+ المنظر الثاني (V7)', 'v7.secondSet': 'المنظر الثاني: {n}', 'v7.clear': 'إزالة',
+  'v7.secondHint': 'اختياري: أضف المنظر الآخر لنفس الحقنة (اختر هذا الملف أولًا، ثم ارفع التصوير الأساسي مع تحديد منظره).',
 });

@@ -101,7 +101,18 @@ def summarize(out: dict) -> dict:
             "reasons_ar": [ar(r) for r in out.get("abstain_reasons") or []],
             "warnings_ar": [ar(w) for w in out.get("warnings") or []],
             "mechanism_ar": ar((out.get("mechanism") or {}).get("hypothesis")), "raw_headline": out.get("headline")}
-    if v6.get("available"):
+    v7 = out.get("v7") or {}
+    if v7.get("available"):
+        band, pv = v7.get("band"), v7.get("per_view_scores") or {}
+        card.update(engine="V7", state={"poor_leaning": "red", "good_leaning": "green"}.get(band, "amber"),
+                    title_ar=V6_AR.get(band, band), title_en=v7.get("headline"),
+                    score=v7.get("score_poor_reperfusion"), confidence_ar="جيدة (AUROC 0.77)",
+                    confidence_en="good (AUROC 0.77)", per_view=pv,
+                    note_ar=("تقييم مدى التروية من المنظرين الأمامي والجانبي لنفس الحقنة (V7، نموذج مجمّد). "
+                             "بالتحقق المتقاطع على 411 حقنة حقيقية من 331 مريضاً: AUROC 0.77 (0.73–0.82). "
+                             "عدد الإطارات وحده يعطي 0.61، وبعد إزالة أثره 0.77. مركز واحد؛ إشارة بحثية وليست قراراً فردياً."),
+                    v4_note_ar="المقارنة بين نصفي الدماغ (V4) لا تنطبق على حقن من جهة واحدة.")
+    elif v6.get("available"):
         band = v6.get("band")
         card.update(engine="V6", state={"poor_leaning": "red", "good_leaning": "green"}.get(band, "amber"),
                     title_ar=V6_AR.get(band, band), title_en=v6.get("headline"),
@@ -124,13 +135,38 @@ def summarize(out: dict) -> dict:
 
 
 # ------------------------------------------------------------------ analysis
-def analyse(dicom_bytes: bytes, ds, received_at: float) -> None:
-    view = str(getattr(ds, "ViewPosition", "") or "")
-    subtracted = "SUBTRACTION" in [str(x).upper() for x in (getattr(ds, "ImageType", []) or [])]
-    payload = {"kind": "dicom", "files": [{"name": "run.dcm", "data_b64": base64.b64encode(dicom_bytes).decode()}],
-               "view": {"LL": "S", "RL": "S", "LAT": "S", "AP": "C", "PA": "C"}.get(view.upper()),
-               "presubtracted": subtracted, "data_type": "SIMULATION (DICOM forwarded by the hospital PACS)"}
-    emit("analysis_start", patient=str(ds.PatientName), view=view, subtracted=subtracted)
+VIEW = {"LL": "S", "RL": "S", "LAT": "S", "AP": "C", "PA": "C"}
+SETTLE_S = 1.5                       # wait this long after a study's last run for its other projection
+_pending: dict[str, dict] = {}
+
+
+def _run_payload(dicom_bytes: bytes, ds) -> dict:
+    return {"kind": "dicom", "files": [{"name": "run.dcm", "data_b64": base64.b64encode(dicom_bytes).decode()}],
+            "view": VIEW.get(str(getattr(ds, "ViewPosition", "") or "").upper()),
+            "presubtracted": "SUBTRACTION" in [str(x).upper() for x in (getattr(ds, "ImageType", []) or [])]}
+
+
+def _flush(study_uid: str) -> None:
+    with _lock:
+        st = _pending.get(study_uid)
+        if not st or time.time() - st["last"] < SETTLE_S - 0.05:
+            return
+        _pending.pop(study_uid)
+    runs = st["runs"]
+    lateral = next((r for r in runs if r[1]["view"] == "S"), None)
+    frontal = next((r for r in runs if r[1]["view"] == "C"), None)
+    if lateral and frontal:                                   # both projections -> V7 (two-view) plus V6 per view
+        main_ds, payload = lateral[0], dict(lateral[1])
+        payload["second_view"] = frontal[1]
+    else:
+        main_ds, payload = runs[0][0], dict(runs[0][1])
+    payload["data_type"] = "SIMULATION (DICOM forwarded by the hospital PACS)"
+    analyse(payload, main_ds, st["first"], len(runs))
+
+
+def analyse(payload: dict, ds, received_at: float, n_runs: int = 1) -> None:
+    emit("analysis_start", patient=str(ds.PatientName), view=payload.get("view"), subtracted=payload.get("presubtracted"),
+         runs=n_runs)
     try:
         req = urllib.request.Request(API_URL + "/api/v4/analyze", json.dumps(payload).encode(),
                                      {"Content-Type": "application/json"})
@@ -142,7 +178,7 @@ def analyse(dicom_bytes: bytes, ds, received_at: float) -> None:
     emit("result", patient=str(ds.PatientName), card=summarize(out), seconds_since_received=round(time.time() - received_at, 1),
          timing_ms=out.get("timing_ms"), raw={k: out.get(k) for k in ("color", "headline", "imaging_finding", "outcome",
                                                                        "reliability", "affected_territory", "tpai")},
-         v6=out.get("v6"))
+         v6=out.get("v6"), v7=out.get("v7"))
 
 
 def on_store(event):
@@ -152,8 +188,14 @@ def on_store(event):
     dcmwrite(buf, ds, enforce_file_format=True)
     t = time.time()
     emit("received_from_pacs", calling_aet=event.assoc.requestor.ae_title, patient=str(ds.PatientName),
-         frames=int(getattr(ds, "NumberOfFrames", 1)), sop_instance_uid=str(ds.SOPInstanceUID))
-    threading.Thread(target=analyse, args=(buf.getvalue(), ds, t), daemon=True).start()
+         frames=int(getattr(ds, "NumberOfFrames", 1)), sop_instance_uid=str(ds.SOPInstanceUID),
+         view=str(getattr(ds, "ViewPosition", "") or ""))
+    uid = str(ds.StudyInstanceUID)
+    with _lock:
+        st = _pending.setdefault(uid, {"first": t, "runs": []})
+        st["runs"].append((ds, _run_payload(buf.getvalue(), ds)))
+        st["last"] = t
+    threading.Timer(SETTLE_S, _flush, args=(uid,)).start()
     return 0x0000
 
 

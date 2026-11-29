@@ -48,7 +48,8 @@ def main() -> int:
 
     studies = {s["id"]: s for s in json.loads((HERE / "studies" / "index.json").read_text(encoding="utf-8"))}
     st = studies[a.study]
-    ds = dcmread(HERE / st["file"])
+    dss = [dcmread(HERE / f) for f in st.get("files", [st["file"]])]    # one run per projection; first is shown
+    ds = dss[0]
     n, ft = int(ds.NumberOfFrames), float(ds.FrameTime) / 1000.0
 
     notify(a.notify, "acquisition_start", study=a.study, frames=n, frame_time_ms=ft * 1000, station=a.aet)
@@ -60,25 +61,29 @@ def main() -> int:
     # Every acquisition is a new study, as on a real C-arm: fresh UIDs and time stamps. (A PACS ignores a re-sent
     # instance it already holds, so replaying a case with the old UIDs would never be forwarded.)
     now = datetime.now()
-    ds.StudyInstanceUID, ds.SeriesInstanceUID = generate_uid(), generate_uid()
-    ds.SOPInstanceUID = ds.file_meta.MediaStorageSOPInstanceUID = generate_uid()
-    ds.StudyDate = ds.SeriesDate = ds.ContentDate = now.strftime("%Y%m%d")
-    ds.StudyTime = ds.SeriesTime = ds.ContentTime = now.strftime("%H%M%S")
+    study_uid = generate_uid()
+    for d in dss:
+        d.StudyInstanceUID, d.SeriesInstanceUID = study_uid, generate_uid()
+        d.SOPInstanceUID = d.file_meta.MediaStorageSOPInstanceUID = generate_uid()
+        d.StudyDate = d.SeriesDate = d.ContentDate = now.strftime("%Y%m%d")
+        d.StudyTime = d.SeriesTime = d.ContentTime = now.strftime("%H%M%S")
 
     ae = AE(ae_title=a.aet)
-    ae.add_requested_context(XRayAngiographicImageStorage, ds.file_meta.TransferSyntaxUID)
+    for ts in {str(d.file_meta.TransferSyntaxUID) for d in dss}:
+        ae.add_requested_context(XRayAngiographicImageStorage, ts)
     t0 = time.time()
     assoc = ae.associate(a.pacs_host, a.pacs_port, ae_title=a.pacs_aet)
     if not assoc.is_established:
         notify(a.notify, "send_failed", study=a.study, reason=f"PACS {a.pacs_aet} at {a.pacs_host}:{a.pacs_port} refused or is not running")
         print("Association with the PACS failed")
         return 1
-    status = assoc.send_c_store(ds)
+    statuses = [assoc.send_c_store(d) for d in dss]
     assoc.release()
-    ok = bool(status) and status.Status == 0x0000
-    notify(a.notify, "sent_to_pacs" if ok else "send_failed", study=a.study, sent_at=t0,
-           sop_instance_uid=str(ds.SOPInstanceUID), status=f"0x{status.Status:04X}" if status else "none",
-           bytes=len(ds.PixelData))
+    ok = all(bool(s) and s.Status == 0x0000 for s in statuses)
+    status = statuses[-1]
+    notify(a.notify, "sent_to_pacs" if ok else "send_failed", study=a.study, sent_at=t0, runs=len(dss),
+           study_instance_uid=study_uid, status=f"0x{status.Status:04X}" if status else "none",
+           bytes=sum(len(d.PixelData) for d in dss))
     print("C-STORE", "OK" if ok else "FAILED")
     return 0 if ok else 1
 

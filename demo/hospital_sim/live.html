@@ -120,7 +120,7 @@
 
 <footer>
   للاستخدام البحثي فقط، وغير معتمد سريرياً. الحالات ١–٣ اصطناعية ومولّدة بنظامنا. الحالة ٤ صورة حقيقية من قاعدة بيانات بحثية منشورة، تُعرض بدون تعديل ومع ذكر المصدر.
-  المقارنة بين نصفي الدماغ (V4) تحققنا منها على بيانات اصطناعية. تقييم الجهة الواحدة (V6) يقيس مدى عودة التروية (mTICI) وليس انعدام الجريان، ونتيجته على مرضى حقيقيين AUROC 0.72.
+  المقارنة بين نصفي الدماغ (V4) تحققنا منها على بيانات اصطناعية. تقييم المنظرين (V7) والجهة الواحدة (V6) يقيسان مدى عودة التروية (mTICI) وليس انعدام الجريان؛ على مرضى حقيقيين: V7 = 0.77 (تحقق متقاطع، 411 حقنة)، V6 = 0.72 (اختبار مستقل، 111 تصويراً).
 </footer>
 
 <script>
@@ -131,9 +131,11 @@ const ORDER = ['acq', 'sent', 'stored', 'routed', 'done'];
 function setStep(k, cls, time) {
   const li = document.querySelector(`#steps li[data-k="${k}"]`);
   if (cls === 'now' && (li.classList.contains('done') || li.classList.contains('fail'))) return;  // events can arrive out of order
+  const wasDone = li.classList.contains('done');
   li.classList.remove('now', 'done', 'fail');
   if (cls) li.classList.add(cls);
-  if (time !== undefined) li.querySelector('.time').textContent = time;
+  const tEl = li.querySelector('.time');
+  if (time !== undefined && !(wasDone && cls === 'done' && tEl.textContent)) tEl.textContent = time;   // first time wins
 }
 function resetSteps() { ORDER.forEach(k => setStep(k, null, '')); }
 function rel(t) { return t0 ? `+${(t - t0).toFixed(1)} ث` : ''; }
@@ -166,12 +168,14 @@ function showWaiting(text, spin) {
 
 function showResult(e) {
   const c = e.card, s = studies[current] || {};
-  const badge = { green: 'تروية جيدة', red: 'تنبيه', amber: c.engine === 'V6' ? 'منطقة وسطى' : 'أعد التصوير' }[c.state];
+  const oneOrTwo = c.engine === 'V6' || c.engine === 'V7';
+  const badge = { green: 'تروية جيدة', red: 'تنبيه', amber: oneOrTwo ? 'منطقة وسطى' : 'أعد التصوير' }[c.state];
   let html = `<span class="badge">${badge}</span><h3>${esc(c.title_ar)}</h3><div class="en">${esc(c.title_en)}</div>
     <dl class="kv"><dt>درجة الثقة</dt><dd>${esc(c.confidence_ar)}</dd>
     <dt>من وصول الصور للنتيجة</dt><dd>${e.seconds_since_received} ثانية</dd>
-    <dt>المحرّك</dt><dd>${c.engine === 'V6' ? 'V6 · تقييم من جهة واحدة' : 'V4 · مقارنة نصفي الدماغ'}</dd>`;
-  if (c.engine === 'V6' && c.score != null) html += `<dt>درجة النمط</dt><dd>${c.score.toFixed(2)}</dd>`;
+    <dt>المحرّك</dt><dd>${{ V7: 'V7 · المنظرين الأمامي والجانبي', V6: 'V6 · تقييم من جهة واحدة' }[c.engine] || 'V4 · مقارنة نصفي الدماغ'}</dd>`;
+  if (oneOrTwo && c.score != null) html += `<dt>درجة النمط</dt><dd>${c.score.toFixed(2)}</dd>`;
+  if (c.engine === 'V7' && c.per_view) html += `<dt>لكل منظر</dt><dd>أمامي ${c.per_view.frontal.toFixed(2)} · جانبي ${c.per_view.lateral.toFixed(2)}</dd>`;
   if (c.engine === 'V4' && c.state === 'red' && c.mechanism_ar) html += `<dt>الآلية</dt><dd>${esc(c.mechanism_ar)}</dd>`;
   html += `</dl>`;
   if (c.state === 'amber' && c.engine === 'V4' && c.reasons_ar.length)
@@ -201,12 +205,8 @@ function handle(e) {
       t0 = e.t; $('rec').classList.remove('on'); setStep('acq', 'done', '0.0 ث'); setStep('sent', 'now'); break;
     case 'sent_to_pacs': setStep('sent', 'done', rel(e.t)); setStep('stored', 'now'); break;
     case 'send_failed': setStep('sent', 'fail'); showWaiting('تعذّر الإرسال: ' + e.reason); busy = false; enable(); break;
-    case 'stored_in_pacs': {
-      setStep('sent', 'done');
-      const st = document.querySelector('#steps li[data-k="stored"] .time');
-      setStep('stored', 'done', st.textContent || rel(e.t)); setStep('routed', 'now'); break;
-    }
-    case 'received_from_pacs': setStep('stored', 'done'); setStep('routed', 'done', rel(e.t)); setStep('done', 'now');
+    case 'stored_in_pacs': setStep('sent', 'done', rel(e.t)); setStep('stored', 'done', rel(e.t)); setStep('routed', 'now'); break;
+    case 'received_from_pacs': setStep('sent', 'done', rel(e.t)); setStep('stored', 'done', rel(e.t)); setStep('routed', 'done', rel(e.t)); setStep('done', 'now');
       showWaiting('وصلت الصور من الأرشيف · جارٍ التحليل', true); break;
     case 'result': setStep('done', 'done', rel(e.t)); showResult(e); busy = false; enable(); break;
     case 'analysis_failed': setStep('done', 'fail'); showWaiting('تعذّر التحليل: ' + e.reason); busy = false; enable(); break;

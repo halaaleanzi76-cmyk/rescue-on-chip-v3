@@ -66,6 +66,11 @@ const EXACT: Record<string, string> = {
   'Borderline: the pattern sits between the two groups': 'حدّي: النمط بين الفئتين',
   'In AmTICIS, acquisition length alone predicts the grade almost as well (AUROC 0.70); adjusted for it, V6 scores 0.69.': 'في AmTICIS، طول التصوير وحده يتنبأ بالدرجة تقريبًا بنفس القوة (AUROC 0.70)؛ وبعد استبعاد أثره تعطي V6 قيمة 0.69.',
   'Pattern leans toward GOOD reperfusion (mTICI 2b–3)': 'النمط يميل إلى إعادة تروية جيدة (mTICI 2b–3)',
+  'Cross-validated AUROC 0.77 on 411 injections (331 patients) of one centre (AmTICIS); not an external validation.':
+    'AUROC 0.77 بالتحقق المتقاطع على 411 حقنة (331 مريضًا) من مركز واحد (AmTICIS)؛ وليس تحققًا خارجيًا.',
+  'Needs the frontal and the lateral run of the same injection, both already subtracted.':
+    'يحتاج المنظر الأمامي والجانبي لنفس الحقنة، والاثنين مطروحين مسبقًا.',
+  'V7 needs one frontal (AP) and one lateral run of the same injection.': 'V7 يحتاج تصوير أمامي وتصوير جانبي لنفس الحقنة.',
   mechanism_magnitudes: 'شدة الآليات', network_geometry: 'هندسة الشبكة', intervention_effects: 'تأثيرات التدخل', flows: 'التدفقات',
 };
 
@@ -73,6 +78,9 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^V6 could not analyse this run: fewer than 4 frames\.$/, () => 'V6 ما قدرت تحلل هذا التصوير: عدد الإطارات أقل من 4.'],
   [/^V6 could not analyse this run: field of view too small\.$/, () => 'V6 ما قدرت تحلل هذا التصوير: مجال الرؤية صغير جدًا.'],
   [/^V6 unavailable: (.*)$/, (m) => `V6 غير متاحة: ${m[1]}`],
+  [/^V7 needs both views analysable by the V6 feature code\. (.*)$/, (m) => `V7 يحتاج المنظرين قابلين للتحليل. ${m[1]}`],
+  [/^Second view could not be read: (.*)$/, (m) => `تعذّرت قراءة المنظر الثاني: ${m[1]}`],
+  [/^V7 unavailable: (.*)$/, (m) => `V7 غير متاح: ${m[1]}`],
   [/^Vessel extent differs too much between territories \(ratio ([\d.]+)\); sides are not comparable\.$/, (m) => `امتداد الأوعية مختلف جدًا بين المنطقتين (النسبة ${m[1]})؛ الجهتان غير قابلتين للمقارنة.`],
   [/^Overall data reliability (\d+)\/100 is below the issuing threshold \((\d+)\)\.$/, (m) => `موثوقية البيانات الإجمالية ${m[1]}/100 أقل من حد الإصدار (${m[2]}).`],
   [/^Only (\d+) usable frames \(minimum (\d+)\)\.$/, (m) => `${m[1]} إطارات صالحة فقط (الحد الأدنى ${m[2]}).`],

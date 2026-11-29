@@ -15,6 +15,13 @@ type Result = {
   input?: { frames: number; size: number[] };
   curves?: Record<string, { vessel: number[]; parenchyma: number[] }> | null;
   v6?: V6 | null;
+  v6_second_view?: V6 | null;
+  v7?: V7 | null;
+};
+type V7 = {
+  available: boolean; reason?: string; score_poor_reperfusion?: number; per_view_scores?: { frontal: number; lateral: number };
+  band?: 'poor_leaning' | 'borderline' | 'good_leaning'; band_poor_fraction_oof?: number; caveats: string[];
+  performance?: { nested_cv_auroc: number; nested_cv_ci95: number[]; per_repeat_mean: number; frame_trend_removed: number; frame_count_alone: number } | null;
 };
 type V6 = {
   available: boolean; reason?: string; view?: string | null; score_poor_reperfusion?: number;
@@ -200,6 +207,38 @@ function V6Card({ r, t, lang, isCase }: { r: Result | null; t: (k: MessageKey, v
   );
 }
 
+function V7Card({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string; lang: string }) {
+  const bt = (x: string | null | undefined) => backendText(x, lang);
+  const v = r?.v7;
+  if (!v) return null;
+  return (
+    <div className="rounded-2xl border bg-white p-5 ring-2 ring-[#087F8C]/50" data-testid="v7-card" data-available={v.available ? 'yes' : 'no'}>
+      <div className="text-sm font-bold text-[#10243A]">{t('v7.title')}</div>
+      <p className="text-[11px] text-muted-foreground">{t('v7.sub')}</p>
+      {!v.available ? (
+        <p className="mt-3 text-xs text-[#3B5268]" data-testid="v7-na"><b>{t('v6.na')}:</b> {bt(v.reason)}</p>
+      ) : (
+        <div className="mt-3 space-y-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className={cn('rounded-full px-3 py-1 text-sm font-extrabold ring-2', V6_STYLE[v.band!])} data-testid="v7-band" data-band={v.band}>{t(`v6.band.${v.band}` as MessageKey)}</span>
+            <span className="text-xs text-muted-foreground">{t('v6.score')}: <b className="font-num text-[#10243A] text-base" data-testid="v7-score">{v.score_poor_reperfusion!.toFixed(2)}</b></span>
+            <span className="text-[11px] text-muted-foreground font-num">{t('v7.perView', { c: v.per_view_scores!.frontal.toFixed(2), s: v.per_view_scores!.lateral.toFixed(2) })}</span>
+          </div>
+          <div className="relative h-2 rounded bg-gradient-to-r from-[#1E8E4E] via-[#9FB3C8] to-[#C0392B]" dir="ltr">
+            <span className="absolute -top-1 h-4 w-1 rounded bg-[#10243A]" style={{ left: `calc(${(100 * v.score_poor_reperfusion!).toFixed(1)}% - 2px)` }} />
+          </div>
+          <p className="text-xs text-[#3B5268]">{t('v7.bandNote', { p: Math.round(100 * (v.band_poor_fraction_oof ?? 0)) })}</p>
+          {v.performance && <p className="text-xs text-[#3B5268]" data-testid="v7-perf">{t('v7.perf', { a: v.performance.nested_cv_auroc.toFixed(2),
+            lo: v.performance.nested_cv_ci95[0].toFixed(2), hi: v.performance.nested_cv_ci95[1].toFixed(2), f: v.performance.frame_count_alone.toFixed(2), adj: v.performance.frame_trend_removed.toFixed(2) })}</p>}
+          <p className="text-[10px] text-muted-foreground">{t('v6.bandsDisclaimer')}</p>
+        </div>
+      )}
+      <details className="mt-2 text-[11px] text-[#3B5268]"><summary className="cursor-pointer font-medium">{t('v6.caveats')}</summary>
+        <ul className="list-disc ps-4 mt-1 space-y-0.5">{(v.caveats ?? []).map((c) => <li key={c}>{bt(c)}</li>)}</ul></details>
+    </div>
+  );
+}
+
 function SimulateCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string; lang: string }) {
   const bt = (x: string | null | undefined) => backendText(x, lang);
   const [sim, setSim] = useState<Sim | null>(null);
@@ -264,6 +303,7 @@ export default function V4Dashboard() {
   const [presub, setPresub] = useState(false);
   const [view, setView] = useState<'' | 'C' | 'S'>('');
   const [fps, setFps] = useState('4');
+  const [second, setSecond] = useState<{ name: string; data_b64: string } | null>(null);   // other projection -> V7
   const [ev, setEv] = useState({ rv: '', xr: '' });
   const [last, setLast] = useState<{ kind: 'case'; id: string } | { kind: 'upload'; payload: Record<string, unknown> } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -288,7 +328,8 @@ export default function V4Dashboard() {
     setBusy('upload'); setErr(null);
     try {
       const arr = await Promise.all(Array.from(files).map(async (f) => ({ name: f.name, data_b64: toB64(await f.arrayBuffer()) })));
-      const payload = { files: arr, fps: parseFloat(fps) || null, presubtracted: presub, view: view || null, evidence };
+      const payload: Record<string, unknown> = { files: arr, fps: parseFloat(fps) || null, presubtracted: presub, view: view || null, evidence };
+      if (second && view) payload.second_view = { files: [second], fps: parseFloat(fps) || null, presubtracted: presub, view: view === 'S' ? 'C' : 'S' };
       setR(await apiJson<Result>('/api/v4/analyze', { method: 'POST', body: JSON.stringify(payload) }));
       setLast({ kind: 'upload', payload });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(null); if (fileRef.current) fileRef.current.value = ''; }
@@ -312,7 +353,8 @@ export default function V4Dashboard() {
         <section className="rounded-2xl border bg-white p-3"><Viewer r={r} t={t} /></section>
         <div className="space-y-4">
           {busy && busy !== 'sim' ? <div className="rounded-2xl border bg-white p-6 text-sm flex items-center gap-2" data-testid="analyzing"><Loader2 className="h-4 w-4 animate-spin" />{t('v4.analyzing')}</div> : (
-            <>{r?.abstain && <V6Card r={r} t={t} lang={lang} isCase={last?.kind === 'case'} />}
+            <><V7Card r={r} t={t} lang={lang} />
+              {r?.abstain && <V6Card r={r} t={t} lang={lang} isCase={last?.kind === 'case'} />}
               <ResultCard r={r} t={t} lang={lang} />
               {r && !r.abstain && <V6Card r={r} t={t} lang={lang} isCase={last?.kind === 'case'} />}</>
           )}
@@ -331,6 +373,12 @@ export default function V4Dashboard() {
           <select value={view} onChange={(e) => setView(e.target.value as '' | 'C' | 'S')} className="rounded border px-1 py-0.5" data-testid="select-view">
             <option value="">{t('v4.viewNone')}</option><option value="C">{t('v4.viewC')}</option><option value="S">{t('v4.viewS')}</option>
           </select></label>
+        <label className="inline-flex items-center gap-1 text-xs rounded border border-dashed px-2 py-1 cursor-pointer" title={t('v7.secondHint')}>
+          {second ? t('v7.secondSet', { n: second.name }) : t('v7.second')}
+          <input type="file" accept=".dcm,.dicom,.npz,.nii,.gz,application/dicom" className="hidden" data-testid="input-second-view"
+            onChange={async (e) => { const f = e.target.files?.[0]; setSecond(f ? { name: f.name, data_b64: toB64(await f.arrayBuffer()) } : null); }} />
+        </label>
+        {second && <button type="button" className="text-[11px] underline" onClick={() => setSecond(null)} data-testid="clear-second-view">{t('v7.clear')}</button>}
         <label className="inline-flex items-center gap-1 text-xs"><input type="text" inputMode="decimal" value={fps} onChange={(e) => setFps(e.target.value)} className="w-12 rounded border px-1 py-0.5" />{t('v4.fps')}</label>
         <span className="mx-1 h-6 w-px bg-[#E2EAF0]" />
         {cases.map((c, k) => (

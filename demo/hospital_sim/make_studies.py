@@ -54,7 +54,8 @@ def _pixels(frames: np.ndarray):
 
 
 def write_study(frames, frame_time_ms: float, path: Path, *, patient: str, pid: str, view: str,
-                subtracted: bool, series: str, institution: str = "Simulated Hospital (demo)") -> None:
+                subtracted: bool, series: str, institution: str = "Simulated Hospital (demo)",
+                study_uid: str | None = None, series_number: int = 1) -> None:
     px, slope, inter = _pixels(frames)
     now = dt.datetime.now()
     meta = FileMetaDataset()
@@ -64,12 +65,12 @@ def write_study(frames, frame_time_ms: float, path: Path, *, patient: str, pid: 
     ds = Dataset()
     ds.file_meta = meta
     ds.SOPClassUID, ds.SOPInstanceUID = XA_SOP, meta.MediaStorageSOPInstanceUID
-    ds.StudyInstanceUID, ds.SeriesInstanceUID = generate_uid(), generate_uid()
+    ds.StudyInstanceUID, ds.SeriesInstanceUID = study_uid or generate_uid(), generate_uid()
     ds.Modality = "XA"
     ds.PatientName, ds.PatientID, ds.PatientSex, ds.PatientBirthDate = patient, pid, "O", ""
     ds.StudyDate = ds.SeriesDate = ds.ContentDate = now.strftime("%Y%m%d")
     ds.StudyTime = ds.SeriesTime = ds.ContentTime = now.strftime("%H%M%S")
-    ds.AccessionNumber, ds.StudyID, ds.SeriesNumber, ds.InstanceNumber = pid.replace("-", ""), "1", 1, 1
+    ds.AccessionNumber, ds.StudyID, ds.SeriesNumber, ds.InstanceNumber = pid.replace("-", ""), "1", series_number, 1
     ds.StudyDescription = "Post-thrombectomy cerebral DSA (SIMULATION, Research Use Only)"
     ds.SeriesDescription = series
     ds.InstitutionName, ds.Manufacturer, ds.ManufacturerModelName = institution, "Rescue-on-Chip", "Cath-lab simulator"
@@ -103,18 +104,23 @@ def build_synthetic() -> list[dict]:
 
 
 def build_real(stem: str) -> dict:
+    """Both projections of one real injection (lateral first: it is the one played on the cath-lab monitor)."""
     sys.path.insert(0, str(API))
-    from v4_eval.amticis import read_nifti          # same reader (and orientation) the V6 study used
-    name = f"AmTICIS/{stem}_S_anon.nii.gz"
-    with zipfile.ZipFile(AMTICIS_ZIP) as z, z.open(name) as fh:
-        frames = read_nifti(gzip.decompress(fh.read())).astype(np.float32)
-    path = OUT / "local" / "real_v6.dcm"
-    write_study(frames, 250.0, path, patient="AMTICIS^PUBLIC^DATASET", pid=f"AMTICIS-{stem.split('_')[0]}",
-                view="LL", subtracted=True, series=f"AmTICIS {stem} lateral (public research data, unmodified)",
-                institution="Public research dataset (AmTICIS)")
-    return {"id": "real_v6", "file": path.relative_to(HERE).as_posix(), "data": "REAL (public dataset)",
-            "title_ar": "حالة ٤: صورة حقيقية من جهة واحدة", "title_en": "Case 4: real one-sided run",
-            "credit": AMTICIS_CREDIT, "source_run": stem, "frames": int(frames.shape[0]), "frame_time_ms": 250.0}
+    from v4_eval.amticis import read_nifti          # same reader (and orientation) the V6/V7 studies used
+    study_uid, files, n_frames = generate_uid(), [], 0
+    for k, (v, pos, label) in enumerate((("S", "LL", "lateral"), ("C", "AP", "frontal"))):
+        with zipfile.ZipFile(AMTICIS_ZIP) as z, z.open(f"AmTICIS/{stem}_{v}_anon.nii.gz") as fh:
+            frames = read_nifti(gzip.decompress(fh.read())).astype(np.float32)
+        path = OUT / "local" / f"real_{label}.dcm"
+        write_study(frames, 250.0, path, patient="AMTICIS^PUBLIC^DATASET", pid=f"AMTICIS-{stem.split('_')[0]}",
+                    view=pos, subtracted=True, series=f"AmTICIS {stem} {label} (public research data, unmodified)",
+                    institution="Public research dataset (AmTICIS)", study_uid=study_uid, series_number=k + 1)
+        files.append(path.relative_to(HERE).as_posix())
+        n_frames = n_frames or int(frames.shape[0])
+        frames = None
+    return {"id": "real_v7", "file": files[0], "files": files, "data": "REAL (public dataset)",
+            "title_ar": "حالة ٤: صورة حقيقية بالمنظرين", "title_en": "Case 4: real run, both views",
+            "credit": AMTICIS_CREDIT, "source_run": stem, "frames": n_frames, "frame_time_ms": 250.0}
 
 
 def main() -> None:

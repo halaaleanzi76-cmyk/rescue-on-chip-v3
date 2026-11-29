@@ -22,7 +22,7 @@ live screen: http://127.0.0.1:8100
 | حالة ١ | synthetic | green: no substantial perfusion abnormality |
 | حالة ٢ | synthetic | red: perfusion impairment suspected, left territory |
 | حالة ٣ | synthetic (truncated + motion) | amber: repeat the acquisition, with reasons |
-| حالة ٤ | real AmTICIS lateral run, unmodified, credited (CC BY-NC-ND 4.0; never committed) | V6 one-sided reperfusion grade with its AUROC 0.72 caveat |
+| حالة ٤ | real AmTICIS injection, frontal + lateral runs, unmodified, credited (CC BY-NC-ND 4.0; never committed) | V7 two-view reperfusion grade (cross-validated AUROC 0.77), per-view scores |
 
-Wording follows the evidence: V4 (bilateral asymmetry) is validated on synthetic data; V6 grades reperfusion extent
+Wording follows the evidence: V4 (bilateral asymmetry) is validated on synthetic data; V6 and V7 grade reperfusion extent
 (mTICI), not no-reflow.

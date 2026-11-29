@@ -348,6 +348,23 @@ def v4_analyze_upload(body: dict):
     out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
     out["input_conversion"] = conversion
     out["v6"] = v6
+    second = body.get("second_view")          # optional: the other projection of the same injection -> V7 (two-view)
+    if second:
+        import v7_bridge
+        t3 = _t.perf_counter()
+        try:
+            sb = v6_bridge.nifti_payload(dict(second))
+            sb, _ = dicom_compat.normalize_payload(sb)
+            sseq = io_seq.load(sb)
+            v6b = v6_bridge.grade(sseq.frames.copy(), second.get("view"), sseq.metadata.get("presubtracted",
+                                  second.get("presubtracted", body.get("presubtracted"))))
+        except (io_seq.InputError, dicom_compat.ConversionError, ValueError, KeyError) as exc:
+            v6b = {"available": False, "reason": f"Second view could not be read: {exc}", "view": None}
+        pair = {v.get("view"): v for v in (v6, v6b)}
+        out["v6_second_view"] = v6b
+        out["v7"] = v7_bridge.grade_pair(pair.get("C", {}), pair.get("S", {})) if set(pair) >= {"C", "S"} else \
+            v7_bridge._na("V7 needs one frontal (AP) and one lateral run of the same injection.")
+        out["timing_ms"]["v7"] = round(1000 * (_t.perf_counter() - t3), 1)
     return out
 
 
