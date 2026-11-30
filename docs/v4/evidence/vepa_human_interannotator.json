@@ -1,0 +1,14 @@
+{
+ "what": "human inter-annotator agreement (annotator 1 vs annotator 2), UCLA DSA test set, no model involved",
+ "n_images": 32,
+ "dice_mean": 0.8194351268023142,
+ "dice_ci95": [
+  0.7999663366676757,
+  0.839710823772156
+ ],
+ "dice_median": 0.8177072545338019,
+ "dice_min": 0.7009932375316916,
+ "dice_max": 0.9196982817080581,
+ "precision_mean": 0.7804991368034673,
+ "recall_mean": 0.8702804581221913
+}
