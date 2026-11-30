@@ -3,7 +3,8 @@
 Categories (kept strictly separate in every report):
   A  mathematical verification        — equations implemented/solved correctly (independent references)
   S  synthetic benchmark performance  — engine recovers KNOWN injected effects (2x2) and behaves per physics (A/B/C)
-  B  independent empirical validation — comparison with measured data: NOT POSSIBLE with available data
+  B  independent empirical validation — comparison with other groups' published measurements, read from the
+     pre-registered evidence outputs in REAL_WORLD_VALIDATION_EVIDENCE/ (see validation/empirical.py)
   C  clinical validation              — NOT PERFORMED
 Every tolerance is fixed here, before execution. Nothing is calibrated to pass.
 """
@@ -21,11 +22,12 @@ from scipy.linalg import expm
 
 from simulation.config import ExperimentInput
 from simulation.engine import MODEL_VERSION, flow_ul_min, simulate
+from validation.empirical import empirical_validation
 from vascular.contracts import VascularSolveInput
 from vascular.graph import build_default_network
 from vascular.solver import MODEL_VERSION as VASC_VERSION, solve_network
 
-SUITE_VERSION = "validation-suite-1.0.0"
+SUITE_VERSION = "validation-suite-1.1.0"  # 1.1.0: category B derived from evidence files
 TOL = {
     "closed_form_rel": 1e-12, "network_rel": 1e-9, "mass_residual": 1e-9, "scaling_rel": 1e-9,
     "ode_rel": 1e-4, "delta_method_rel": 0.15, "benchmark_exact_rel": 1e-9, "benchmark_noisy_rel": 0.05,
@@ -211,9 +213,8 @@ def run_suite(extra_csv: dict | None = None) -> dict:
         "verdicts": {
             "A_mathematical_verification": {"status": "PASS" if by_cat["A"]["passed"] == by_cat["A"]["total"] else "FAIL", **by_cat["A"]},
             "S_synthetic_benchmarks": {"status": "PASS" if by_cat["S"]["passed"] == by_cat["S"]["total"] else "FAIL", **by_cat["S"]},
-            "B_independent_empirical_validation": {"status": "NOT_POSSIBLE",
-                "statement": "Independent empirical validation is not currently possible with the available data.",
-                "sources_assessed": ["PMID 40160088", "PMID 41078791 (PMC12508954, CC BY)", "PMID 41808629"]},
+            "B_independent_empirical_validation": {**empirical_validation(),
+                "background_sources_assessed_not_comparable": ["PMID 40160088", "PMID 41078791 (PMC12508954, CC BY)", "PMID 41808629"]},
             "C_clinical_validation": {"status": "NOT_PERFORMED", "statement": "Research-use in-vitro/in-silico tool; no clinical data are linked to model outputs."},
         },
         "results": rows,

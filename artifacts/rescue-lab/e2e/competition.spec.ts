@@ -37,7 +37,12 @@ test('validation lab keeps the four verdicts separate and lists the negative fin
   await setLang(page, 'en');
   await page.goto('/validation');
   await expect(page.getByTestId('verdict-A')).toContainText('PASS', { timeout: 60_000 });
-  await expect(page.getByTestId('verdict-B')).toContainText(/not possible/i);
+  // B is derived from the pre-registered evidence files: S1 (Poiseuille 1846) passes, S2 (square channel) fails on model form.
+  await expect(page.getByTestId('verdict-B')).toContainText(/pass|fail/i);
+  await expect(page.getByTestId('study-S1')).toContainText(/PASS/);
+  await expect(page.getByTestId('study-S2')).toContainText(/FAIL/);
+  await expect(page.getByTestId('text-cause-S2')).toContainText(/not a numerical bug/i);
+  await expect(page.locator('body')).toContainText(/not evidence of agreement with experiments/i);
   await expect(page.getByTestId('verdict-C')).toContainText(/not performed/i);
   await expect(page.getByTestId('list-negative-findings')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/PMID/);

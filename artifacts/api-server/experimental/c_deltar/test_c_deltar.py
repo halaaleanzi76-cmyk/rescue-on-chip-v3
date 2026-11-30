@@ -15,10 +15,12 @@ ROOT = Path(__file__).resolve().parents[4]
 FAST = Params(t_end=12.0)
 
 # The published engine, its validation suite and the packaged evidence must stay byte-identical.
+# A pin is changed only together with a deliberate change to that file, with the reason noted beside it.
 ORIGINAL_SHA256 = {
     "artifacts/api-server/simulation/engine.py": "fc4cc33a2a752fc499934386c9b844527d5cf1839e6cff3712269a83a7a91d6c",
     "artifacts/api-server/simulation/config.py": "fd183500b0668829e359fd180e11941cd3137ce79e16921235f500a2f03563e7",
-    "artifacts/api-server/validation/suite.py": "ab5957d2662126669cb3643febd6e528a1f1c804a1f90332792ed8d39821b613",
+    # Re-pinned 2026-12-01 (v4 evidence pass): category B now read from the evidence outputs (validation/empirical.py).
+    "artifacts/api-server/validation/suite.py": "4cd88d23478c87a5a502925555299be1933d1dd75eddae29cc3a7d2e8cb06b30",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/verification_results.json": "378c35f3c868761229cc4e8a0d967d8f2aa97a4dd3e110eaa812b7112cdfacc9",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/EXPERIMENT_RESULTS.csv": "b65cb30ff8791c1dd86c085b92452ebc510510c37a01555b3f4b83c07208ff04",
 }

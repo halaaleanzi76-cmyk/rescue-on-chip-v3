@@ -239,19 +239,15 @@ def vascular_solve(data: VascularSolveInput):
 
 
 # ---------------------------------------------------------------- Scientific Validation Lab
-_validation_cache: dict = {}
-_validation_lock = threading.Lock()
-
-
 @app.get("/api/validation/run", operation_id="runValidationSuite")
-def validation_run(fresh: bool = Query(False, description="Re-execute instead of returning the cached run for this engine version")):
-    """Executes the verification + synthetic-benchmark suite (≈10 s). Results are cached per engine version."""
-    from validation.suite import run_suite, SUITE_VERSION
-    key = (MODEL_VERSION, SUITE_VERSION)
-    with _validation_lock:
-        if fresh or key not in _validation_cache:
-            _validation_cache[key] = run_suite()
-        return _validation_cache[key]
+def validation_run(fresh: bool = Query(False, description="Re-execute now instead of returning this server's cached run for the current code fingerprint")):
+    """Verification + synthetic-benchmark suite, executed by this server (several seconds).
+
+    The result is cached under a SHA-256 fingerprint of the engine and suite versions, library versions,
+    every engine/suite source file and the evidence files; any change to them voids the cache.
+    `cache.executed_at_utc` is when the served result was executed."""
+    from validation.cache import validation_result
+    return validation_result(fresh=fresh)
 
 
 SENSITIVITY_PARAMS = {
