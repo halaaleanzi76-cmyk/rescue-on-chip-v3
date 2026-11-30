@@ -320,6 +320,30 @@ def v4_analyze_case(case_id: str, body: dict | None = None):
     return out
 
 
+def _infer_presubtracted(payload: dict) -> dict:
+    """presubtracted missing/None ('Auto'): NIfTI runs (AmTICIS convention) and DICOM whose ImageType contains
+    SUBTRACTION are treated as already subtracted; everything else as raw. An explicit True/False is kept."""
+    if not payload or payload.get("presubtracted") is not None:
+        return payload
+    files = payload.get("files") or []
+    guess = False
+    if files:
+        name = str(files[0].get("name", "")).lower()
+        if name.endswith((".nii", ".nii.gz")):
+            guess = True
+        else:
+            try:
+                import base64 as _b64, io as _io
+                from pydicom import dcmread
+                raw = _b64.b64decode(files[0]["data_b64"])
+                if raw[128:132] == b"DICM":
+                    ds = dcmread(_io.BytesIO(raw), stop_before_pixels=True)
+                    guess = "SUBTRACTION" in [str(x).upper() for x in (getattr(ds, "ImageType", []) or [])]
+            except Exception:  # noqa: BLE001 - unreadable header: keep 'raw'
+                guess = False
+    return {**payload, "presubtracted": guess, "presubtracted_auto": True}
+
+
 @app.post("/api/v4/analyze", operation_id="v4AnalyzeUpload")
 def v4_analyze_upload(body: dict):
     import time as _t
@@ -328,6 +352,9 @@ def v4_analyze_upload(body: dict):
     t0 = _t.perf_counter()
     conversion = None
     import v6_bridge
+    body = _infer_presubtracted(body)
+    if body.get("second_view"):
+        body = {**body, "second_view": _infer_presubtracted(dict(body["second_view"]))}
     try:
         body = v6_bridge.nifti_payload(body)                        # NIfTI (e.g. AmTICIS) -> NPZ
         body, conversion = dicom_compat.normalize_payload(body)   # compressed / per-frame DICOM -> uncompressed multiframe
@@ -352,6 +379,7 @@ def v4_analyze_upload(body: dict):
     out["timing_ms"]["v6"] = round(1000 * (t2 - t1), 1)
     out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
     out["input_conversion"] = conversion
+    out["presubtracted"] = {"value": bool(body.get("presubtracted")), "auto": bool(body.get("presubtracted_auto"))}
     out["v6"] = v6
     second = body.get("second_view")          # optional: the other projection of the same injection -> V7 (two-view)
     if second:

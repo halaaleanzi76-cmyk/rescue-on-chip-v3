@@ -15,7 +15,7 @@ for (const lang of ['en', 'ar'] as const) {
     await setLang(page, lang);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('/');
-    await page.getByTestId('check-presub').check();
+    await page.getByTestId('select-presub').selectOption('yes');
     await page.getByTestId('select-view').selectOption('S');
     await page.getByTestId('input-second-view').setInputFiles(C!);
     await expect(page.getByTestId('clear-second-view')).toBeVisible();

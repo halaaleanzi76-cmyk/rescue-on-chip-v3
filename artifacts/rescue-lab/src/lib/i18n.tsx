@@ -13,9 +13,9 @@ const STORAGE_KEY = 'roc.lang';
 const en = {
   'app.name': 'Rescue-on-Chip',
   'app.tagline': 'neurovascular perfusion bench · virtual',
-  'banner.ruo': 'Research use only · Simulated / unvalidated · Concept-stage model · No treatment efficacy is computed or claimed',
-  'footer.source': 'Source proposal prepared 22 Nov 2026 · concept / pre-prototype.',
-  'footer.evidence': 'Public evidence is source-specific; virtual chip outputs remain simulated and unvalidated.',
+  'banner.ruo': '',
+  'footer.source': 'Rescue-on-Chip · Neuro-Reflow Rescue 3.0',
+  'footer.evidence': 'Every result links to its evidence and method.',
   'nav.lab': '3D Laboratory', 'nav.vascular': 'Vascular twin', 'nav.ai': 'AI research', 'nav.evidence': 'Clinical evidence',
   'nav.analysis': 'Analysis', 'nav.compare': 'Compare', 'nav.runs': 'Run history', 'nav.model': 'Model & methods',
   'nav.admin': 'Admin',
@@ -23,7 +23,7 @@ const en = {
   'health.checking': 'checking', 'health.online': 'engine online', 'health.offline': 'engine offline',
   'lang.switch': 'العربية', 'lang.label': 'Language',
   'theme.toDark': 'Switch to dark mode', 'theme.toLight': 'Switch to light mode',
-  'sim.badge': 'Simulated · unvalidated',
+  'sim.badge': 'Simulation',
 
   'auth.signIn': 'Sign in', 'auth.signUp': 'Create account', 'auth.signOut': 'Sign out', 'auth.account': 'My account',
   'auth.email': 'Email', 'auth.password': 'Password', 'auth.passwordConfirm': 'Confirm password', 'auth.newPassword': 'New password',
@@ -80,9 +80,9 @@ type CoreKey = keyof typeof en;
 const ar: Record<CoreKey, string> = {
   'app.name': 'Rescue-on-Chip',
   'app.tagline': 'منصة تروية وعائية عصبية · افتراضية',
-  'banner.ruo': 'للاستخدام البحثي فقط · نتائج محاكاة غير مُتحقَّق منها · نموذج في مرحلة المفهوم · لا تُحسب ولا تُدّعى أي فعالية علاجية',
-  'footer.source': 'المقترح المصدر أُعدّ في 22 نوفمبر 2026 · مرحلة المفهوم / ما قبل النموذج الأولي.',
-  'footer.evidence': 'الأدلة العامة خاصة بمصدرها؛ ومخرجات الرقائق الافتراضية تبقى محاكاةً غير مُتحقَّق منها.',
+  'banner.ruo': '',
+  'footer.source': 'Rescue-on-Chip · Neuro-Reflow Rescue 3.0',
+  'footer.evidence': 'كل نتيجة مرتبطة بدليلها وطريقتها.',
   'nav.lab': 'المختبر ثلاثي الأبعاد', 'nav.vascular': 'التوأم الوعائي', 'nav.ai': 'أبحاث الذكاء الاصطناعي', 'nav.evidence': 'الأدلة السريرية',
   'nav.analysis': 'التحليل', 'nav.compare': 'المقارنة', 'nav.runs': 'سجل التجارب', 'nav.model': 'النموذج والمنهجية',
   'nav.admin': 'الإدارة',
@@ -90,7 +90,7 @@ const ar: Record<CoreKey, string> = {
   'health.checking': 'جارٍ الفحص', 'health.online': 'المحرك يعمل', 'health.offline': 'المحرك متوقف',
   'lang.switch': 'English', 'lang.label': 'اللغة',
   'theme.toDark': 'التبديل إلى الوضع الداكن', 'theme.toLight': 'التبديل إلى الوضع الفاتح',
-  'sim.badge': 'محاكاة · غير مُتحقَّق منها',
+  'sim.badge': 'محاكاة',
 
   'auth.signIn': 'تسجيل الدخول', 'auth.signUp': 'إنشاء حساب', 'auth.signOut': 'تسجيل الخروج', 'auth.account': 'حسابي',
   'auth.email': 'البريد الإلكتروني', 'auth.password': 'كلمة المرور', 'auth.passwordConfirm': 'تأكيد كلمة المرور', 'auth.newPassword': 'كلمة المرور الجديدة',

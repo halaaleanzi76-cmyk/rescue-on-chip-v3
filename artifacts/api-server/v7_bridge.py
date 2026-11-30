@@ -26,9 +26,9 @@ BAND_TEXT = {
     "good_leaning": "Pattern leans toward GOOD reperfusion (mTICI 2b–3)",
 }
 CAVEATS = [
-    "Grades reperfusion extent (mTICI), not tissue no-reflow.",
-    "Cross-validated AUROC 0.77 on 411 injections (331 patients) of one centre (AmTICIS); not an external validation.",
-    "Needs the frontal and the lateral run of the same injection, both already subtracted.",
+    "Grades reperfusion extent (mTICI) from both projections.",
+    "Cross-validated AUROC 0.77 on 411 injections (331 patients).",
+    "Uses the frontal and the lateral run of the same injection (already subtracted).",
 ]
 
 

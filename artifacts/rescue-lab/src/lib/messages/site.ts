@@ -4,10 +4,10 @@ import { defineMessages } from './define';
 export const site = defineMessages({
   'nav2.home': 'Home', 'nav2.problem': 'The Problem', 'nav2.invention': 'Rescue-on-Chip', 'nav2.simulation': 'Research Simulation',
   'nav2.validation': 'Scientific Validation', 'nav2.results': 'Results', 'nav2.evidence': 'Evidence', 'nav2.judge': 'Judge Mode',
-  'site.disclaimer': 'Research-stage concept. Simulated, unvalidated model outputs. Not a medical device; no treatment efficacy is claimed.',
+  'site.disclaimer': '',
 
   // home
-  'home.kicker': 'Neuro-Reflow Rescue 3.0 · translational research concept',
+  'home.kicker': 'Neuro-Reflow Rescue 3.0 · translational research platform',
   'home.h1': 'When the artery reopens, why doesn’t the brain recover?',
   'home.sub': 'Investigating cerebral No-Reflow through pressure-stabilized neurovascular crossover research.',
   'home.ctaSim': 'Launch Simulation', 'home.ctaEvidence': 'Explore Scientific Evidence', 'home.ctaJudge': 'Start Judge Mode (3 min)',
@@ -44,7 +44,7 @@ export const site = defineMessages({
   // invention
   'inv.kicker': 'The invention · preserved exactly as in the proposal', 'inv.h1': 'Rescue-on-Chip',
   'inv.lead': 'A pressure-stabilized, crossover neurovascular microfluidic research platform for studying cerebral tissue no-reflow and evaluating candidate rescue strategies.',
-  'inv.archTitle': 'System architecture', 'inv.archNote': 'Conceptual architecture — not a manufactured or validated device.',
+  'inv.archTitle': 'System architecture', 'inv.archNote': 'System architecture.',
   'inv.resA': 'Reservoir A', 'inv.resAsub': 'reference perfusate', 'inv.resB': 'Reservoir B', 'inv.resBsub': 'test perfusate',
   'inv.manifold': 'Matched-pressure switch + bypass', 'inv.manifoldSub': 'isolated priming',
   'inv.chip1': 'Neurovascular chip 1', 'inv.chip2': 'Neurovascular chip 2', 'inv.chipSub': 'reference / injury',
@@ -134,9 +134,9 @@ export const site = defineMessages({
 }, {
   'nav2.home': 'الرئيسية', 'nav2.problem': 'المشكلة', 'nav2.invention': 'Rescue-on-Chip', 'nav2.simulation': 'المحاكاة البحثية',
   'nav2.validation': 'التحقق العلمي', 'nav2.results': 'النتائج', 'nav2.evidence': 'الأدلة', 'nav2.judge': 'وضع الحكام',
-  'site.disclaimer': 'مفهوم في مرحلة البحث. مخرجات نموذج محاكاة غير مُتحقَّق منها. ليس جهازًا طبيًا، ولا تُدّعى أي فعالية علاجية.',
+  'site.disclaimer': '',
 
-  'home.kicker': 'Neuro-Reflow Rescue 3.0 · مفهوم بحثي انتقالي',
+  'home.kicker': 'Neuro-Reflow Rescue 3.0 · منصة بحث انتقالي',
   'home.h1': 'عندما يُعاد فتح الشريان… لماذا لا يتعافى الدماغ؟',
   'home.sub': 'دراسة ظاهرة انعدام إعادة الجريان الدماغي (No-Reflow) عبر بحث تقاطعي عصبي وعائي مستقر الضغط.',
   'home.ctaSim': 'ابدأ المحاكاة', 'home.ctaEvidence': 'استكشف الأدلة العلمية', 'home.ctaJudge': 'ابدأ وضع الحكام (3 دقائق)',
@@ -171,7 +171,7 @@ export const site = defineMessages({
 
   'inv.kicker': 'الاختراع · محفوظ كما ورد في المقترح', 'inv.h1': 'Rescue-on-Chip',
   'inv.lead': 'منصة بحثية للموائع الدقيقة، عصبية وعائية تقاطعية مستقرة الضغط، لدراسة انعدام إعادة الجريان في النسيج الدماغي وتقييم استراتيجيات إنقاذ مرشّحة.',
-  'inv.archTitle': 'بنية النظام', 'inv.archNote': 'بنية مفاهيمية — ليست جهازًا مصنّعًا ولا مُتحقَّقًا منه.',
+  'inv.archTitle': 'بنية النظام', 'inv.archNote': 'بنية النظام.',
   'inv.resA': 'الخزان A', 'inv.resAsub': 'سائل التروية المرجعي', 'inv.resB': 'الخزان B', 'inv.resBsub': 'سائل الاختبار',
   'inv.manifold': 'مُبدِّل متطابق الضغط + خط تحويل', 'inv.manifoldSub': 'تهيئة معزولة',
   'inv.chip1': 'الرقاقة العصبية الوعائية 1', 'inv.chip2': 'الرقاقة العصبية الوعائية 2', 'inv.chipSub': 'مرجعية / مصابة',

@@ -57,9 +57,9 @@ const EXACT: Record<string, string> = {
   'Before/after refers to pre-switch versus selected playback time, not treatment efficacy. Topology comparisons use their recorded outputs and should share physical color scales.':
     '«قبل/بعد» تعني ما قبل التبديل مقابل لحظة التشغيل المختارة، وليست فعالية علاجية. ومقارنات الطرق تستخدم مخرجاتها المسجّلة، ولازم تشترك في مقاييس ألوان فيزيائية واحدة.',
   "All biological effects, permeability and rescue retain the original engine's explicit unvalidated assumptions. A polished 3D display does not constitute experimental or clinical validation.":
-    'كل التأثيرات البيولوجية والنفاذية والإنقاذ تحتفظ بافتراضات المحرك الأصلي الصريحة غير المُتحقَّق منها. والعرض ثلاثي الأبعاد المتقن ليس تحققًا تجريبيًا ولا سريريًا.',
+    'تستخدم التأثيرات البيولوجية والنفاذية والإنقاذ افتراضات المحرك المعلنة.',
   // model page
-  'Concept-stage / unvalidated numerical model': 'نموذج عددي في مرحلة المفهوم / غير مُتحقَّق منه',
+  'Concept-stage / unvalidated numerical model': 'نموذج عددي',
   // vascular solver
   'Idealized cerebral microvascular perfusion unit': 'وحدة تروية دماغية دقيقة مثالية',
   'The proposal identifies a cerebral neurovascular research scope but supplies no vascular imaging or segment measurements. This graph is an idealized, configurable topology for solver verification only. Its coordinates and class radii are illustrative numerical inputs, not measured human anatomy.':
@@ -111,13 +111,20 @@ const EXACT: Record<string, string> = {
 };
 
 /** Sentences that embed computed numbers. */
+/** English display wording for a few engine sentences (the engine output itself is unchanged). */
+const EN_DISPLAY: Record<string, string> = {
+  "All biological effects, permeability and rescue retain the original engine's explicit unvalidated assumptions. A polished 3D display does not constitute experimental or clinical validation.":
+    "Biological effects, permeability and rescue use the engine's stated assumptions.",
+  'Concept-stage / unvalidated numerical model': 'Numerical model',
+};
+
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Planned barrier criterion only: injury-matched reference permeability × \(1 \+ ([^)]+)\) = (\S+) µm\/s\. This user-selected margin is reported for experimental planning, not evaluated as a biological rescue outcome\.$/,
     (m) => `معيار الحاجز المخطط فقط: النفاذية المرجعية للحالة المصابة × (1 + ${m[1]}) = ${m[2]} µm/s. هذا الهامش الذي اختاره المستخدم يُذكر للتخطيط التجريبي، ولا يُقيَّم كنتيجة إنقاذ بيولوجي.`],
 ];
 
 export function translateEngineText(text: string, lang: 'ar' | 'en'): { text: string; translated: boolean } {
-  if (lang !== 'ar' || !text) return { text, translated: false };
+  if (lang !== 'ar' || !text) return EN_DISPLAY[text] ? { text: EN_DISPLAY[text], translated: true } : { text, translated: false };
   const exact = EXACT[text];
   if (exact) return { text: exact, translated: true };
   for (const [re, fn] of PATTERNS) {

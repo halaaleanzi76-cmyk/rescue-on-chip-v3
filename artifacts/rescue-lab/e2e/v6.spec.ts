@@ -26,7 +26,7 @@ for (const lang of ['en', 'ar'] as const) {
     await setLang(page, lang);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('/');
-    await page.getByTestId('check-presub').check();
+    await page.getByTestId('select-presub').selectOption('yes');
     await page.getByTestId('select-view').selectOption('S');
     await page.getByTestId('input-upload').setInputFiles(RUN!);
     await expect(page.getByTestId('v6-card')).toHaveAttribute('data-available', 'yes', { timeout: 400_000 });

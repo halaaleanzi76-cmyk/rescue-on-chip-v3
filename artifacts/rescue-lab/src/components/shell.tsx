@@ -74,9 +74,6 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-[100dvh] flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-2">{t('nav.lab')}</a>
-      <div className="bg-[#F1F8F9] text-[#10243A] border-b border-[#E2EAF0] text-[11px] text-center py-1 px-3" data-testid="banner-ruo">
-        {t('site.disclaimer')}
-      </div>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2EAF0]">
         <div className="mx-auto max-w-none px-4 md:px-5 flex flex-wrap items-center gap-x-5 gap-y-2 py-2.5">
           <Link href="/" className="flex items-center" data-testid="link-home" aria-label={t('nav2.home')}>

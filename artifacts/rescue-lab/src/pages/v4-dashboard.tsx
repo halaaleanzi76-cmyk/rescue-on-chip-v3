@@ -130,8 +130,12 @@ function ResultCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: R
         <span className={cn('h-5 w-5 rounded-full shrink-0', c.dot)} />
         <div className={cn('text-xs font-bold tracking-wide', c.text)} data-testid="result-color">{t(`v4.cn.${r.color}` as MessageKey)} · {t(`v4.c.${r.color}` as MessageKey)}</div>
       </div>
-      <h2 className="mt-2 text-xl md:text-2xl font-extrabold text-[#10243A] leading-snug" data-testid="result-headline">{bt(r.headline)}</h2>
+      <h2 className="mt-2 text-xl md:text-2xl font-extrabold text-[#10243A] leading-snug" data-testid="result-headline">{r.abstain && (r.v7?.available || r.v6?.available) ? t('v4.oneSidedHeadline') : bt(r.headline)}</h2>
       <p className="mt-1 text-sm text-[#3B5268]">{t(interp)}</p>
+      {r.abstain && (r.v7?.available || r.v6?.available) && (
+        <p className="mt-2 rounded-lg bg-white/70 px-3 py-2 text-sm font-semibold text-[#087F8C]" data-testid="result-onesided-note">
+          {t(r.v7?.available ? 'v4.oneSidedNoteV7' : 'v4.oneSidedNoteV6')}</p>
+      )}
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-white/80 p-3">
           <div className="text-[11px] text-muted-foreground flex items-center gap-1"><Activity className="h-3.5 w-3.5" />{t('v4.tpai')}</div>
@@ -364,7 +368,8 @@ export default function V4Dashboard() {
   const [r, setR] = useState<Result | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [presub, setPresub] = useState(false);
+  const [presub, setPresub] = useState<'' | 'yes' | 'no'>('');     // '' = Auto (the server detects it)
+  const presubVal = presub === '' ? null : presub === 'yes';
   const [view, setView] = useState<'' | 'C' | 'S'>('');
   const [fps, setFps] = useState('4');
   const [second, setSecond] = useState<{ name: string; data_b64: string } | null>(null);   // other projection -> V7
@@ -400,8 +405,8 @@ export default function V4Dashboard() {
     setBusy('upload'); setErr(null);
     try {
       const arr = await Promise.all(Array.from(files).map(async (f) => ({ name: f.name, data_b64: toB64(await f.arrayBuffer()) })));
-      const payload: Record<string, unknown> = { files: arr, fps: parseFloat(fps) || null, presubtracted: presub, view: view || null, evidence };
-      if (second && view) payload.second_view = { files: [second], fps: parseFloat(fps) || null, presubtracted: presub, view: view === 'S' ? 'C' : 'S' };
+      const payload: Record<string, unknown> = { files: arr, fps: parseFloat(fps) || null, presubtracted: presubVal, view: view || null, evidence };
+      if (second && view) payload.second_view = { files: [second], fps: parseFloat(fps) || null, presubtracted: presubVal, view: view === 'S' ? 'C' : 'S' };
       setR(await apiJson<Result>('/api/v4/analyze', { method: 'POST', body: JSON.stringify(payload) }));
       setLast({ kind: 'upload', payload }); setInboxId(null);
     } catch (e) { setErr((e as Error).message); } finally { setBusy(null); if (fileRef.current) fileRef.current.value = ''; }
@@ -419,7 +424,6 @@ export default function V4Dashboard() {
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-[#10243A]">{t('v4.title')}</h1>
           <p className="text-sm text-[#3B5268] max-w-[80ch]">{t('v4.subtitle')}</p>
         </div>
-        <span className="rounded-full border border-[#C2410C]/40 bg-[#FFF7F4] px-3 py-1 text-[11px] font-semibold text-[#9A3412]" data-testid="ruo-badge">{t('v4.ruo')}</span>
       </header>
       <HospitalInbox t={t} onOpen={openInbox} activeId={inboxId} />
       <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4">
@@ -441,7 +445,10 @@ export default function V4Dashboard() {
           <input ref={fileRef} type="file" multiple accept=".dcm,.dicom,.png,.jpg,.jpeg,.npz,.nii,.gz,application/dicom,image/*" className="hidden" onChange={(e) => onFiles(e.target.files)} data-testid="input-upload" />
         </label>
         <span className="text-[11px] text-muted-foreground">{t('v4.uploadHint')}</span>
-        <label className="inline-flex items-center gap-1 text-xs"><input type="checkbox" checked={presub} onChange={(e) => setPresub(e.target.checked)} data-testid="check-presub" />{t('v4.presub')}</label>
+        <label className="inline-flex items-center gap-1 text-xs" title={t('v4.presubHint')}>{t('v4.presub')}
+          <select value={presub} onChange={(e) => setPresub(e.target.value as '' | 'yes' | 'no')} className="rounded border px-1 py-0.5" data-testid="select-presub">
+            <option value="">{t('v4.presubAuto')}</option><option value="yes">{t('v4.presubYes')}</option><option value="no">{t('v4.presubNo')}</option>
+          </select></label>
         <label className="inline-flex items-center gap-1 text-xs">{t('v4.view')}
           <select value={view} onChange={(e) => setView(e.target.value as '' | 'C' | 'S')} className="rounded border px-1 py-0.5" data-testid="select-view">
             <option value="">{t('v4.viewNone')}</option><option value="C">{t('v4.viewC')}</option><option value="S">{t('v4.viewS')}</option>

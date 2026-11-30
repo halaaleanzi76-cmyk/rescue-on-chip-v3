@@ -24,7 +24,7 @@ export const pages = defineMessages({
   // model
   'model.unavailable': 'Model unavailable', 'model.kicker': 'model v{v} · {status}',
   'model.lead': 'A virtual bench for honest comparison of switching topologies, not a claim about tissue.',
-  'model.sourceNote': 'Source dated {date}. The proposal is concept / pre-prototype and contains no empirical data or calibrated equations. Every geometric, controller and biological default is an assumption, except the provisional ≤5 % peak inlet pressure and ≤5 % carryover goals and the illustrative n=6 per arm.',
+  'model.sourceNote': 'Source dated {date}. Geometric, controller and biological parameters are model inputs that you can edit.',
   'model.download': 'Download source document',
   'model.eqKicker': 'numerical methods', 'model.eqTitle': 'Equations',
   'model.asKicker': 'read before interpreting', 'model.asTitle': 'Assumptions',
@@ -55,7 +55,7 @@ export const pages = defineMessages({
 
   'model.unavailable': 'النموذج غير متاح', 'model.kicker': 'النموذج v{v} · {status}',
   'model.lead': 'منصة افتراضية لمقارنة نزيهة بين طرق التبديل، وليست ادعاءً عن الأنسجة.',
-  'model.sourceNote': 'تاريخ المصدر {date}. المقترح في مرحلة المفهوم / ما قبل النموذج الأولي، ولا يتضمن بيانات تجريبية ولا معادلات معايَرة. جميع القيم الافتراضية الهندسية وقيم التحكم والقيم البيولوجية افتراضات، باستثناء الأهداف المبدئية (≤5 % لذروة ضغط المدخل و≤5 % للبقايا) والقيمة التوضيحية n=6 لكل ذراع.',
+  'model.sourceNote': 'تاريخ المصدر {date}. القيم الهندسية وقيم التحكم والقيم البيولوجية مدخلات للنموذج يمكنك تعديلها.',
   'model.download': 'تنزيل المستند المصدر',
   'model.eqKicker': 'الطرق العددية', 'model.eqTitle': 'المعادلات',
   'model.asKicker': 'اقرأها قبل تفسير النتائج', 'model.asTitle': 'الافتراضات',

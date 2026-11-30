@@ -1,0 +1,689 @@
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a 1280x720 cinematic stage scaled to the page, narrated scene by scene; chapters and controls under it.
+   Single dark look on purpose (it matches the platform's default dark theme and reads like a screening).
+   One template, two builds: Arabic (RTL) and English (LTR, the whole stage mirrored). */
+:root{
+  --ink:#08171a;       /* stage ground: deep teal-black */
+  --panel:#0f2629;     /* raised surfaces */
+  --line:#1f4146;      /* hairlines, grid */
+  --fg:#e4f0ee;        /* text */
+  --mute:#8eaaa7;      /* secondary text */
+  --teal:#34c6bd;      /* perfusion / platform accent */
+  --amber:#f0b44c;     /* attention, region of interest */
+  --red:#e8675b;       /* loss, blocked */
+  --lost:#3b5559;      /* tissue that lost flow */
+  --page:#061113;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI","Tahoma",sans-serif;
+  --f-lat:"Space Grotesk","IBM Plex Sans","Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,"Consolas",monospace;
+  --start:right;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--fg);font-size:16px;line-height:1.6}
+.wrap{font-family:var(--f-body);max-width:1200px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+.wrap[lang="en"]{--f-body:"IBM Plex Sans","Segoe UI",sans-serif;--start:left}
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+header.top h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.25;text-wrap:balance}
+header.top h1 span{font-family:var(--f-lat);letter-spacing:.01em}
+header.top p{margin:4px 0 0;color:var(--mute);max-width:62ch}
+
+.stage-wrap{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;overflow:hidden;border-radius:10px;background:var(--ink);border:1px solid var(--line)}
+.stage{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:top left;transform:scale(var(--k,1));overflow:hidden;
+  background:radial-gradient(900px 500px at 85% 0%,color-mix(in srgb,var(--teal) 9%,transparent),transparent 70%),var(--ink)}
+.wrap[lang="en"] .stage{background:radial-gradient(900px 500px at 15% 0%,color-mix(in srgb,var(--teal) 9%,transparent),transparent 70%),var(--ink)}
+.stage.paused *, .stage.paused *::before, .stage.paused *::after{animation-play-state:paused!important}
+
+/* controls */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--teal)}
+.btn:focus-visible,.chap:focus-visible,.seg:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.primary{background:var(--teal);color:var(--ink);border-color:var(--teal);font-weight:600}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.time{font-family:var(--f-num);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin-inline-start:auto}
+.prog{display:flex;gap:3px;height:8px;width:100%}
+.seg{flex:var(--w) 1 0;background:var(--line);border-radius:2px;position:relative;overflow:hidden;cursor:pointer;border:0;padding:0}
+.seg i{position:absolute;inset:0;background:var(--teal);transform-origin:var(--start);transform:scaleX(var(--p,0))}
+.ext-cap{display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:16px;min-height:4.8em}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.chap{font:inherit;text-align:start;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;display:grid;gap:2px;min-width:0}
+.chap b{color:var(--fg);font-weight:600;font-size:15px}
+.chap small{font-family:var(--f-num);font-size:12px}
+.chap.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.note{color:var(--mute);font-size:13px;max-width:90ch;margin:0}
+@media (max-width:700px){ .ext-cap{display:block} }
+
+/* ---------- stage primitives ---------- */
+.ab{position:absolute}
+.eyebrow{font-size:17px;letter-spacing:.06em;color:var(--teal);font-weight:600}
+.wrap[lang="en"] .eyebrow{text-transform:uppercase;font-size:15px;letter-spacing:.1em}
+.h2{font-size:44px;font-weight:700;line-height:1.2;margin:4px 0 0;text-wrap:balance}
+.wrap[lang="en"] .h2{font-size:42px;letter-spacing:-.01em}
+.lat{font-family:var(--f-lat);direction:ltr;unicode-bidi:isolate}
+.num{font-family:var(--f-num);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.chip{display:inline-block;font-size:17px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.small{font-size:17px;color:var(--mute);line-height:1.5}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:30px 90px 26px;font-size:25px;line-height:1.55;text-align:center;
+  background:linear-gradient(to top,color-mix(in srgb,var(--ink) 96%,transparent) 55%,transparent);min-height:120px;display:flex;align-items:flex-end;justify-content:center}
+.wrap[lang="en"] .cap{font-size:24px}
+.cap span{max-width:1050px;text-wrap:balance;animation:capin .45s ease both}
+.nocap .cap{display:none}
+
+@keyframes fi{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.7)}70%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@keyframes lose{from{stroke:var(--teal)}to{stroke:var(--lost)}}
+@keyframes recover{from{stroke:var(--lost)}to{stroke:var(--teal)}}
+@keyframes out{to{opacity:0}}
+@keyframes capin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes jitter{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-7px,3px) rotate(-1.2deg)}40%{transform:translate(6px,-4px) rotate(1deg)}60%{transform:translate(-4px,-2px)}80%{transform:translate(5px,4px) rotate(.8deg)}}
+@keyframes state{0%{background:var(--panel);border-color:var(--line)}12%,85%{background:color-mix(in srgb,var(--teal) 28%,var(--panel));border-color:var(--teal)}100%{background:var(--panel);border-color:color-mix(in srgb,var(--teal) 55%,var(--line))}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--teal) 60%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+
+.a{animation:fi .75s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+.f{animation:fade .9s ease var(--d,0s) both}
+.p{animation:pop .6s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+.g{transform-origin:var(--start) center;animation:grow 1.1s cubic-bezier(.3,.7,.2,1) var(--d,0s) both}
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--len,1.6s) ease var(--d,0s) both}
+.fl{stroke-dasharray:4 20;animation:flow var(--sp,1s) linear infinite}
+.lost{animation:lose 1.3s ease var(--d,0s) both}
+.rec{animation:recover 1.2s ease var(--d,0s) both}
+.out{animation:out .8s ease var(--d,0s) both}
+.st{animation:state var(--len,2s) ease var(--d,0s) both}
+@media (prefers-reduced-motion:reduce){
+  .stage *{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important}
+}
+
+/* record mode: stage fills the window, no page chrome (used to capture the video file) */
+body.record{background:var(--ink)}
+body.record .wrap{padding:0;max-width:none;display:block}
+body.record header.top, body.record .bar, body.record .prog, body.record .ext-cap, body.record .chaps, body.record .note{display:none!important}
+body.record .stage-wrap{position:fixed;inset:0;border:0;border-radius:0;aspect-ratio:auto}
+</style>
+
+<div class="wrap" lang="{{LANG}}" dir="{{DIR}}">
+  <header class="top">
+    <div>
+      <h1>{{H1}}</h1>
+      <p>{{LEAD}}</p>
+    </div>
+  </header>
+
+  <div class="stage-wrap" id="wrap"><div class="stage" id="stage"></div></div>
+
+  <div class="prog" id="prog"></div>
+  <div class="bar">
+    <button class="btn primary" id="play" type="button"></button>
+    <button class="btn" id="prev" type="button"></button>
+    <button class="btn" id="next" type="button"></button>
+    <button class="btn" id="voice" type="button" aria-pressed="false"></button>
+    <button class="btn" id="full" type="button"></button>
+    <span class="time" id="time">0:00 / 0:00</span>
+  </div>
+  <div class="ext-cap" id="extcap" aria-live="polite"></div>
+  <nav class="chaps" id="chaps"></nav>
+  <p class="note">{{NOTE}}</p>
+</div>
+
+<script>
+(() => {
+const LANG = "{{LANG}}";
+const AR = LANG === 'ar';
+const L = (ar, en) => AR ? ar : en;
+const S0 = AR ? 'right' : 'left';   // reading-start side
+const E0 = AR ? 'left' : 'right';   // reading-end side
+const SG = AR ? -1 : 1;             // sign of "forward" movement on screen
+const gx = o => AR ? 1280 - o : o;  // start-side offset -> x from the left edge
+const IMG_REAL = "{{DSA_REAL}}";
+const IMG_SYN  = "{{DSA_SYNTH}}";
+
+/* ---------- tiny helpers ---------- */
+const P = (o, t, w, html, cls = '', d = 0, style = '') =>
+  `<div class="ab ${cls}" style="${S0}:${o}px;top:${t}px;${w ? `width:${w}px;` : ''}--d:${d}s;${style}">${html}</div>`;
+const Q = (o, t, w, html, cls = '', d = 0, style = '') =>
+  `<div class="ab ${cls}" style="${E0}:${o}px;top:${t}px;${w ? `width:${w}px;` : ''}--d:${d}s;${style}">${html}</div>`;
+const head = (eyebrow, title) =>
+  P(72, 48, 1136, `<div class="eyebrow">${eyebrow}</div><div class="h2">${title}</div>`, 'a', 0);
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* Bar chart: bars grow from the reading-start side. R = start-side offset of the zero line. */
+function bars({rows, refs = [], min, max, R, W, y0, rowH, d0 = 0.6, fmt = v => v.toFixed(3)}){
+  const pos = v => W * (v - min) / (max - min);
+  let h = '';
+  for (let v = min; v <= max + 1e-9; v += 0.1){
+    const r = R + pos(v);
+    h += `<div class="ab f" style="${S0}:${r}px;top:${y0 - 8}px;height:${rows.length * rowH + 8}px;border-${S0}:1px solid var(--line);--d:${d0}s"></div>`;
+    h += `<div class="ab f num" style="${S0}:${r - 20}px;width:40px;text-align:center;top:${y0 + rows.length * rowH + 6}px;font-size:15px;color:var(--mute);--d:${d0}s">${v.toFixed(1)}</div>`;
+  }
+  rows.forEach((row, i) => {
+    const y = y0 + i * rowH, d = d0 + 0.5 + i * 0.55, c = row.c || (row.hl ? 'var(--teal)' : 'color-mix(in srgb,var(--teal) 38%,var(--panel))');
+    h += `<div class="ab a" style="${S0}:${R - 250}px;width:236px;top:${y + rowH / 2 - 30}px;text-align:start;line-height:1.3;--d:${d}s"><div style="font-size:21px;font-weight:600">${row.label}</div><div class="small" style="font-size:15px">${row.sub || ''}</div></div>`;
+    h += `<div class="ab g" style="${S0}:${R}px;top:${y + rowH / 2 - 17}px;height:34px;width:${pos(row.v)}px;background:${c};border-radius:3px;--d:${d}s"></div>`;
+    if (row.lo != null){
+      h += `<div class="ab f" style="${S0}:${R + pos(row.lo)}px;width:${pos(row.hi) - pos(row.lo)}px;top:${y + rowH / 2 - 1}px;height:2px;background:var(--fg);--d:${d + 0.9}s"></div>`;
+      [row.lo, row.hi].forEach(v => h += `<div class="ab f" style="${S0}:${R + pos(v)}px;top:${y + rowH / 2 - 9}px;height:18px;border-${S0}:2px solid var(--fg);--d:${d + 0.9}s"></div>`);
+    }
+    const end = R + pos(row.hi != null ? row.hi : row.v) + 12;
+    h += `<div class="ab a num" style="${S0}:${end}px;top:${y + rowH / 2 - 18}px;font-size:${row.hl ? 28 : 22}px;font-weight:600;color:${row.hl ? 'var(--teal)' : 'var(--fg)'};--d:${d + 0.8}s">${fmt(row.v)}${row.lo != null ? `<span style="font-size:15px;color:var(--mute);font-weight:400"> [${fmt(row.lo)}–${fmt(row.hi)}]</span>` : ''}</div>`;
+  });
+  refs.forEach((rf, i) => {
+    const r = R + pos(rf.v), d = d0 + 0.6 + rows.length * 0.55 + i * 0.6;
+    h += `<div class="ab f" style="${S0}:${r}px;top:${y0 - 44 - i * 30}px;height:${rows.length * rowH + 44 + i * 30}px;border-${S0}:2px dashed ${rf.c};--d:${d}s"></div>`;
+    h += `<div class="ab a" style="${S0}:${r - 8}px;top:${y0 - 72 - i * 30}px;font-size:17px;color:${rf.c};white-space:nowrap;--d:${d}s">${rf.label} <span class="num">${fmt(rf.v)}</span></div>`;
+  });
+  return h;
+}
+
+/* ---------- SVG generators ---------- */
+function treeSVG(){
+  const r = rng(11), out = [];
+  function br(x, y, a, l, d){
+    const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l;
+    const cx = x + Math.cos(a + (r() - .5) * .7) * l * .55, cy = y + Math.sin(a + (r() - .5) * .7) * l * .55;
+    out.push({p: `M${x.toFixed(1)} ${y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`, w: d * 1.55 + .7, d});
+    if (d > 0){ br(x2, y2, a - .38 - r() * .22, l * .76, d - 1); br(x2, y2, a + .38 + r() * .22, l * .76, d - 1); }
+  }
+  br(280, 430, -Math.PI / 2, 105, 6);
+  let s = '';
+  out.forEach(o => {
+    const tip = o.d <= 2, d = tip ? (3.2 + r() * 3.2).toFixed(2) : 0;
+    s += `<path d="${o.p}" pathLength="1" class="${tip ? 'lost' : ''}" style="fill:none;stroke:var(--teal);stroke-width:${o.w};stroke-linecap:round;--d:${d}s"/>`;
+    if (o.d >= 4) s += `<path d="${o.p}" class="fl" style="fill:none;stroke:var(--fg);stroke-opacity:.75;stroke-width:${Math.max(1.5, o.w * .35)};stroke-linecap:round"/>`;
+  });
+  return `<svg viewBox="0 0 560 440" width="560" height="440">${s}</svg>`;
+}
+
+function netSVG(){
+  const r = rng(5), cols = 9, rows = 6, nodes = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
+    nodes.push([30 + i * 64 + (r() - .5) * 26, 30 + j * 66 + (r() - .5) * 24]);
+  const edges = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++){
+    const k = j * cols + i;
+    if (i < cols - 1) edges.push([k, k + 1]);
+    if (j < rows - 1 && r() < .7) edges.push([k, k + cols]);
+    if (i < cols - 1 && j < rows - 1 && r() < .25) edges.push([k, k + cols + 1]);
+  }
+  let s = '';
+  edges.forEach(([a, b]) => {
+    const u = r(), wave = u < .42 ? 0 : u < .62 ? 1 : u < .8 ? 2 : 3;
+    const [x1, y1] = nodes[a], [x2, y2] = nodes[b];
+    const delays = [0, 3.6, 6.2, 8.8];
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${wave ? 'rec' : ''}" style="stroke:${wave ? 'var(--lost)' : 'var(--teal)'};stroke-width:${2.5 + r() * 2.5};stroke-linecap:round;--d:${delays[wave]}s"/>`;
+    if (wave === 3 && r() < .6){
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      s += `<g class="out" style="--d:${delays[3]}s"><circle cx="${mx}" cy="${my}" r="7" style="fill:var(--red)"/></g>`;
+    }
+  });
+  nodes.forEach(([x, y]) => s += `<circle cx="${x}" cy="${y}" r="3" style="fill:var(--mute)"/>`);
+  return `<svg viewBox="0 0 580 400" width="580" height="400">${s}</svg>`;
+}
+
+function curvesSVG(){
+  const W = 300, H = 190, g = (t, tp, a, k) => t <= 0 ? 0 : k * Math.pow(t / tp, a) * Math.exp(a * (1 - t / tp));
+  const path = (tp, k) => { let d = ''; for (let i = 0; i <= 80; i++){ const t = i * 0.2, x = 20 + t / 16 * (W - 30), y = H - 24 - g(t, tp, 2.2, k) * (H - 50); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr">
+    <line x1="20" y1="${H - 24}" x2="${W - 8}" y2="${H - 24}" style="stroke:var(--line);stroke-width:1.5"/>
+    <line x1="20" y1="10" x2="20" y2="${H - 24}" style="stroke:var(--line);stroke-width:1.5"/>
+    <path d="${path(4, 1)}" pathLength="1" class="dr" style="fill:none;stroke:var(--teal);stroke-width:3.5;--d:3.2s;--len:1.8s"/>
+    <path d="${path(6.6, .68)}" pathLength="1" class="dr" style="fill:none;stroke:var(--amber);stroke-width:3.5;--d:3.6s;--len:2s"/>
+    <text x="${W - 10}" y="${H - 6}" text-anchor="end" style="fill:var(--mute);font-size:13px">${L('الزمن (ث)', 'time (s)')}</text>
+    <text x="${W - 10}" y="22" text-anchor="end" style="fill:var(--teal);font-size:15px">${L('الأيمن R', 'Right R')}</text>
+    <text x="${W - 10}" y="42" text-anchor="end" style="fill:var(--amber);font-size:15px">${L('الأيسر L', 'Left L')}</text>
+  </svg>`;
+}
+
+function abcSVG(){
+  const X = t => 70 + (t + 2) / 14 * 660, Y = v => 30 + (30 - v) / 130 * 300;
+  const A = t => t < 0 ? 0 : t < 1.5 ? -100 : 25 * Math.exp(-(t - 1.5) / 2);
+  const B = t => t < 0 ? 0 : 25 * Math.exp(-t / 2);
+  const C = t => t < 0 ? 0 : 2.05 * Math.exp(-t / 2);
+  const path = f => { let d = '', pts = []; for (let t = -2; t <= 12.0001; t += 0.05) pts.push(+t.toFixed(2)); [0, 1.5].forEach(e => pts.push(e - 0.0001)); pts.sort((a, b) => a - b); pts.forEach((t, i) => d += (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(f(t)).toFixed(1)); return d; };
+  let grid = '';
+  [-100, -50, 0, 25].forEach(v => grid += `<line x1="70" x2="730" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line);stroke-width:1"/><text x="60" y="${Y(v) + 5}" text-anchor="end" style="fill:var(--mute);font-size:14px;font-family:var(--f-num)">${v > 0 ? '+' : ''}${v}%</text>`);
+  [0, 4, 8, 12].forEach(t => grid += `<text x="${X(t)}" y="355" text-anchor="middle" style="fill:var(--mute);font-size:14px;font-family:var(--f-num)">${t}s</text>`);
+  return `<svg viewBox="0 0 760 370" width="760" height="370" style="direction:ltr">${grid}
+    <line x1="${X(0)}" x2="${X(0)}" y1="20" y2="335" style="stroke:var(--mute);stroke-dasharray:4 5;stroke-width:1.2"/>
+    <text x="${X(0) + 6}" y="22" style="fill:var(--mute);font-size:14px">${L('لحظة التبديل', 'switch')}</text>
+    <path d="${path(A)}" pathLength="1" class="dr" style="fill:none;stroke:var(--red);stroke-width:3.5;--d:2.4s;--len:2.4s"/>
+    <path d="${path(B)}" pathLength="1" class="dr" style="fill:none;stroke:var(--amber);stroke-width:3.5;--d:4.4s;--len:2.4s"/>
+    <path d="${path(C)}" pathLength="1" class="dr" style="fill:none;stroke:var(--teal);stroke-width:4;--d:6.4s;--len:2.4s"/>
+  </svg>`;
+}
+
+const ICON = {
+  cath: '<svg viewBox="0 0 64 64" width="64" height="64"><path d="M10 50h44M18 50V24a14 14 0 0 1 28 0v26" style="fill:none;stroke:var(--teal);stroke-width:3.5;stroke-linecap:round"/><circle cx="32" cy="24" r="6" style="fill:var(--teal)"/></svg>',
+  pacs: '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="10" width="40" height="13" rx="3" style="fill:none;stroke:var(--teal);stroke-width:3.5"/><rect x="12" y="26" width="40" height="13" rx="3" style="fill:none;stroke:var(--teal);stroke-width:3.5"/><rect x="12" y="42" width="40" height="13" rx="3" style="fill:none;stroke:var(--teal);stroke-width:3.5"/><circle cx="44" cy="16.5" r="2.5" style="fill:var(--teal)"/><circle cx="44" cy="32.5" r="2.5" style="fill:var(--teal)"/><circle cx="44" cy="48.5" r="2.5" style="fill:var(--teal)"/></svg>',
+  chip: '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="16" y="16" width="32" height="32" rx="4" style="fill:none;stroke:var(--teal);stroke-width:3.5"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8" style="stroke:var(--teal);stroke-width:3.5;stroke-linecap:round"/><path d="M24 36l5-8 5 6 6-10" style="fill:none;stroke:var(--amber);stroke-width:3"/></svg>',
+  screen: '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="8" y="12" width="48" height="32" rx="3" style="fill:none;stroke:var(--teal);stroke-width:3.5"/><path d="M24 54h16M32 44v10" style="stroke:var(--teal);stroke-width:3.5;stroke-linecap:round"/><path d="M16 34l8-10 6 7 6-4 8 7" style="fill:none;stroke:var(--amber);stroke-width:3"/></svg>'
+};
+
+/* ---------- scenes ---------- */
+const S = [];
+const add = (ch, title, narr, html) => S.push({ch, title, narr, html});
+
+add(L('البداية', 'Opening'), 'Rescue-on-Chip',
+L('هذا عرض شامل لمنصة Rescue-on-Chip. سنرى كيف تقرأ المنصة صور القسطرة الدماغية، وكيف تعطي الطبيب نتيجة بدرجة ثقة واضحة، ثم كيف تخطط لتجربة الرقاقة المخبرية بتصميم 2×2.',
+  'This is a complete walkthrough of Rescue-on-Chip. We will see how the platform reads brain angiography, how it gives the physician a confidence-graded result, and how it plans the lab-on-chip experiment with a 2×2 design.'),
+() => `
+  <svg class="ab" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+    <path d="M-20 640 C 220 560, 330 700, 560 610 S 900 500, 1300 560" pathLength="1" class="dr" style="fill:none;stroke:var(--teal);stroke-opacity:.55;stroke-width:22;stroke-linecap:round;--len:2.6s"/>
+    <path d="M-20 640 C 220 560, 330 700, 560 610 S 900 500, 1300 560" class="fl" style="fill:none;stroke:var(--fg);stroke-opacity:.6;stroke-width:5;--sp:.8s"/>
+    <path d="M560 610 C 600 560, 640 540, 700 520" pathLength="1" class="dr" style="fill:none;stroke:var(--teal);stroke-opacity:.45;stroke-width:9;--d:1.4s"/>
+    <path d="M820 540 C 860 500, 900 490, 960 470" pathLength="1" class="dr" style="fill:none;stroke:var(--teal);stroke-opacity:.45;stroke-width:9;--d:1.8s"/>
+  </svg>
+  ${P(0, 150, 1280, `<div class="lat" style="font-size:104px;font-weight:700;line-height:1;text-align:center;letter-spacing:-.01em">Rescue-on-Chip</div>`, 'a', .3)}
+  ${P(0, 280, 1280, `<div style="font-size:46px;font-weight:700;text-align:center">${L('انفتاح الشريان لا يعني عودة التروية', 'Recanalization is not reperfusion')}</div>`, 'a', 1.1)}
+  ${P(0, 352, 1280, `<div class="mute" style="font-size:24px;text-align:center">${L('منصة تقرأ صور القسطرة الدماغية، وتخطط لتجربة رقاقة مخبرية تفصل أثر الدم عن أثر الوعاء', 'A platform that reads brain angiography and plans a lab-on-chip experiment that separates blood effects from vessel effects')}</div>`, 'a', 1.8)}
+  ${P(0, 420, 1280, `<div style="text-align:center"><span class="chip lat" style="color:var(--teal)">Neuro-Reflow Rescue</span></div>`, 'a', 2.4)}
+`);
+
+add(L('المشكلة', 'The problem'), L('الشريان مفتوح والدماغ بلا دم كافٍ', 'Open artery, under-perfused brain'),
+L('بعد القسطرة قد ينفتح الشريان المسدود بنجاح، ومع ذلك لا يصل الدم الكافي إلى أنسجة الدماغ. في تحليل منشور عام 2025 شمل 456 مريضاً، بقي نحو ثلاثين بالمئة ممن بدا فتح شريانهم كاملاً بنقص تروية في النسيج، وكانت نتائجهم قريبة من نتائج من فشلت قسطرتهم. هذه الحالة تسمى انعدام الجريان.',
+  'After thrombectomy, a blocked artery can be reopened successfully, yet brain tissue still does not receive enough blood. In a 2025 pooled analysis of 456 patients, about thirty percent of those with apparently complete recanalization still had tissue hypoperfusion, and their outcomes resembled failed thrombectomy. This is called no-reflow.'),
+() => `
+  ${head(L('المشكلة السريرية', 'The clinical problem'), L('الشريان انفتح… لكن النسيج لم يرتوِ', 'The artery reopened… the tissue did not reperfuse'))}
+  ${Q(70, 170, 0, treeSVG(), 'f', 0)}
+  ${P(950, 560, 280, `<span class="chip" style="color:var(--teal);border-color:var(--teal)">${L('الشريان الرئيسي مفتوح', 'Main artery open')}</span>`, 'a', 1.5)}
+  ${P(1090, 186, 300, `<span class="chip" style="color:var(--mute)">${L('شعيرات فقدت الجريان', 'Capillaries lost flow')}</span>`, 'a', 5.2)}
+  ${P(110, 210, 520, `<div class="num" style="font-size:150px;font-weight:600;line-height:1;color:var(--amber);text-align:${S0}">≈30%</div>`, 'p', 2.2)}
+  ${P(110, 380, 520, `<div style="font-size:27px;font-weight:600;line-height:1.45">${L('من المرضى بعد فتح بدا كاملاً بقي عندهم نقص تروية في النسيج', 'of patients with apparently complete recanalization still had tissue hypoperfusion')}</div><div class="small" style="margin-top:12px">${L('ونتائجهم بعد 90 يوماً قريبة من نتائج القسطرة الفاشلة.', 'Their 90-day outcomes resembled failed thrombectomy.')}<br><span class="lat">Ng et al., Stroke 2025</span> · <span class="num">n = 456</span></div>`, 'a', 3)}
+`);
+
+add(L('المشكلة', 'The problem'), L('التقييم اليوم بالعين', 'Graded by eye today'),
+L('واليوم يقيّم الطبيب عودة التروية بالنظر إلى الصور، على مقياس mTICI. ونفس الصورة قد يعطيها طبيبان درجتين مختلفتين. المطلوب قراءة رقمية فورية بدرجة ثقة واضحة، والمريض ما زال على طاولة القسطرة.',
+  'Today, reperfusion is graded by eye on the mTICI scale, and two physicians can give the same image different grades. What is needed is an instant, quantitative reading with a stated confidence, while the patient is still on the table.'),
+() => {
+  const g = ['0', '1', '2a', '2b', '2c', '3'];
+  let h = head(L('الفجوة', 'The gap'), L('نفس الصورة… وتقييمان مختلفان', 'Same image… two different grades'));
+  g.forEach((x, i) => h += P(170 + i * 160, 300, 140, `<div class="card" style="height:110px;display:grid;place-items:center"><div class="num" style="font-size:40px;font-weight:600">${x}</div></div>`, 'a', .6 + i * .15));
+  h += P(170, 420, 940, `<div class="small" style="text-align:center">${L('مقياس mTICI لعودة التروية بعد القسطرة', 'mTICI reperfusion scale after thrombectomy')}</div>`, 'f', .5);
+  const pin = (i, label, c, d) => P(170 + i * 160, 196, 140, `<div style="text-align:center"><span class="chip" style="border-color:${c};color:${c};font-weight:600;white-space:nowrap">${label}</span><div style="width:2px;height:26px;background:${c};margin:4px auto 0"></div></div>`, 'p', d);
+  h += pin(3, L('الطبيب أ', 'Reader A'), 'var(--amber)', 2.6);
+  h += pin(2, L('الطبيب ب', 'Reader B'), 'var(--red)', 3.6);
+  h += P(170, 470, 940, `<div style="text-align:center;font-size:30px;font-weight:600">${L('المطلوب:', 'Needed:')} <span style="color:var(--teal)">${L('قراءة رقمية فورية بدرجة ثقة واضحة', 'an instant quantitative reading with a stated confidence')}</span></div><div class="small" style="text-align:center;margin-top:6px">${L('والمريض ما زال على الطاولة', 'while the patient is still on the table')}</div>`, 'a', 5.2);
+  return h;
+});
+
+add(L('المنصة في المستشفى', 'In the hospital'), L('من جهاز القسطرة إلى شاشة الطبيب', 'From the cath lab to the physician'),
+L('تعمل المنصة داخل شبكة المستشفى كجهاز DICOM. يصوّر جهاز القسطرة، فتصل الدراسة إلى أرشيف المستشفى، ثم تُوجَّه تلقائياً إلى المنصة، وتظهر النتيجة على شاشة الطبيب. لا أحد يرفع ملفاً ولا يضغط زر تحليل، والبيانات لا تغادر المستشفى.',
+  'The platform runs inside the hospital network as a DICOM node. The cath lab acquires the run, the study reaches the hospital archive, it is routed automatically to the platform, and the result appears on the physician\'s screen. Nobody uploads a file or presses an analyse button, and the data never leaves the hospital.'),
+() => {
+  const nodes = [
+    ['cath', L('جهاز القسطرة', 'Cath lab'), L('يصوّر الحقن', 'acquires the injection')],
+    ['pacs', L('سيرفر المستشفى', 'Hospital server'), L('أرشيف Orthanc PACS', 'Orthanc PACS archive')],
+    ['chip', '<span class="lat" style="white-space:nowrap">Rescue-on-Chip</span>', L('تحلل تلقائياً', 'analyses automatically')],
+    ['screen', L('شاشة الطبيب', 'Physician screen'), L('النتيجة بدرجة ثقة', 'confidence-graded result')]];
+  let h = head(L('التكامل مع المستشفى', 'Hospital integration'), L('لا أحد يرفع ملفاً… الصور تصل وحدها', 'Nobody uploads a file… the images arrive on their own'));
+  const xs = [72, 372, 672, 972];
+  nodes.forEach(([ic, t, s], i) => h += P(xs[i], 230, 236, `<div class="card" style="padding:22px 18px;text-align:center;height:210px;display:grid;gap:6px;align-content:center;justify-items:center;animation:ring 1.1s ease ${2 + i * 1.3 + .5}s 1">${ICON[ic]}<div style="font-size:23px;font-weight:600">${t}</div><div class="small" style="font-size:16px">${s}</div></div>`, 'a', .5 + i * .3));
+  h += `<svg class="ab" style="left:0;top:0" width="1280" height="720">${[0, 1, 2].map(i => `<line x1="${gx(xs[i] + 236 + 6)}" y1="335" x2="${gx(xs[i + 1] - 6)}" y2="335" style="stroke:var(--teal);stroke-width:3" class="fl"/>`).join('')}</svg>`;
+  h += `<div class="ab" style="${S0}:${72 + 236 - 30}px;top:313px;--to:${SG * 800}px;animation:fade .3s ease 1.6s both, slide 4s cubic-bezier(.5,0,.5,1) 1.8s both"><span class="chip num" style="background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:600;font-size:15px">DICOM</span></div>`;
+  h += P(72, 480, 1136, `<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><span class="chip">${L('توجيه تلقائي مثل أنظمة الذكاء الاصطناعي في المستشفيات', 'Auto-routing, like hospital AI systems')}</span><span class="chip">${L('بروتوكول DICOM القياسي', 'Standard DICOM protocol')}</span><span class="chip" style="color:var(--teal);border-color:var(--teal)">${L('بلا إنترنت · البيانات لا تغادر المستشفى', 'Offline · data never leaves the hospital')}</span></div>`, 'a', 6.6);
+  return h;
+});
+
+add(L('كيف يعمل التحليل', 'How the analysis works'), L('خمس خطوات داخل المنصة', 'Five steps inside the platform'),
+L('داخل المنصة تمر الصور بخمس خطوات. أولاً استخراج الأوعية من كل إطار. ثم رسم منحنى وصول الصبغة لكل نصف من الدماغ. ثم حساب مؤشر TPAI لعدم التماثل الزمني بين الجهتين. ثم فحص موثوقية البيانات. وأخيراً نتيجة بلون واضح ودرجة ثقة.',
+  'Inside the platform, the images go through five steps. First, vessels are extracted from every frame. Then a contrast arrival curve is drawn for each hemisphere. Then the TPAI index measures the temporal asymmetry between the two sides. Then data reliability is checked. Finally, a result with a clear colour and confidence level.'),
+() => {
+  const steps = [
+    [L('استخراج الأوعية', 'Vessel extraction'), L('من كل إطار في التصوير', 'from every frame of the run')],
+    [L('منحنى وصول الصبغة', 'Contrast arrival curve'), L('لكل نصف من الدماغ', 'for each hemisphere')],
+    [L('مؤشر TPAI', 'TPAI index'), L('عدم التماثل الزمني بين الجهتين', 'temporal asymmetry between sides')],
+    [L('موثوقية البيانات', 'Data reliability'), L('حركة، طول التصوير، جودة المرجع', 'motion, run length, reference quality')],
+    [L('النتيجة', 'Result'), L('لون واضح ودرجة ثقة', 'clear colour and confidence')]];
+  let h = head(L('كيف يعمل التحليل', 'How the analysis works'), L('من الإطارات إلى نتيجة في ثانية', 'From frames to a result in about a second'));
+  steps.forEach(([t, s], i) => h += P(72, 178 + i * 80, 400, `<div style="display:flex;gap:14px;align-items:center"><div class="num" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--teal);display:grid;place-items:center;font-size:20px;color:var(--teal);flex:none">${i + 1}</div><div><div style="font-size:23px;font-weight:600;line-height:1.2">${t}</div><div class="small" style="font-size:16px">${s}</div></div></div>`, 'a', 1 + i * 1.5));
+  h += Q(72, 178, 380, `<div class="card" style="height:370px;overflow:hidden;position:relative"><img src="${IMG_SYN}" alt="${L('صورة قسطرة اصطناعية مع استخراج الأوعية', 'Synthetic angiogram with extracted vessels')}" style="width:100%;height:100%;object-fit:cover;display:block"><span class="chip lat" style="position:absolute;top:10px;left:10px;font-size:13px">SYNTHETIC</span></div>`, 'f', .4);
+  h += Q(480, 178, 330, `<div class="card" style="height:215px;padding:12px">${curvesSVG()}</div>`, 'f', 3);
+  h += Q(AR ? 480 : 655, 408, 155, `<div class="card" style="height:140px;padding:14px"><div class="small" style="font-size:15px">TPAI</div><div class="num" style="font-size:44px;font-weight:600">0.46</div><div class="small" style="font-size:13px">${L('الحد', 'threshold')} <span class="num">0.07</span></div></div>`, 'p', 5.3);
+  h += Q(AR ? 655 : 480, 408, 155, `<div class="card" style="height:140px;padding:14px"><div class="small" style="font-size:15px">${L('موثوقية البيانات', 'Data reliability')}</div><div class="num" style="font-size:44px;font-weight:600">90<span style="font-size:20px">/100</span></div></div>`, 'p', 6.8);
+  h += Q(480, 566, 330, `<span class="chip" style="background:color-mix(in srgb,var(--red) 22%,var(--panel));border-color:var(--red);font-weight:600">${L('يُشتبه بقصور في التروية', 'Suspected perfusion deficit')} · <span class="num">1.05 s</span></span>`, 'p', 8.2);
+  return h;
+});
+
+add(L('كيف يعمل التحليل', 'How the analysis works'), L('استخراج الأوعية: Dice 0.767', 'Vessel extraction: Dice 0.767'),
+L('استخراج الأوعية تحسّن عبر أربع نسخ، من 0.62 إلى 0.767 بمقياس Dice على مجموعة الاختبار الرسمية DIAS. هذه النتيجة مقاربة إحصائياً لأفضل نتيجة منشورة وهي 0.782، واتفاق خبيرين بشريين على الصور نفسها 0.82. وعلى صور من مركز آخر بإطار واحد كانت 0.50.',
+  'Vessel extraction improved over four versions, from 0.62 to 0.767 Dice on the official DIAS test split. This is statistically comparable to the best published result of 0.782, while two human experts agree at 0.82 on the same images. On single-frame images from another centre, it scored 0.50.'),
+() => head(L('دقة استخراج الأوعية', 'Vessel segmentation accuracy'), L('أربع نسخ… حتى نطاق أفضل نتيجة منشورة', 'Four versions… up to the best published range')) + bars({
+  rows: [
+    {label: L('النسخة الهجينة', 'Hybrid'), sub: 'V4', v: 0.62},
+    {label: L('U-Net الثانية', 'U-Net v2'), sub: L('اختبار مرة واحدة', 'scored once'), v: 0.719, lo: 0.698, hi: 0.740},
+    {label: L('U-Net الثالثة', 'U-Net v3'), sub: L('أكبر + TTA', 'larger + TTA'), v: 0.761, lo: 0.741, hi: 0.779},
+    {label: L('مجموعة نماذج زمنية', 'Temporal ensemble'), sub: L('النسخة المعتمدة', 'adopted version'), v: 0.767, lo: 0.748, hi: 0.785, hl: true}
+  ],
+  refs: [{v: 0.782, label: L('أفضل منشور', 'Best published'), c: 'var(--amber)'}, {v: 0.819, label: L('خبيران بشريان', 'Two human experts'), c: 'var(--fg)'}],
+  min: 0.5, max: 0.9, R: 340, W: 700, y0: 248, rowH: 68, d0: .6
+}) + P(72, 552, 1136, `<div class="small" style="font-size:16px">${L('مقياس Dice على مجموعة اختبار DIAS الرسمية، فترة ثقة 95%. اختبار خارجي على صور مركز آخر بإطار واحد (UCLA): نحو 0.50 لكل النسخ.', 'Dice on the official DIAS test split, 95% CI. External test on single-frame images from another centre (UCLA): about 0.50 for all versions.')}</div>`, 'f', 4.5));
+
+add(L('النتيجة بدرجة ثقة', 'Confidence-graded result'), L('كل ملف يحصل على نتيجة', 'Every file gets a result'),
+L('كل ملف يحصل على نتيجة: إما حكم بدرجة ثقة معلنة، أو تقرير يحدد المشكلة في المدخل وطريقة إصلاحها، مثل إعادة التصوير. على 520 حالة اختبار اصطناعية انخفضت الأخطاء الواثقة من 33.5 بالمئة إلى 2.1 بالمئة بفضل طبقة الموثوقية. ولم يحدث أي خطأ واثق في 30 حالة عمياء رُفعت عبر الواجهة الفعلية.',
+  'Every file gets a result: either a finding with a stated confidence, or an input report that names the problem and how to fix it, such as repeating the acquisition. On 520 synthetic test cases, confident errors fell from 33.5 percent to 2.1 percent thanks to the reliability layer. And there were no confident errors on 30 blind cases uploaded through the real interface.'),
+() => {
+  const tiles = [
+    ['var(--teal)', L('تروية متماثلة', 'Symmetric perfusion'), L('لا علامة قصور، بدرجة ثقة', 'no deficit sign, with confidence')],
+    ['var(--red)', L('يُشتبه بقصور', 'Suspected deficit'), L('مع الجهة والمنطقة ودرجة الثقة', 'side, region and confidence')],
+    ['var(--amber)', L('نمط حدّي', 'Borderline pattern'), L('درجة في المنطقة الوسطى', 'score in the middle band')],
+    ['var(--mute)', L('تقرير المدخل', 'Input report'), L('السبب المحدد وطريقة الإصلاح', 'exact cause and how to fix it')]];
+  let h = head(L('النتيجة بدرجة ثقة', 'Confidence-graded result'), L('أربعة ألوان… ولكل ملف نتيجة', 'Four colours… and a result for every file'));
+  tiles.forEach(([c, t, s], i) => h += P(72 + i * 290, 180, 270, `<div class="card" style="height:150px;padding:18px;border-color:${c};background:color-mix(in srgb,${c} 13%,var(--panel))"><div style="width:22px;height:22px;border-radius:50%;background:${c}"></div><div style="font-size:25px;font-weight:700;margin-top:10px;line-height:1.25">${t}</div><div class="small" style="font-size:16px">${s}</div></div>`, 'a', .6 + i * .5));
+  const stat = (o, big, label, d) => P(o, 375, 360, `<div class="num" style="font-size:58px;font-weight:600;line-height:1.05">${big}</div><div style="font-size:20px;margin-top:8px;line-height:1.4">${label}</div>`, 'a', d);
+  h += stat(72, `<span style="color:var(--mute);text-decoration:line-through;text-decoration-thickness:3px">33.5%</span> <span style="color:var(--teal)">2.1%</span>`, `${L('أخطاء واثقة بدون طبقة الموثوقية ومعها', 'confident errors without and with the reliability layer')}<br><span class="small" style="font-size:15px">${L('520 حالة اصطناعية محجوبة', '520 held-out synthetic cases')}</span>`, 3.4);
+  h += stat(462, `<span style="color:var(--teal)">0</span><span style="font-size:34px"> / 30</span>`, `${L('أخطاء واثقة في حالات عمياء', 'confident errors on blind cases')}<br><span class="small" style="font-size:15px">${L('رُفعت عبر الواجهة الفعلية', 'uploaded through the real interface')}</span>`, 4.6);
+  h += stat(852, `<span style="color:var(--teal)">92%</span>`, `${L('من الحالات القابلة للإجابة تحصل على حكم', 'of answerable cases get a finding')}<br><span class="small" style="font-size:15px">${L('النسخة V5، والأخطاء الواثقة 0.4%', 'V5, confident errors 0.4%')}</span>`, 5.8);
+  return h;
+});
+
+add(L('النتيجة بدرجة ثقة', 'Confidence-graded result'), L('العرض الحي: ثلاث حالات', 'Live demo: three cases'),
+L('في العرض الحي، حالة ضعف التروية تظهر نتيجتها في نحو ثانية من وصول الصور: قصور مشتبه في الجهة اليسرى بثقة عالية، مع بيان أن الآلية غير محددة من الصور وحدها. وفي حالة حركة المريض تعطي المنصة السبب بدقة: أعد التصوير. وفي الصورة الحقيقية بالمنظرين تعرض درجة ومستوى ثقة.',
+  'In the live demo, the hypoperfusion case returns its result about one second after the images arrive: a suspected deficit on the left side with high confidence, noting that the mechanism cannot be identified from images alone. For patient motion, the platform states the exact reason: repeat the acquisition. For the real two-view image, it shows a score with its confidence level.'),
+() => {
+  let h = head(L('العرض الحي', 'Live demo'), L('ثلاث حالات من سيرفر المستشفى', 'Three cases from the hospital server'));
+  const card = (i, tag, img, extraImg, title, body, c, d) => P(72 + i * 386, 175, 366, `<div class="card" style="overflow:hidden;height:390px;border-color:${c}">
+    <div style="height:190px;overflow:hidden;position:relative;background:#fff">${img ? `<img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;${extraImg}">` : ''}</div>
+    <div style="padding:14px 16px;display:grid;gap:6px"><div class="small" style="font-size:15px">${tag}</div><div style="font-size:23px;font-weight:700;line-height:1.3;color:${c}">${title}</div><div class="small" style="font-size:16px">${body}</div></div></div>`, 'a', d);
+  h += card(0, L('حالة ٢ · ضعف تروية', 'Case 2 · Hypoperfusion'), IMG_SYN, 'object-position:30% 40%', L('يُشتبه بقصور في التروية', 'Suspected perfusion deficit'), `${L('نصف الصورة الأيسر · ثقة عالية<br>الآلية غير محددة من الصور وحدها', 'Left half of the image · high confidence<br>Mechanism not identifiable from images alone')} · <span class="num">1.05 s</span>`, 'var(--red)', .6);
+  h += card(1, L('حالة ٣ · حركة المريض', 'Case 3 · Patient motion'), IMG_SYN, 'filter:blur(2.5px);animation:jitter .5s linear infinite', L('أعد التصوير', 'Repeat the acquisition'), L('الحركة كبيرة والتصوير قصير<br>والمريض ما زال على الطاولة', 'Large motion and a short run<br>while the patient is still on the table'), 'var(--amber)', 2.6);
+  h += card(2, L('حالة ٤ · مريض حقيقي بالمنظرين', 'Case 4 · Real patient, two views'), IMG_REAL, 'object-position:40% 30%', L('نمط في المنطقة الوسطى', 'Borderline pattern'), `${L('الدرجة', 'Score')} <span class="num">0.50</span> · ${L('أمامي', 'frontal')} <span class="num">0.30</span> · ${L('جانبي', 'lateral')} <span class="num">0.70</span>`, 'var(--teal)', 4.6);
+  return h;
+});
+
+add(L('مرضى حقيقيون', 'Real patients'), L('المنظران معاً', 'Two views together'),
+L('بعد القسطرة يصوّر الجهاز من زاويتين، أمامية وجانبية، وتصل الاثنتان إلى المنصة. في هذه الحالة الحقيقية مال المنظر الأمامي إلى التروية الجيدة بدرجة 0.30، والجانبي إلى الضعيفة بدرجة 0.70، فكانت النتيجة المدمجة 0.50 في المنطقة الوسطى. ولهذا تُعرض النتيجة كدرجة مع مستوى الثقة، وليست حكماً نهائياً.',
+  'After thrombectomy, the system images from two angles, frontal and lateral, and both reach the platform. In this real case, the frontal view leaned toward good reperfusion at 0.30, and the lateral view toward poor at 0.70, so the fused result was 0.50, in the middle band. That is why the result is shown as a score with its confidence, not a final verdict.'),
+() => {
+  let h = head(L('دمج المنظرين', 'Two-view fusion'), L('زاويتان للحقنة نفسها… ودرجة واحدة', 'Two angles of the same injection… one score'));
+  h += Q(72, 175, 400, `<div class="card" style="height:390px;overflow:hidden;background:#fff"><img src="${IMG_REAL}" alt="${L('صورة قسطرة حقيقية من قاعدة AmTICIS مع الأوعية المستخرجة', 'Real angiogram from the AmTICIS dataset with extracted vessels')}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`, 'f', .3);
+  const grad = `linear-gradient(to ${E0},var(--teal),var(--amber),var(--red))`;
+  const view = (top, name, v, d) => P(72, top, 600, `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:24px;font-weight:600">${name}</span><span class="num" style="font-size:34px;font-weight:600">${v.toFixed(2)}</span></div>
+     <div style="position:relative;height:14px;border-radius:7px;background:${grad};margin-top:10px"><div class="p" style="--d:${d + .6}s;position:absolute;top:-7px;${S0}:calc(${v * 100}% - 4px);width:8px;height:28px;border-radius:3px;background:var(--fg)"></div></div>`, 'a', d);
+  h += view(190, L('المنظر الأمامي', 'Frontal view'), 0.30, 1.4);
+  h += view(290, L('المنظر الجانبي', 'Lateral view'), 0.70, 2.8);
+  h += P(72, 400, 600, `<div style="height:3px;background:var(--line)"></div>`, 'f', 4.2);
+  h += P(72, 420, 600, `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:27px;font-weight:700">${L('النتيجة المدمجة', 'Fused result')}</span><span class="num" style="font-size:52px;font-weight:600;color:var(--amber)">0.50</span></div>
+     <div style="position:relative;height:18px;border-radius:9px;background:${grad};margin-top:8px"><div class="p" style="--d:5.6s;position:absolute;top:-8px;${S0}:calc(50% - 5px);width:10px;height:34px;border-radius:3px;background:var(--fg)"></div></div>
+     <div class="small" style="display:flex;justify-content:space-between;font-size:16px;margin-top:6px"><span>${L('تروية جيدة', 'Good reperfusion')}</span><span>${L('منطقة وسطى', 'Borderline')}</span><span>${L('تروية ضعيفة', 'Poor reperfusion')}</span></div>`, 'a', 4.6);
+  h += P(72, 574, 1136, `<div class="small" style="font-size:15px">${L('هذه الحقنة من مرضى الاختبار ولم يرها النموذج. درجتها الحقيقية T0 (تروية ضعيفة)، والمنصة وضعتها في المنطقة الوسطى، وهذا معنى الدقة المتوسطة.', 'This injection is from the test patients and was never seen by the model. Its true grade is T0 (poor reperfusion); the platform placed it in the middle band, which is what moderate accuracy means.')}</div>`, 'f', 7);
+  return h;
+});
+
+add(L('مرضى حقيقيون', 'Real patients'), L('AUROC على مرضى حقيقيين', 'AUROC on real patients'),
+L('على مرضى حقيقيين من قاعدة AmTICIS المنشورة، وبخطة مسجلة مسبقاً: المنظر الواحد حقق 0.72 على 111 مريضاً جديداً. وعند دمج المنظرين ارتفعت الدقة إلى 0.77 على 411 حقنة من 331 مريضاً، بتحسن مثبت إحصائياً. أما طول التصوير وحده فيعطي 0.61 فقط، أي أن الإشارة تأتي من الصورة نفسها.',
+  'On real patients from the published AmTICIS dataset, with a pre-registered plan, one view achieved 0.72 on 111 new patients. Fusing both views raised this to 0.77 on 411 injections from 331 patients, a statistically supported improvement. Acquisition length alone gives only 0.61, so the signal comes from the image itself.'),
+() => head(L('مرضى حقيقيون · خطة مسجلة مسبقاً', 'Real patients · pre-registered plan'), L('من منظر واحد إلى منظرين: AUROC 0.77', 'From one view to two: AUROC 0.77')) + bars({
+  rows: [
+    {label: L('طول التصوير وحده', 'Acquisition length alone'), sub: L('مقارنة: هل الإشارة من الصورة؟', 'control: is the signal in the image?'), v: 0.61, c: 'color-mix(in srgb,var(--mute) 45%,var(--panel))'},
+    {label: L('منظر واحد · V6', 'One view · V6'), sub: L('111 مريضاً جديداً · اختبار مرة واحدة', '111 new patients · scored once'), v: 0.72, lo: 0.62, hi: 0.81},
+    {label: L('المنظران معاً · V7', 'Both views · V7'), sub: L('411 حقنة · 331 مريضاً · تحقق متقاطع', '411 injections · 331 patients · cross-validated'), v: 0.77, lo: 0.73, hi: 0.82, hl: true}
+  ],
+  min: 0.5, max: 0.9, R: 380, W: 660, y0: 210, rowH: 96, d0: .6, fmt: v => v.toFixed(2)
+}) + P(72, 540, 1136, `<div style="display:flex;gap:12px;flex-wrap:wrap"><span class="chip" style="color:var(--teal);border-color:var(--teal)">${L('تحسن المنظرين', 'Two-view gain')} <span class="num">+0.07</span> [<span class="num">0.034–0.104</span>] ${L('مثبت إحصائياً', 'statistically supported')}</span><span class="chip">${L('مركز واحد', 'Single centre')}</span><span class="chip">${L('يقيس مدى عودة التروية (mTICI)', 'Measures extent of reperfusion (mTICI)')}</span></div>`, 'a', 3.6));
+
+add(L('التوأم الرقمي', 'Digital twin'), L('ماذا لو؟', 'What if?'),
+L('التوأم الرقمي يجيب عن سؤال: ماذا لو؟ ماذا يحدث للتدفق في شبكة شعيرات مثالية إذا انخفضت اللزوجة، أو توسعت الشعيرات، أو أُزيل جزء من الانسداد. يحل المحرك الشبكة بمعادلة بوازوي، وخطؤه العددي أقل من 0.05 بالمئة. وهو محاكاة لتخطيط التجارب، وليس توصية علاجية.',
+  'The digital twin answers what-if questions: what happens to flow in an idealized capillary network if viscosity drops, capillaries dilate, or part of the occlusion is cleared. The engine solves the network with Poiseuille\'s law, with numerical error below 0.05 percent. It is a simulation for planning experiments, not a treatment recommendation.'),
+() => {
+  let h = head(L('التوأم الرقمي', 'Digital twin'), L('شبكة شعيرات تُحل بمعادلة بوازوي', 'A capillary network solved with Poiseuille\'s law'));
+  h += Q(60, 170, 0, netSVG(), 'f', .3);
+  const sl = (top, label, v, d) => P(72, top, 470, `<div style="display:flex;justify-content:space-between;font-size:21px"><span>${label}</span><span class="num p" style="--d:${d + .9}s;color:var(--teal)">${v}%</span></div>
+    <div style="position:relative;height:8px;background:var(--line);border-radius:4px;margin-top:12px"><div class="g" style="--d:${d}s;position:absolute;${S0}:0;top:0;height:8px;width:${v * 2.2}%;background:var(--teal);border-radius:4px"></div>
+    <div style="position:absolute;top:-8px;${S0}:0;width:24px;height:24px;border-radius:50%;background:var(--fg);--to:${SG * (v * 2.2) / 100 * 470}px;animation:slide 1.1s cubic-bezier(.3,.7,.2,1) ${d}s both"></div></div>`, 'a', .8);
+  h += sl(185, L('خفض اللزوجة', 'Lower viscosity'), 15, 3.6);
+  h += sl(265, L('توسيع الشعيرات', 'Dilate capillaries'), 10, 6.2);
+  h += sl(345, L('إزالة الانسداد', 'Clear occlusion'), 30, 8.8);
+  h += P(72, 425, 470, `<div style="font-size:21px">${L('تدفق الشبكة', 'Network flow')} <span class="small" style="font-size:15px">${L('(مثال توضيحي)', '(illustrative)')}</span></div>
+    <div style="position:relative;height:26px;background:var(--line);border-radius:5px;margin-top:10px;overflow:hidden;display:flex">
+      <div style="width:42%;background:color-mix(in srgb,var(--teal) 55%,var(--panel))"></div>
+      <div class="g" style="--d:3.8s;width:12%;background:var(--teal)"></div><div class="g" style="--d:6.4s;width:9%;background:var(--teal)"></div><div class="g" style="--d:9s;width:20%;background:var(--teal)"></div></div>`, 'a', 1.2);
+  h += P(72, 515, 520, `<span class="chip"><span class="num" style="color:var(--teal);font-weight:600">&lt; 0.05%</span> ${L('خطأ عددي', 'numerical error')}</span> <span class="chip" style="color:var(--amber)">${L('محاكاة لتخطيط التجارب · ليست توصية علاجية', 'Experiment-planning simulation · not a treatment recommendation')}</span>`, 'a', 2);
+  return h;
+});
+
+add(L('الرقاقة و 2×2', 'The chip & 2×2'), L('الرقاقة المخبرية', 'The lab-on-chip'),
+L('الجزء الثاني هو الرقاقة المخبرية. خزانان، أحدهما بسائل مرجعي والآخر بسائل معدّل، يمران عبر مشعب يعادل الضغط قبل التبديل، إلى رقاقتين وعائيتين عصبيتين، ثم تُقاس التدفقات وتسرب الحاجز وحيوية الخلايا. وتمر التجربة بخمس حالات: خط الأساس، ثم إحداث الإصابة، ثم معادلة الضغط مسبقاً، ثم التبديل، ثم اختبار الإنقاذ.',
+  'The second part is the lab-on-chip. Two reservoirs, one with reference fluid and one with altered fluid, pass through a manifold that equalizes pressure before switching, into two neurovascular chips, where flow, barrier leakage and cell viability are measured. The experiment runs through five states: baseline, injury induction, pre-equalization, crossover, and rescue challenge.'),
+() => {
+  let h = head(L('الرقاقة المخبرية', 'The lab-on-chip'), L('خزانان، مشعب يعادل الضغط، ورقاقتان', 'Two reservoirs, a pressure-equalizing manifold, two chips'));
+  const bx = (x, w) => AR ? x : 1280 - x - w; // diagram is drawn for RTL; mirror x for LTR
+  const box = (x, y, w, hgt, t, s, c, d) => `<div class="ab card a" style="left:${bx(x, w)}px;top:${y}px;width:${w}px;height:${hgt}px;padding:12px 14px;border-color:${c};--d:${d}s;display:grid;align-content:center;text-align:center"><div style="font-size:21px;font-weight:700;line-height:1.25">${t}</div><div class="small" style="font-size:15px;line-height:1.35">${s}</div></div>`;
+  h += `<svg class="ab" style="left:0;top:0" width="1280" height="720"><g transform="${AR ? '' : 'translate(1280 0) scale(-1 1)'}">
+    ${['M1010 225 C 930 225, 930 300, 860 300', 'M1010 375 C 930 375, 930 330, 860 330', 'M620 300 C 560 300, 560 230, 500 230', 'M620 330 C 560 330, 560 400, 500 400', 'M300 230 C 260 230, 260 300, 230 300', 'M300 400 C 260 400, 260 330, 230 330'].map((d, i) => `<path d="${d}" pathLength="1" class="dr" style="fill:none;stroke:var(--teal);stroke-width:4;--d:${1 + i * .35}s"/><path d="${d}" class="fl" style="fill:none;stroke:var(--fg);stroke-opacity:.6;stroke-width:2;animation-delay:2.6s"/>`).join('')}
+    <path d="M740 360 L740 420 L680 420" pathLength="1" class="dr" style="fill:none;stroke:var(--amber);stroke-width:3;stroke-dasharray:6 6;--d:2s"/>
+  </g></svg>`;
+  h += box(1010, 180, 200, 90, L('الخزان A', 'Reservoir A'), L('سائل مرجعي', 'reference fluid'), 'var(--teal)', .5);
+  h += box(1010, 330, 200, 90, L('الخزان B', 'Reservoir B'), L('سائل معدّل', 'altered fluid'), 'var(--amber)', .7);
+  h += box(620, 250, 240, 110, L('مشعب معادلة الضغط', 'Equalization manifold'), L('تبديل بضغط متطابق + مسار جانبي', 'matched-pressure switch + bypass'), 'var(--teal)', 1.1);
+  h += `<div class="ab a small" style="left:${bx(600, 80)}px;top:408px;width:80px;text-align:center;font-size:14px;--d:2.2s">${L('إلى الفضلات', 'to waste')}</div>`;
+  h += box(300, 185, 200, 90, L('الرقاقة 1', 'Chip 1'), L('مرجعية', 'reference'), 'var(--line)', 1.5);
+  h += box(300, 355, 200, 90, L('الرقاقة 2', 'Chip 2'), L('مصابة', 'injured'), 'var(--red)', 1.7);
+  h += box(40, 245, 190, 140, L('القياس', 'Readout'), L('التدفق والضغط · تسرب الحاجز · حيوية الخلايا', 'flow & pressure · barrier leakage · cell viability'), 'var(--line)', 2.1);
+  const st = [['S0', L('خط الأساس', 'Baseline')], ['S1', L('إحداث الإصابة', 'Injury induction')], ['S2', L('معادلة الضغط مسبقاً', 'Pre-equalization')], ['S3', L('التبديل', 'Crossover')], ['S4', L('اختبار الإنقاذ', 'Rescue challenge')]];
+  st.forEach(([k, t], i) => h += `<div class="ab card st" style="${S0}:${72 + i * 230}px;top:490px;width:214px;height:78px;padding:10px 14px;--d:${4 + i * 2}s;--len:2.2s;display:flex;gap:10px;align-items:center"><span class="num" style="font-size:24px;font-weight:600;color:var(--teal)">${k}</span><span style="font-size:19px;line-height:1.25">${t}</span></div>`);
+  return h;
+});
+
+add(L('الرقاقة و 2×2', 'The chip & 2×2'), L('مصفوفة 2×2', 'The 2×2 matrix'),
+L('قلب التصميم مصفوفة 2×2: سائل مرجعي أو معدّل، في وعاء سليم أو مصاب. هكذا نفصل أثر الدم عن أثر الوعاء. في محاكاة المنصة بالإعدادات الافتراضية، السائل المعدّل وحده خفّض التدفق إلى 56 بالمئة، والوعاء المصاب وحده إلى 35 بالمئة، والاثنان معاً إلى 20 بالمئة.',
+  'The core of the design is a 2×2 matrix: reference or altered fluid, in an intact or injured vessel. This is how blood effects are separated from vessel effects. In the platform\'s simulation at default settings, altered fluid alone cut flow to 56 percent, the injured vessel alone to 35 percent, and both together to 20 percent.'),
+() => {
+  let h = head(L('التصميم التقاطعي 2×2', '2×2 crossover design'), L('سائل × وعاء: أربع رقائق افتراضية لكل تجربة', 'Fluid × vessel: four virtual chips per experiment'));
+  const cells = [[0, 0, 96.2, 11.80, 'F0V0'], [1, 0, 55.9, 6.86, 'F1V0'], [0, 1, 35.3, 4.33, 'F0V1'], [1, 1, 19.8, 2.43, 'F1V1']];
+  const R0 = 250, T0 = 225, CW = 330, CH = 160, G = 16;
+  h += P(R0, T0 - 46, CW, `<div style="text-align:center;font-size:22px;font-weight:600;color:var(--teal)">${L('سائل مرجعي', 'Reference fluid')}</div>`, 'a', .6);
+  h += P(R0 + CW + G, T0 - 46, CW, `<div style="text-align:center;font-size:22px;font-weight:600;color:var(--amber)">${L('سائل معدّل', 'Altered fluid')} <span class="small num">×1.8</span></div>`, 'a', .8);
+  h += P(72, T0 + CH / 2 - 20, 168, `<div style="font-size:22px;font-weight:600">${L('وعاء سليم', 'Intact vessel')}</div>`, 'a', 1);
+  h += P(72, T0 + CH + G + CH / 2 - 20, 168, `<div style="font-size:22px;font-weight:600;color:var(--red)">${L('وعاء مصاب', 'Injured vessel')}</div>`, 'a', 1.2);
+  const dl = [2, 4, 5.6, 7.2];
+  cells.forEach(([c, r, pct, ul, lab], k) => {
+    const o = R0 + c * (CW + G), top = T0 + r * (CH + G);
+    const lines = [0, 1, 2, 3, 4].map(i => { const y = 30 + i * 22, blocked = r && i === 3, w = r ? 4 : 7; return `<line x1="10" x2="300" y1="${y}" y2="${y}" style="stroke:${c ? 'var(--amber)' : 'var(--teal)'};stroke-opacity:${blocked ? .2 : .55};stroke-width:${w};stroke-linecap:round"/>` + (blocked ? `<text x="155" y="${y + 6}" text-anchor="middle" style="fill:var(--red);font-size:20px;font-weight:700">×</text>` : `<line x1="10" x2="300" y1="${y}" y2="${y}" class="fl" style="stroke:var(--fg);stroke-opacity:.7;stroke-width:2;--sp:${(1.2 * 100 / pct).toFixed(2)}s"/>`); }).join('');
+    h += `<div class="ab card a" style="${S0}:${o}px;top:${top}px;width:${CW}px;height:${CH}px;overflow:hidden;--d:${dl[k] - 1}s">
+      <svg width="310" height="140" style="position:absolute;left:10px;top:8px;opacity:.9">${lines}</svg>
+      <div class="p" style="--d:${dl[k]}s;position:absolute;${E0}:14px;bottom:10px;background:color-mix(in srgb,var(--ink) 82%,transparent);border-radius:8px;padding:4px 12px;direction:ltr">
+        <span class="num" style="font-size:38px;font-weight:600">${Math.round(pct)}%</span> <span class="num small" style="font-size:14px">${ul.toFixed(2)} µL/min</span></div>
+      <span class="num small" style="position:absolute;top:8px;${S0}:12px;font-size:14px">${lab}</span></div>`;
+  });
+  const po = R0 + 2 * CW + 2 * G + 20;
+  h += P(po, 190, 1280 - 72 - po, `<div class="card" style="padding:16px 18px;display:grid;gap:8px"><div style="font-size:19px;font-weight:600">${L('الإصابة تحددها أنت', 'You set the injury')}</div><div class="small" style="font-size:16px">${L('تضيّق الوعاء <span class="num">20%</span><br>انسداد <span class="num">15%</span> من القنوات<br>لزوجة السائل المعدّل <span class="num">×1.8</span><br><span class="num">6</span> رقائق افتراضية لكل ذراع', 'Vessel narrowing <span class="num">20%</span><br><span class="num">15%</span> of channels blocked<br>Altered-fluid viscosity <span class="num">×1.8</span><br><span class="num">6</span> virtual chips per arm')}</div><div class="small" style="font-size:14px">${L('النسبة من تدفق الشبكة المفتوحة', 'share of open-network flow')}</div></div>`, 'a', 1.6);
+  return h;
+});
+
+add(L('الرقاقة و 2×2', 'The chip & 2×2'), L('ثلاثة آثار من أربع خلايا', 'Three effects from four cells'),
+L('من الخلايا الأربع تُحسب ثلاثة آثار: أثر السائل، وأثر الوعاء، والتفاعل بينهما. في هذا المثال أثر الوعاء هو الأكبر، والتفاعل موجب لأن الضرر المشترك أقل من مجموع الضررين. وفي اختبار التحقق استعادت المنصة آثاراً معروفة مسبقاً بدقة. هذه أرقام محاكاة من محرك المنصة، وليست نتيجة مقيسة.',
+  'From the four cells come three effects: the fluid effect, the vessel effect, and their interaction. In this example the vessel effect is largest, and the interaction is positive because the combined harm is less than the sum of the two. In validation, the platform recovered known injected effects exactly. These are simulation numbers from the platform\'s engine, not measured results.'),
+() => {
+  let h = head(L('قراءة التصميم 2×2', 'Reading the 2×2'), L('أثر الدم، أثر الوعاء، والتفاعل', 'Blood effect, vessel effect, and interaction'));
+  // mathematical axis (negative to the left) in both languages; side card always on the right
+  const cx = 560, U = 52, rows = [[L('أثر السائل', 'Fluid effect'), -3.42, 'var(--amber)'], [L('أثر الوعاء', 'Vessel effect'), -5.95, 'var(--red)'], [L('التفاعل', 'Interaction'), 3.04, 'var(--teal)']];
+  h += `<div class="ab f" style="left:${cx}px;top:190px;height:300px;border-left:2px solid var(--mute);--d:.4s"></div>`;
+  h += `<div class="ab f num small" style="left:${cx - 20}px;top:494px;width:40px;text-align:center;font-size:15px;--d:.4s">0</div>`;
+  [-6, -4, -2, 2, 4].forEach(v => h += `<div class="ab f num small" style="left:${cx + v * U - 20}px;top:494px;width:40px;text-align:center;font-size:14px;--d:.4s">${v > 0 ? '+' : ''}${v}</div><div class="ab f" style="left:${cx + v * U}px;top:190px;height:300px;border-left:1px solid var(--line);--d:.4s"></div>`);
+  rows.forEach(([t, v, c], i) => {
+    const y = 210 + i * 95, d = 1 + i * 1.6, w = Math.abs(v) * U;
+    h += `<div class="ab" style="${v < 0 ? `left:${cx - w}px` : `left:${cx}px`};top:${y}px;width:${w}px;height:46px;background:${c};border-radius:3px;transform-origin:${v < 0 ? 'right' : 'left'} center;animation:grow 1.1s cubic-bezier(.3,.7,.2,1) ${d}s both"></div>`;
+    h += `<div class="ab a" style="${v < 0 ? `left:${cx + 16}px;text-align:left` : `left:${cx - 230}px;width:214px;text-align:right`};top:${y + 4}px;font-size:24px;font-weight:600;white-space:nowrap;--d:${d}s">${t}</div>`;
+    h += `<div class="ab a num" style="${v < 0 ? `left:${cx - w - 120}px;width:110px;text-align:right` : `left:${cx + w + 12}px`};top:${y + 6}px;font-size:24px;font-weight:600;--d:${d + .8}s">${v > 0 ? '+' : ''}${v.toFixed(2)}</div>`;
+  });
+  h += `<div class="ab f small" style="left:${cx - 330}px;top:526px;width:660px;text-align:center;font-size:15px;--d:1s">${L('الفرق في التدفق (µL/min)', 'difference in flow (µL/min)')}</div>`;
+  h += `<div class="ab a" style="right:72px;top:200px;width:330px;--d:5.4s"><div class="card" style="padding:18px;display:grid;gap:10px"><div style="font-size:21px;font-weight:700">${L('الأثر الأكبر هنا:', 'Largest effect here:')} <span style="color:var(--red)">${L('الوعاء', 'the vessel')}</span></div><div class="small" style="font-size:16px">${L('التفاعل يقيس هل يتضاعف الضرر حين يجتمع السببان.', 'The interaction measures whether harm compounds when both causes meet.')}</div><div class="num" style="font-size:14px;direction:ltr;text-align:left;color:var(--mute)">(F1V1 − F1V0) − (F0V1 − F0V0)</div></div></div>`;
+  h += `<div class="ab a" style="right:72px;top:410px;width:330px;--d:6.6s"><span class="chip" style="color:var(--teal);border-color:var(--teal)">${L('التحقق: استعادة آثار معروفة ✓', 'Validation: known effects recovered ✓')}</span></div>`;
+  return h;
+});
+
+add(L('الرقاقة و 2×2', 'The chip & 2×2'), L('طرق التبديل الثلاث A / B / C', 'Three switching methods A / B / C'),
+L('ولأن التبديل نفسه قد يسبب قفزة ضغط تشبه إصابة الحاجز، تقارن المنصة ثلاث طرق. الإيقاف البسيط يقطع التدفق، فيكون الانحراف 100 بالمئة. والتحكم بالضغط 25 بالمئة. والمعادلة المقترحة نحو 2 بالمئة. وعند إعطاء طريقة التحكم بالضغط نفس زمن الانتظار تصل إلى النتيجة نفسها، لذلك نعرض المقارنة بعدل، وتبقى غير محسومة أمام أقوى نسخة.',
+  'Because switching itself can cause a pressure jump that mimics barrier injury, the platform compares three methods. Simple stop-flow interrupts flow, a 100 percent deviation. Pressure-controlled switching gives 25 percent. The proposed equalization gives about 2 percent. Given the same waiting time, pressure-controlled switching reaches the same result, so the comparison is shown fairly and stays unsettled against the strongest version.'),
+() => {
+  let h = head(L('أصعب اختبار للفكرة', 'The hardest test of the idea'), L('هل يسبب التبديل قفزة ضغط؟', 'Does switching cause a pressure jump?'));
+  h += Q(60, 170, 0, abcSVG(), 'f', .4);
+  const leg = (top, c, k, t, v, d) => P(72, top, 360, `<div style="display:flex;gap:12px;align-items:center"><span style="width:28px;height:6px;border-radius:3px;background:${c};flex:none"></span><div><div style="font-size:21px;font-weight:600">${k} · ${t}</div><div class="small" style="font-size:16px">${L('أقصى انحراف', 'peak deviation')} <span class="num" style="color:${c};font-weight:600;font-size:20px">${v}</span></div></div></div>`, 'a', d);
+  h += leg(185, 'var(--red)', 'A', L('إيقاف بسيط', 'Stop-flow'), '100%', 2.6);
+  h += leg(270, 'var(--amber)', 'B', L('تحكم بالضغط', 'Pressure-controlled'), '25%', 4.6);
+  h += leg(355, 'var(--teal)', 'C', L('المعادلة المقترحة', 'Proposed equalization'), '2.05%', 6.6);
+  h += P(72, 448, 380, `<div class="card" style="padding:14px 16px;border-color:var(--amber)"><div style="font-size:18px;font-weight:700">${L('مقارنة عادلة', 'Fair comparison')}</div><div class="small" style="font-size:15px">${L('إذا انتظرت B نفس 5 ثوانٍ ينخفض انحرافها إلى <span class="num">2.05%</span> أيضاً. أمام أقوى نسخة من B المقارنة غير محسومة.', 'If B waits the same 5 seconds, its deviation also drops to <span class="num">2.05%</span>. Against the strongest version of B, the comparison is not settled.')}</div></div>`, 'a', 8.6);
+  return h;
+});
+
+add(L('الأدلة', 'Evidence'), L('كل ادعاء مربوط بدليل', 'Every claim tied to evidence'),
+L('كل ادعاء مربوط بدليل. التحقق الرياضي نجح في 24 من 24. والمعايير الاصطناعية في 9 من 10، مع نتيجة سلبية واحدة نعرضها كما هي. والاختبار على مرضى حقيقيين جرى بخطط مسجلة قبل قراءة البيانات.',
+  'Every claim is tied to evidence. Mathematical verification passed 24 of 24. Synthetic benchmarks passed 9 of 10, with one negative result shown as it is. And testing on real patients followed plans registered before the data were read.'),
+() => {
+  let h = head(L('سلّم الأدلة', 'Evidence ladder'), L('كل ادعاء مربوط بدليل', 'Every claim tied to evidence'));
+  const rows = [
+    [L('التحقق الرياضي', 'Mathematical verification'), '24 / 24', L('اختبارات المعادلات والحفظ الكتلي', 'equation and mass-balance tests'), 'var(--teal)', '✓'],
+    [L('المعايير الاصطناعية', 'Synthetic benchmarks'), '9 / 10', L('نتيجة سلبية واحدة مسجلة مسبقاً ومعروضة', 'one pre-registered negative result, shown as is'), 'var(--teal)', '✓'],
+    [L('مرضى حقيقيون بأثر رجعي', 'Real patients, retrospective'), '0.72 · 0.77', L('AUROC · قاعدة AmTICIS · مركز واحد', 'AUROC · AmTICIS dataset · single centre'), 'var(--amber)', '◐']];
+  rows.forEach(([t, v, s, c, m], i) => h += P(72, 440 - i * 110, 740, `<div class="card" style="display:flex;align-items:center;gap:16px;padding:16px 20px;border-color:${c}"><span style="font-size:30px;color:${c};width:32px;text-align:center">${m}</span><div style="flex:1"><div style="font-size:24px;font-weight:700">${t}</div><div class="small" style="font-size:15px">${s}</div></div><span class="num" style="font-size:28px;font-weight:600;color:${c}">${v}</span></div>`, 'a', .8 + i * 1.4));
+  h += P(1280 - 72 - 330, 220, 330, `<div style="display:grid;gap:12px">${[L('خطة مسجلة قبل كل اختبار حاسم', 'A registered plan before every decisive test'), L('مجموعة الاختبار تُقرأ مرة واحدة', 'Test split read once'), L('النتائج السلبية منشورة بالوضوح نفسه', 'Negative results published just as clearly')].map(x => `<span class="chip">${x}</span>`).join('')}</div>`, 'a', 5.4);
+  return h;
+});
+
+add(L('الخلاصة', 'Summary'), L('الخلاصة', 'In summary'),
+L('باختصار: Rescue-on-Chip تعمل داخل المستشفى، وتعطي كل ملف نتيجة بدرجة ثقة في نحو ثانية، وتخطط بتصميم 2×2 لتجربة تفصل أثر الدم عن أثر الوعاء. البرنامج يعمل داخل المستشفى، والبيانات لا تغادره.',
+  'In short: Rescue-on-Chip runs inside the hospital, gives every file a confidence-graded result in about a second, and uses a 2×2 design to plan an experiment that separates blood effects from vessel effects. The software runs inside the hospital, and the data never leaves it.'),
+() => {
+  let h = '';
+  const st = [
+    [L('داخل المستشفى', 'Inside the hospital'), L('تصل الصور وحدها عبر DICOM', 'images arrive on their own via DICOM')],
+    [L('نتيجة بدرجة ثقة', 'Confidence-graded result'), L('لكل ملف، في نحو ثانية', 'for every file, in about a second')],
+    [L('الرقاقة و 2×2', 'The chip & 2×2'), L('تفصل أثر الدم عن أثر الوعاء', 'separates blood effects from vessel effects')]];
+  h += P(0, 90, 1280, `<div class="eyebrow" style="text-align:center">${L('الخلاصة', 'In summary')}</div>`, 'a', .2);
+  st.forEach(([t, s], i) => h += P(150 + i * 340, 160, 300, `<div class="card" style="padding:24px;text-align:center;height:150px;display:grid;align-content:center"><div style="font-size:26px;font-weight:700">${t}</div><div class="small" style="font-size:17px">${s}</div></div>`, 'a', .8 + i * .7));
+  h += P(0, 360, 1280, `<div class="lat" style="font-size:82px;font-weight:700;text-align:center;line-height:1">Rescue-on-Chip</div>`, 'p', 3.4);
+  h += P(0, 462, 1280, `<div style="text-align:center;font-size:26px">${L('البرنامج يعمل داخل المستشفى، <span style="color:var(--teal)">والبيانات لا تغادره</span>', 'The software runs inside the hospital, <span style="color:var(--teal)">and the data never leaves it</span>')}</div>`, 'a', 4.4);
+  return h;
+});
+
+/* ---------- player ---------- */
+const stage = document.getElementById('stage'), wrap = document.getElementById('wrap');
+stage.style.direction = AR ? 'rtl' : 'ltr';
+const record = location.hash === '#record';
+if (record) document.body.classList.add('record');
+const rate = AR ? 14.5 : 17; // characters per second of narration
+S.forEach(s => { s.sent = s.narr.split(/(?<=[.؟!])\s+/).filter(Boolean); s.dur = Math.max(11, s.narr.length / rate + 2.5); });
+const total = S.reduce((a, s) => a + s.dur, 0);
+const T = {
+  play: L('تشغيل', 'Play'), pause: L('إيقاف مؤقت', 'Pause'), prev: L('السابق', 'Previous'), next: L('التالي', 'Next'),
+  full: L('ملء الشاشة', 'Full screen'), voiceOn: L('الراوي: يعمل', 'Narrator: on'), voiceOff: L('تشغيل الراوي الصوتي', 'Turn on voice narrator'),
+  noVoice: L('لا يوجد صوت عربي في هذا المتصفح', 'No English voice in this browser'), noSpeech: L('الصوت غير متاح', 'Voice not available'),
+  scene: L('المشهد', 'Scene'), chapters: L('فصول العرض', 'Chapters')
+};
+const ICO = {
+  play: AR ? '<path d="M16 5v14L6 12z"/>' : '<path d="M8 5v14l10-7z"/>',
+  pause: '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',
+  back: AR ? '<path d="M8 5v14l9-7z"/>' : '<path d="M16 5v14L7 12z"/>',
+  fwd: AR ? '<path d="M16 5v14L7 12z"/>' : '<path d="M8 5v14l9-7z"/>'
+};
+document.getElementById('prev').innerHTML = `<svg viewBox="0 0 24 24">${ICO.back}</svg>${T.prev}`;
+document.getElementById('next').innerHTML = `${T.next}<svg viewBox="0 0 24 24">${ICO.fwd}</svg>`;
+document.getElementById('full').textContent = T.full;
+document.getElementById('chaps').setAttribute('aria-label', T.chapters);
+
+let idx = 0, t = 0, playing = false, voiceOn = false, spoken = true, last = 0, curSent = -1, voices = [];
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+const prog = document.getElementById('prog');
+S.forEach((s, i) => { const b = document.createElement('button'); b.className = 'seg'; b.type = 'button'; b.style.setProperty('--w', s.dur.toFixed(1)); b.setAttribute('aria-label', `${T.scene} ${i + 1}: ${s.title}`); b.innerHTML = '<i></i>'; b.onclick = () => go(i); prog.appendChild(b); });
+const chaps = document.getElementById('chaps');
+const chapFirst = [];
+S.forEach((s, i) => { if (!chapFirst.length || S[chapFirst[chapFirst.length - 1]].ch !== s.ch) chapFirst.push(i); });
+chapFirst.forEach(i => { let start = 0; for (let k = 0; k < i; k++) start += S[k].dur; const b = document.createElement('button'); b.className = 'chap'; b.type = 'button'; b.dataset.i = i; b.innerHTML = `<small>${fmt(start)}</small><b>${S[i].ch}</b>`; b.onclick = () => go(i); chaps.appendChild(b); });
+
+function fit(){ const k = wrap.clientWidth / 1280; stage.style.setProperty('--k', k); stage.classList.toggle('nocap', !record && wrap.clientWidth < 700); }
+new ResizeObserver(fit).observe(wrap); fit();
+
+function setCaption(k){
+  if (k === curSent) return; curSent = k;
+  const txt = S[idx].sent[k] || '';
+  const c = stage.querySelector('.cap'); if (c) c.innerHTML = `<span>${txt}</span>`;
+  document.getElementById('extcap').textContent = txt;
+}
+function speak(){
+  speechSynthesis.cancel();
+  const s = S[idx]; spoken = false;
+  const v = voices[0];
+  s.sent.forEach((txt, k) => {
+    const u = new SpeechSynthesisUtterance(txt); if (v) u.voice = v; u.lang = v ? v.lang : (AR ? 'ar-SA' : 'en-US'); u.rate = 1;
+    u.onstart = () => setCaption(k);
+    if (k === s.sent.length - 1) { u.onend = () => { spoken = true; }; u.onerror = () => { spoken = true; }; }
+    speechSynthesis.speak(u);
+  });
+}
+function go(i){
+  idx = Math.max(0, Math.min(S.length - 1, i)); t = 0; curSent = -1;
+  stage.innerHTML = S[idx].html() + '<div class="cap" aria-hidden="true"></div>';
+  stage.classList.toggle('paused', !playing);
+  setCaption(0);
+  document.querySelectorAll('.chap').forEach(b => b.classList.toggle('on', S[+b.dataset.i].ch === S[idx].ch));
+  if (voiceOn && playing) speak(); else spoken = true;
+  paint();
+}
+function paint(){
+  [...prog.children].forEach((b, i) => b.firstChild.style.setProperty('--p', i < idx ? 1 : i > idx ? 0 : Math.min(1, t / S[idx].dur)));
+  let el = t; for (let k = 0; k < idx; k++) el += S[k].dur;
+  document.getElementById('time').textContent = `${fmt(el)} / ${fmt(total)}`;
+}
+function setPlay(p){
+  playing = p; stage.classList.toggle('paused', !p);
+  document.getElementById('play').innerHTML = `<svg viewBox="0 0 24 24">${p ? ICO.pause : ICO.play}</svg>${p ? T.pause : T.play}`;
+  if (voiceOn) { if (p) { if (speechSynthesis.paused) speechSynthesis.resume(); else if (!speechSynthesis.speaking) speak(); } else speechSynthesis.pause(); }
+}
+function tick(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing){
+    t += dt;
+    const s = S[idx];
+    if (!voiceOn){
+      const span = s.dur - 1.5; let acc = 0, k = 0; const Ln = s.narr.length;
+      for (; k < s.sent.length; k++){ acc += s.sent[k].length / Ln * span; if (t < acc) break; }
+      setCaption(Math.min(k, s.sent.length - 1));
+    }
+    if (t >= s.dur && (!voiceOn || spoken)){
+      if (idx < S.length - 1) go(idx + 1); else { setPlay(false); t = s.dur; window.__done = true; }
+    }
+    paint();
+  }
+  requestAnimationFrame(tick);
+}
+
+const vbtn = document.getElementById('voice');
+function loadVoices(){
+  if (!('speechSynthesis' in window)) { vbtn.disabled = true; vbtn.textContent = T.noSpeech; return; }
+  const want = AR ? /^ar/i : /^en/i, pref = AR ? 'ar-SA' : 'en-US';
+  voices = speechSynthesis.getVoices().filter(v => want.test(v.lang)).sort((a, b) => (b.lang === pref) - (a.lang === pref));
+  vbtn.disabled = !voices.length;
+  vbtn.textContent = !voices.length ? T.noVoice : voiceOn ? T.voiceOn : T.voiceOff;
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+vbtn.onclick = () => { voiceOn = !voiceOn; vbtn.setAttribute('aria-pressed', voiceOn); loadVoices(); if (voiceOn) { if (!playing) setPlay(true); speak(); } else { speechSynthesis.cancel(); spoken = true; } };
+
+document.getElementById('play').onclick = () => { if (window.__done && idx === S.length - 1) { window.__done = false; setPlay(true); go(0); return; } setPlay(!playing); };
+document.getElementById('next').onclick = () => go(idx + 1);
+document.getElementById('prev').onclick = () => go(idx - 1);
+document.getElementById('full').onclick = () => { const r = wrap.requestFullscreen?.(); r?.catch?.(() => {}); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest('button') && e.key === ' ') return;
+  if (e.key === ' ') { e.preventDefault(); setPlay(!playing); }
+  const fwd = AR ? 'ArrowLeft' : 'ArrowRight', back = AR ? 'ArrowRight' : 'ArrowLeft';
+  if (e.key === fwd) go(idx + 1);
+  if (e.key === back) go(idx - 1);
+});
+
+setPlay(true); go(0); last = performance.now(); requestAnimationFrame(tick);
+})();
+</script>

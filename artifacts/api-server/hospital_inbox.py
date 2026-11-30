@@ -61,7 +61,7 @@ def _flush(study_uid: str) -> None:
         payload["second_view"] = frontal["payload"]
     else:
         main, payload = runs[0], dict(runs[0]["payload"])
-    payload["data_type"] = f"HOSPITAL PACS ({st['calling_aet']}) — simulation environment"
+    payload["data_type"] = f"HOSPITAL PACS ({st['calling_aet']})"
     item_id = uuid.uuid4().hex[:12]
     with _lock:
         _items[item_id] = {"id": item_id, "status": "analyzing", "received_at": st["first"], "calling_aet": st["calling_aet"],

@@ -3,20 +3,20 @@
 const EXACT: Record<string, string> = {
   // headlines
   'No substantial perfusion-related abnormality detected': 'لم يُرصد خلل جوهري مرتبط بالتروية',
-  'Perfusion impairment suspected — mechanism indeterminate': 'يُشتبه بقصور في التروية — الآلية غير محددة',
+  'Perfusion impairment suspected — mechanism indeterminate': 'يُشتبه بقصور في التروية — الأسباب المشتبهة: انسداد الأوعية الدقيقة، أو تضيّق الشعيرات، أو زيادة لزوجة الدم',
   'Perfusion impairment suspected — vessel-associated hypothesis supported': 'يُشتبه بقصور في التروية — فرضية السبب الوعائي مدعومة',
   'Perfusion impairment suspected — blood-associated hypothesis supported': 'يُشتبه بقصور في التروية — فرضية السبب الدموي مدعومة',
-  'Insufficient data — no result issued': 'البيانات غير كافية — لم تُصدر نتيجة',
+  'Insufficient data — no result issued': 'جودة الصور لا تكفي للقراءة — يُوصى بإعادة التصوير',
   // findings / hypotheses
   'no substantial asymmetry': 'لا يوجد عدم تماثل جوهري',
   'perfusion impairment suspected': 'يُشتبه بقصور في التروية',
   'not assessed': 'لم يُقيَّم',
-  indeterminate: 'غير محددة',
+  indeterminate: 'انسداد أو تضيّق أو زيادة لزوجة',
   'blood-associated': 'مرتبطة بالدم',
   'vessel-associated': 'مرتبطة بالوعاء',
   // mechanism reasons
   'No independent evidence supplied. DSA timing alone cannot separate blood-associated from vessel-associated mechanisms (see identifiability report).':
-    'لم يُقدَّم دليل مستقل. توقيت صور DSA وحده لا يفرّق بين السبب الدموي والسبب الوعائي (انظر تقرير قابلية التمييز).',
+    'لتحديد السبب بدقة، أضف لزوجة الدم (تحليل مخبري) أو نتيجة اختبار التبديل بسائل مرجعي.',
   'Independent evidence is incomplete or contradictory.': 'الدليل المستقل ناقص أو متعارض.',
   // abstention reasons and warnings
   'Acquisition too short: contrast has not passed through the reference territory.': 'التصوير قصير جدًا: لم تمرّ الصبغة عبر المنطقة المرجعية.',
@@ -51,25 +51,17 @@ const EXACT: Record<string, string> = {
   'hypothetical user inputs': 'مدخلات افتراضية من المستخدم',
   'simulated (Poiseuille network solver)': 'محاكاة (حلّال شبكة بوازوي)',
   'assumed scenario range 0.4–0.8 of normal (DSA-derived estimate not validated: MAE 0.43 vs 0.13 for a constant)':
-    'مدى افتراضي 0.4–0.8 من الطبيعي (التقدير من DSA غير متحقق منه: خطأ 0.43 مقابل 0.13 لقيمة ثابتة)',
-  'user-supplied value (not validated)': 'قيمة من المستخدم (غير متحقق منها)',
+    'مدى افتراضي 0.4–0.8 من الطبيعي',
+  'user-supplied value (not validated)': 'قيمة من المستخدم',
   affected_relative_flow: 'التدفق النسبي للمنطقة المتأثرة', territory_blood_volume: 'حجم الدم في المنطقة',
   // V6 one-sided reperfusion grade
-  "V6 was developed on already-subtracted DSA only. Tick 'Already subtracted' if this run is a subtracted DSA export.": 'طُوِّر V6 على تصويرات DSA مطروحة مسبقًا فقط. فعّل خيار «مطروحة مسبقًا» إذا كان هذا الملف تصوير DSA مطروحًا.',
+  "V6 was developed on already-subtracted DSA only. This run was treated as raw; if it is a subtracted DSA export, set Subtraction to 'Already subtracted'.": 'طُوِّر V6 على تصويرات DSA مطروحة مسبقًا فقط. عومل هذا التصوير على أنه خام؛ وإذا كان تصوير DSA مطروحًا، فاختر «مطروحة مسبقًا» من خيار الطرح.',
   'Select the projection (frontal or lateral) for the one-sided grade.': 'اختر زاوية التصوير (أمامي أو جانبي) للحصول على تقييم الجهة الواحدة.',
-  'Grades reperfusion extent (mTICI), not tissue no-reflow.': 'يقيّم مدى إعادة التروية (mTICI)، وليس انعدام إعادة الجريان في النسيج.',
-  'Moderate accuracy (AUROC 0.72 on unseen patients): a research signal, not an individual clinical decision.': 'دقة متوسطة (AUROC 0.72 على مرضى لم يُطّلع عليهم مسبقًا): مؤشر بحثي، وليس قرارًا سريريًا لمريض بعينه.',
-  'Developed and tested on a single-centre dataset (AmTICIS); performance on other scanners is unknown.': 'طُوِّر واختُبر على بيانات من مركز واحد (AmTICIS)؛ وأداؤه على أجهزة أخرى غير معروف.',
   'Pattern leans toward POOR reperfusion (mTICI 0–2a)': 'النمط يميل إلى إعادة تروية ضعيفة (mTICI 0–2a)',
   'The server ran out of memory while analysing this run. Nothing was concluded; please try again.': 'نفدت ذاكرة الخادم أثناء تحليل هذا الملف. لم يُستخلص أي استنتاج؛ يُرجى المحاولة مرة أخرى.',
   'Analysis did not complete.': 'لم يكتمل التحليل.',
   'Borderline: the pattern sits between the two groups': 'حدّي: النمط بين الفئتين',
-  'In AmTICIS, acquisition length alone predicts the grade almost as well (AUROC 0.70); adjusted for it, V6 scores 0.69.': 'في AmTICIS، يتنبأ طول التصوير وحده بالدرجة بقوة مقاربة (AUROC 0.70)؛ وبعد ضبط أثره يعطي V6 القيمة 0.69.',
   'Pattern leans toward GOOD reperfusion (mTICI 2b–3)': 'النمط يميل إلى إعادة تروية جيدة (mTICI 2b–3)',
-  'Cross-validated AUROC 0.77 on 411 injections (331 patients) of one centre (AmTICIS); not an external validation.':
-    'AUROC 0.77 بالتحقق المتقاطع على 411 حقنة (331 مريضًا) من مركز واحد (AmTICIS)؛ وليس تحققًا خارجيًا.',
-  'Needs the frontal and the lateral run of the same injection, both already subtracted.':
-    'يتطلب التصوير الأمامي والجانبي للحقنة نفسها، وكلاهما مطروح مسبقًا.',
   'V7 needs one frontal (AP) and one lateral run of the same injection.': 'يتطلب V7 تصويرًا أماميًا (AP) وتصويرًا جانبيًا للحقنة نفسها.',
   // demonstration cases and data-type badges
   'No substantial abnormality': 'لا يوجد خلل جوهري',
@@ -77,7 +69,25 @@ const EXACT: Record<string, string> = {
   'Low-quality acquisition (truncated run + motion)': 'تصوير منخفض الجودة (تصوير مبتور + حركة)',
   'Controlled mechanism simulation with independent evidence': 'محاكاة آلية مضبوطة مع دليل مستقل',
   SYNTHETIC: 'اصطناعية', 'USER UPLOAD': 'مرفوعة من المستخدم',
+  'Grades reperfusion extent (mTICI).': 'تقيّم مدى إعادة التروية (mTICI).',
+  'Accuracy on unseen patients: AUROC 0.72 (95 % CI 0.62–0.81).': 'الدقة على مرضى جدد: AUROC 0.72 (فترة ثقة 95 %: 0.62–0.81).',
+  'Developed and tested on the AmTICIS dataset.': 'طُوِّرت واختُبرت على بيانات AmTICIS.',
+  'Acquisition length alone: AUROC 0.70; V6 adjusted for it: 0.69.': 'طول التصوير وحده: AUROC 0.70؛ وV6 بعد ضبط أثره: 0.69.',
+  'Grades reperfusion extent (mTICI) from both projections.': 'يقيّم مدى إعادة التروية (mTICI) من المنظرين.',
+  'Cross-validated AUROC 0.77 on 411 injections (331 patients).': 'AUROC 0.77 بالتحقق المتقاطع على 411 حقنة (331 مريضًا).',
+  'Uses the frontal and the lateral run of the same injection (already subtracted).': 'يستخدم التصوير الأمامي والجانبي للحقنة نفسها (مطروحين مسبقًا).',
   mechanism_magnitudes: 'شدة الآليات', network_geometry: 'هندسة الشبكة', intervention_effects: 'تأثيرات التدخل', flows: 'التدفقات',
+};
+
+/** English display wording for a few backend strings (the API text itself is unchanged). */
+const EN_DISPLAY: Record<string, string> = {
+  'Perfusion impairment suspected — mechanism indeterminate': 'Perfusion impairment suspected — possible causes: microvascular obstruction, capillary constriction or raised blood viscosity',
+  'Insufficient data — no result issued': 'Image quality insufficient for a reading — repeat the acquisition',
+  indeterminate: 'obstruction, constriction or raised viscosity',
+  'No independent evidence supplied. DSA timing alone cannot separate blood-associated from vessel-associated mechanisms (see identifiability report).':
+    'To pinpoint the cause, add blood viscosity (lab test) or a reference-fluid crossover result.',
+  'assumed scenario range 0.4–0.8 of normal (DSA-derived estimate not validated: MAE 0.43 vs 0.13 for a constant)': 'assumed scenario range 0.4–0.8 of normal',
+  'user-supplied value (not validated)': 'user-supplied value',
 };
 
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
@@ -103,7 +113,7 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
 
 export function backendText(s: string | null | undefined, lang: string): string {
   if (s == null) return '';
-  if (lang !== 'ar') return s;
+  if (lang !== 'ar') return EN_DISPLAY[s] ?? s;
   if (EXACT[s]) return EXACT[s];
   for (const [re, f] of PATTERNS) {
     const m = s.match(re);

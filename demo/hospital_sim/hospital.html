@@ -15,7 +15,7 @@
   header h1 { font-size:18px; margin:0; font-weight:600; }
   header h1 small { display:block; font-size:12px; color:#9db4c6; font-weight:400; direction:ltr; text-align:start; }
   header .sim { margin-inline-start:auto; background:#3d2a12; color:#f6c97a; border:1px solid #6b4a1c; padding:4px 12px; border-radius:999px; font-size:12px; }
-  header .lang { background:transparent; color:#cfe0ec; border:1px solid #2c4356; border-radius:8px; padding:5px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  header .lang { margin-inline-start:auto; background:transparent; color:#cfe0ec; border:1px solid #2c4356; border-radius:8px; padding:5px 12px; font:inherit; font-size:13px; cursor:pointer; }
   .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 24px; background:var(--panel); border-bottom:1px solid var(--line); }
   .chip { display:inline-flex; align-items:center; gap:8px; background:var(--chip); border-radius:8px; padding:7px 12px; font-size:13px; }
   .chip i { width:9px; height:9px; border-radius:50%; background:#9aa6b2; display:inline-block; }
@@ -61,7 +61,6 @@
 <header>
   <div class="logo">H</div>
   <h1><span data-i="title"></span><small>Hospital PACS · Orthanc · AE HOSPITAL_PACS</small></h1>
-  <span class="sim" data-i="sim"></span>
   <button class="lang" id="lang" type="button"></button>
 </header>
 
@@ -108,7 +107,7 @@ const I18N = {
     stored: 'Stored in the archive ✓', failed: 'Could not store in the archive', notSent: 'Not sent', modeAuto: 'auto', modeManual: 'manual',
     sendingTo: (m) => `Sending… (${m})`, sent: (m) => `✓ Sent (${m})`, sendFailed: 'Send failed', views: (n) => n > 1 ? `${n} views` : '1 view',
     send: 'Send to Rescue-on-Chip', resend: 'Send again', switchTo: 'العربية', locale: 'en-GB',
-    footer: 'Demonstration environment only: cases 1–3 are synthetic; case 4 is a real run from a published research dataset (AmTICIS, CC BY-NC-ND 4.0), shown unmodified. Orthanc sends studies with the real DICOM protocol, and the result appears inside the Rescue-on-Chip platform.' },
+    footer: 'Cases 1–3: synthetic runs. Case 4: AmTICIS dataset (Xu et al., Med Image Anal 2025; CC BY-NC-ND 4.0), unmodified. Studies are sent with DICOM C-STORE; results appear in the Rescue-on-Chip platform.' },
   ar: { title: 'سيرفر المستشفى · أرشيف الصور الطبية', sim: 'بيئة محاكاة · للاستخدام البحثي فقط', pacs: 'الأرشيف (PACS)',
     dest: 'الوجهة: منصة Rescue-on-Chip', orthancUi: 'واجهة Orthanc ↗', openPlatform: 'فتح المنصة ↗', auto: 'التوجيه التلقائي',
     autoOn: 'تُرسَل كل دراسة قسطرة جديدة إلى المنصة تلقائيًا عند اكتمالها', autoOff: 'متوقف: تُرسَل كل دراسة يدويًا من الزر المجاور لها',
@@ -119,7 +118,7 @@ const I18N = {
     stored: 'خُزِّن في الأرشيف ✓', failed: 'تعذّر التخزين في الأرشيف', notSent: 'لم يُرسَل', modeAuto: 'تلقائي', modeManual: 'يدوي',
     sendingTo: (m) => `جارٍ الإرسال… (${m})`, sent: (m) => `✓ أُرسِل (${m})`, sendFailed: 'تعذّر الإرسال', views: (n) => n > 1 ? `${n} مناظر` : 'منظر واحد',
     send: 'إرسال إلى Rescue-on-Chip', resend: 'إعادة الإرسال', switchTo: 'English', locale: 'ar-SA',
-    footer: 'بيئة عرض فقط: الحالات ١–٣ اصطناعية، والحالة ٤ تصوير حقيقي من قاعدة بيانات بحثية منشورة (AmTICIS، CC BY-NC-ND 4.0) يُعرض دون تعديل. يُرسل Orthanc الدراسات ببروتوكول DICOM الحقيقي، وتظهر النتيجة داخل منصة Rescue-on-Chip.' },
+    footer: 'الحالات ١–٣: تصويرات اصطناعية. الحالة ٤: بيانات AmTICIS (Xu وآخرون، Med Image Anal 2025؛ CC BY-NC-ND 4.0) دون تعديل. تُرسَل الدراسات ببروتوكول DICOM C-STORE، وتظهر النتائج في منصة Rescue-on-Chip.' },
 };
 let lang = localStorage.getItem('hs.lang') === 'ar' ? 'ar' : 'en';      // English is the default language
 const T = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };

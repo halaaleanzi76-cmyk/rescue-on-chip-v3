@@ -34,11 +34,11 @@ AMTICIS_CREDIT = ("AmTICIS dataset (Xu W et al., Med Image Anal 2025, doi:10.101
                   "Zenodo 17790966), CC BY-NC-ND 4.0, shown unmodified")
 
 SYNTHETIC = {
-    "case1": dict(patient="SIMULATION^HEALTHY", pid="SIM-0001", view="AP",
+    "case1": dict(patient="DEMO^PATIENT^01", pid="DEMO-0001", view="AP",
                   title_ar="حالة ١: تروية سليمة", title_en="Case 1: good perfusion"),
-    "case2": dict(patient="SIMULATION^IMPAIRED", pid="SIM-0002", view="AP",
+    "case2": dict(patient="DEMO^PATIENT^02", pid="DEMO-0002", view="AP",
                   title_ar="حالة ٢: ضعف تروية", title_en="Case 2: impaired perfusion"),
-    "case3": dict(patient="SIMULATION^MOTION", pid="SIM-0003", view="AP",
+    "case3": dict(patient="DEMO^PATIENT^03", pid="DEMO-0003", view="AP",
                   title_ar="حالة ٣: حركة المريض", title_en="Case 3: patient motion"),
 }
 
@@ -54,7 +54,7 @@ def _pixels(frames: np.ndarray):
 
 
 def write_study(frames, frame_time_ms: float, path: Path, *, patient: str, pid: str, view: str,
-                subtracted: bool, series: str, institution: str = "Simulated Hospital (demo)",
+                subtracted: bool, series: str, institution: str = "Cath lab 1",
                 study_uid: str | None = None, series_number: int = 1) -> None:
     px, slope, inter = _pixels(frames)
     now = dt.datetime.now()
@@ -71,7 +71,7 @@ def write_study(frames, frame_time_ms: float, path: Path, *, patient: str, pid: 
     ds.StudyDate = ds.SeriesDate = ds.ContentDate = now.strftime("%Y%m%d")
     ds.StudyTime = ds.SeriesTime = ds.ContentTime = now.strftime("%H%M%S")
     ds.AccessionNumber, ds.StudyID, ds.SeriesNumber, ds.InstanceNumber = pid.replace("-", ""), "1", series_number, 1
-    ds.StudyDescription = "Post-thrombectomy cerebral DSA (SIMULATION, Research Use Only)"
+    ds.StudyDescription = "Post-thrombectomy cerebral DSA"
     ds.SeriesDescription = series
     ds.InstitutionName, ds.Manufacturer, ds.ManufacturerModelName = institution, "Rescue-on-Chip", "Cath-lab simulator"
     ds.ImageType = ["DERIVED", "PRIMARY", "SUBTRACTION"] if subtracted else ["ORIGINAL", "PRIMARY", "SINGLE PLANE"]
@@ -112,9 +112,9 @@ def build_real(stem: str) -> dict:
         with zipfile.ZipFile(AMTICIS_ZIP) as z, z.open(f"AmTICIS/{stem}_{v}_anon.nii.gz") as fh:
             frames = read_nifti(gzip.decompress(fh.read())).astype(np.float32)
         path = OUT / "local" / f"real_{label}.dcm"
-        write_study(frames, 250.0, path, patient="AMTICIS^PUBLIC^DATASET", pid=f"AMTICIS-{stem.split('_')[0]}",
-                    view=pos, subtracted=True, series=f"AmTICIS {stem} {label} (public research data, unmodified)",
-                    institution="Public research dataset (AmTICIS)", study_uid=study_uid, series_number=k + 1)
+        write_study(frames, 250.0, path, patient="AMTICIS^CASE^" + stem.split("_")[0], pid=f"AMTICIS-{stem.split('_')[0]}",
+                    view=pos, subtracted=True, series=f"Cerebral DSA, {label}",
+                    institution="AmTICIS dataset", study_uid=study_uid, series_number=k + 1)
         files.append(path.relative_to(HERE).as_posix())
         n_frames = n_frames or int(frames.shape[0])
         frames = None

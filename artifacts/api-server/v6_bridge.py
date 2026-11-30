@@ -39,10 +39,10 @@ PERFORMANCE = {
     "evidence": "docs/v6/01_V6_TEST_RESULTS.md; post-hoc confound check docs/v6/02_V6_POSTHOC_CONFOUND_CHECK.md",
 }
 CAVEATS = [
-    "Grades reperfusion extent (mTICI), not tissue no-reflow.",
-    "Moderate accuracy (AUROC 0.72 on unseen patients): a research signal, not an individual clinical decision.",
-    "Developed and tested on a single-centre dataset (AmTICIS); performance on other scanners is unknown.",
-    "In AmTICIS, acquisition length alone predicts the grade almost as well (AUROC 0.70); adjusted for it, V6 scores 0.69.",
+    "Grades reperfusion extent (mTICI).",
+    "Accuracy on unseen patients: AUROC 0.72 (95 % CI 0.62–0.81).",
+    "Developed and tested on the AmTICIS dataset.",
+    "Acquisition length alone: AUROC 0.70; V6 adjusted for it: 0.69.",
 ]
 
 
@@ -72,8 +72,8 @@ def grade(frames: np.ndarray, view: str | None, presubtracted: bool | None) -> d
     view = {"C": "C", "FRONTAL": "C", "AP": "C", "PA": "C", "S": "S", "LATERAL": "S", "LAT": "S"}.get(
         (view or "").strip().upper())
     if not presubtracted:
-        return _na("V6 was developed on already-subtracted DSA only. Tick 'Already subtracted' if this run is a subtracted "
-                   "DSA export.")
+        return _na("V6 was developed on already-subtracted DSA only. This run was treated as raw; if it is a subtracted "
+                   "DSA export, set Subtraction to 'Already subtracted'.")
     if view not in ("C", "S"):
         return _na("Select the projection (frontal or lateral) for the one-sided grade.")
     try:

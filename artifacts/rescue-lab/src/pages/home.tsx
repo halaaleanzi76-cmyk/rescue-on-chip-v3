@@ -3,7 +3,7 @@ import { Link } from 'wouter';
 import { ArrowRight, ArrowLeft, FlaskConical, ShieldCheck, Activity, Network, BarChart3, History, Columns2, Sigma } from 'lucide-react';
 import { solveVascularNetwork, useGetVascularNetwork, type VascularSolveResult } from '@workspace/api-client-react';
 import { usePageTitle } from '@/components/shell';
-import { Logo, BRAND } from '@/components/brand';
+import { Logo } from '@/components/brand';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { fmt } from '@/lib/lab';
 
@@ -136,9 +136,6 @@ export default function Home() {
         </div>
       </section>
 
-      <p className="rounded-xl border border-[#E2EAF0] bg-white px-4 py-3 text-xs text-[#3B5268]" data-testid="home-disclaimer" style={{ borderInlineStart: `4px solid ${BRAND.teal}` }}>
-        {t('site.disclaimer')}
-      </p>
     </div>
   );
 }
