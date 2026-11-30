@@ -14,7 +14,7 @@ import pandas as pd
 from rdkit import DataStructs
 from rdkit.Chem import rdFingerprintGenerator
 from scipy.stats import norm
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
@@ -53,6 +53,8 @@ MODELS_DIR = SERVICE_ROOT / "research" / "models"
 SEED = 42
 TEST_FOLDS = 5
 CV_FOLDS = 4
+RANKING_K = (5, 10, 20)
+BOOTSTRAP_RESAMPLES = 2000
 
 
 def _progress(callback, message: str):
@@ -94,6 +96,14 @@ def _classifier_factories():
             random_state=SEED,
             n_jobs=1,
         ),
+        "extra_trees": lambda: ExtraTreesClassifier(
+            n_estimators=500,
+            min_samples_leaf=3,
+            max_features="sqrt",
+            class_weight="balanced_subsample",
+            random_state=SEED,
+            n_jobs=1,
+        ),
         "regularized_logistic_regression": lambda: make_pipeline(
             StandardScaler(),
             LogisticRegression(
@@ -104,6 +114,10 @@ def _classifier_factories():
             ),
         ),
     }
+
+
+def _ci_text(interval, digits: int = 6) -> str:
+    return "[n/a]" if interval is None else f"[{interval[0]:.{digits}f}, {interval[1]:.{digits}f}]"
 
 
 def _wilson(successes: int, total: int, confidence: float = 0.95) -> list[float] | None:
@@ -117,12 +131,85 @@ def _wilson(successes: int, total: int, confidence: float = 0.95) -> list[float]
     return [max(0.0, center - half), min(1.0, center + half)]
 
 
+def precision_at_k(y_true: np.ndarray, score: np.ndarray, k: int) -> float:
+    """Expected fraction of actives among the k top-ranked compounds.
+
+    Tree ensembles give many tied scores. Compounds tied at the cut-off share the remaining slots
+    evenly (the expectation over random tie-breaking), so the result never depends on input order."""
+    y_true = np.asarray(y_true, dtype=float)
+    score = np.asarray(score, dtype=float)
+    k = min(int(k), len(score))
+    cutoff = np.sort(score)[::-1][k - 1]
+    above, tied = score > cutoff, score == cutoff
+    hits = y_true[above].sum() + (k - int(above.sum())) * y_true[tied].mean()
+    return float(hits / k)
+
+
+def ranking_metrics(y_true: np.ndarray, score: np.ndarray) -> dict:
+    prevalence = float(np.mean(y_true))
+    p_at_k = {str(k): precision_at_k(y_true, score, k) for k in RANKING_K}
+    return {
+        "test_prevalence": prevalence,
+        "precision_at_k": p_at_k,
+        "enrichment_at_k": {k: (v / prevalence if prevalence > 0 else None) for k, v in p_at_k.items()},
+    }
+
+
+def _bootstrap_ci95(y_true: np.ndarray, score: np.ndarray, threshold: float) -> dict:
+    """Percentile 95 % intervals from resampling the test compounds with replacement (seeded).
+
+    Resamples with no active or no inactive compound are redrawn (PR-AUC and ROC-AUC are undefined
+    there); the number redrawn is reported. Compounds, not scaffolds, are resampled, so the intervals
+    do not include scaffold-level variation and are, if anything, too narrow."""
+    rng = np.random.default_rng(SEED)
+    n = len(y_true)
+    draws: dict[str, list[float]] = {"pr_auc": [], "roc_auc": [], "brier": [], "precision": [], "f1": []}
+    draws.update({f"p@{k}": [] for k in RANKING_K})
+    draws.update({f"e@{k}": [] for k in RANKING_K})
+    redrawn = 0
+    while len(draws["pr_auc"]) < BOOTSTRAP_RESAMPLES:
+        idx = rng.integers(0, n, n)
+        y, s = y_true[idx], score[idx]
+        if y.min() == y.max():
+            redrawn += 1
+            continue
+        predicted = s >= threshold
+        draws["pr_auc"].append(average_precision_score(y, s))
+        draws["roc_auc"].append(roc_auc_score(y, s))
+        draws["brier"].append(brier_score_loss(y, s))
+        draws["precision"].append(precision_score(y, predicted, zero_division=0))
+        draws["f1"].append(f1_score(y, predicted, zero_division=0))
+        prevalence = float(y.mean())
+        for k in RANKING_K:
+            p = precision_at_k(y, s, k)
+            draws[f"p@{k}"].append(p)
+            draws[f"e@{k}"].append(p / prevalence)
+
+    def ci(values):
+        lo, hi = np.percentile(values, [2.5, 97.5])
+        return [float(lo), float(hi)]
+
+    return {
+        "pr_auc_average_precision": ci(draws["pr_auc"]),
+        "roc_auc": ci(draws["roc_auc"]),
+        "raw_score_brier": ci(draws["brier"]),
+        "precision": ci(draws["precision"]),
+        "f1": ci(draws["f1"]),
+        "precision_at_k": {str(k): ci(draws[f"p@{k}"]) for k in RANKING_K},
+        "enrichment_at_k": {str(k): ci(draws[f"e@{k}"]) for k in RANKING_K},
+        "method": "percentile bootstrap over test compounds",
+        "resamples": BOOTSTRAP_RESAMPLES,
+        "seed": SEED,
+        "degenerate_resamples_redrawn": redrawn,
+    }
+
+
 def _metrics(y_true: np.ndarray, score: np.ndarray, threshold: float, baseline_prevalence: float) -> dict:
     predicted = score >= threshold
     tn, fp, fn, tp = confusion_matrix(y_true, predicted, labels=[0, 1]).ravel()
     positives = int(tp + fn)
     negatives = int(tn + fp)
-    return {
+    metrics = {
         "n": int(len(y_true)),
         "active_n": positives,
         "inactive_n": negatives,
@@ -142,21 +229,19 @@ def _metrics(y_true: np.ndarray, score: np.ndarray, threshold: float, baseline_p
         "specificity": float(tn / negatives) if negatives else None,
         "specificity_wilson_95_ci": _wilson(int(tn), negatives),
         "f1": float(f1_score(y_true, predicted, zero_division=0)),
+        "precision_wilson_95_ci": _wilson(int(tp), int(tp + fp)),
     }
+    # Ranking view: the score is used to choose which compounds to test first, so precision among the
+    # top k and enrichment over random selection are the decision-relevant quantities.
+    metrics.update(ranking_metrics(y_true, score))
+    boot = _bootstrap_ci95(y_true, score, threshold)
+    metrics["bootstrap_pr_auc_ci95"] = boot["pr_auc_average_precision"]
+    metrics["bootstrap_ci95"] = boot
+    return metrics
 
 
-def train_model(force_refresh: bool = True, progress=None) -> dict:
-    """Fetch the official snapshot, audit it, train candidate models, and hold out scaffolds."""
-    _progress(progress, "Downloading the official PubChem assay snapshot.")
-    content, source = fetch_dataset(force=force_refresh, progress=progress)
-    frame, audit = prepare_dataset(content)
-    _progress(
-        progress,
-        f"Audited {audit['valid_binary_assay_records']} records: "
-        f"{audit['active_count']} active, {audit['inactive_count']} inactive; "
-        f"{audit['invalid_or_unparseable_structures']} invalid structures.",
-    )
-
+def build_features(frame: pd.DataFrame):
+    """Feature matrix, labels, scaffold groups, fingerprints, CIDs and canonical SMILES for a prepared frame."""
     structures = []
     feature_rows = []
     fingerprints = []
@@ -176,6 +261,22 @@ def train_model(force_refresh: bool = True, progress=None) -> dict:
     cids = frame["PUBCHEM_CID"].to_numpy(dtype=np.int64)
     if len(np.unique(structures)) != len(structures):
         raise ValueError("Duplicate standardized structures remain after dataset cleaning.")
+    return X, y, groups, fp_matrix, cids, structures
+
+
+def train_model(force_refresh: bool = True, progress=None) -> dict:
+    """Fetch the official snapshot, audit it, train candidate models, and hold out scaffolds."""
+    _progress(progress, "Downloading the official PubChem assay snapshot.")
+    content, source = fetch_dataset(force=force_refresh, progress=progress)
+    frame, audit = prepare_dataset(content)
+    _progress(
+        progress,
+        f"Audited {audit['valid_binary_assay_records']} records: "
+        f"{audit['active_count']} active, {audit['inactive_count']} inactive; "
+        f"{audit['invalid_or_unparseable_structures']} invalid structures.",
+    )
+
+    X, y, groups, fp_matrix, cids, structures = build_features(frame)
 
     test_splitter = StratifiedGroupKFold(n_splits=TEST_FOLDS, shuffle=True, random_state=SEED)
     development_indices, test_indices = next(test_splitter.split(X, y, groups))
@@ -363,6 +464,7 @@ def train_model(force_refresh: bool = True, progress=None) -> dict:
     metrics_path = model_dir / "metrics.json"
     _atomic_json(metrics_path, metrics)
     model_digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+    boot = test_metrics["bootstrap_ci95"]
     manifest = {
         "model_version": model_version,
         "model_file": "model.joblib",
@@ -411,13 +513,23 @@ def train_model(force_refresh: bool = True, progress=None) -> dict:
         f"{test_metrics['active_n']} test actives.",
         f"Selected algorithm by development scaffold CV PR-AUC: {selected_name}",
         f"Development threshold: {threshold:.6f}; test score is not a calibrated probability.",
-        f"Test ROC-AUC: {test_metrics['roc_auc']:.6f}",
+        f"Test ROC-AUC: {test_metrics['roc_auc']:.6f} {_ci_text(boot['roc_auc'])}",
         f"Test PR-AUC / average precision: {test_metrics['pr_auc_average_precision']:.6f} "
+        f"{_ci_text(test_metrics['bootstrap_pr_auc_ci95'])} "
         f"(test prevalence baseline {test_metrics['baseline_test_prevalence_pr_auc']:.6f})",
-        f"Test Brier score: {test_metrics['raw_score_brier']:.6f}; prevalence baseline Brier: "
-        f"{test_metrics['null_prevalence_brier']:.6f}",
-        f"Test threshold precision/recall/specificity/F1: {test_metrics['precision']:.6f}/"
-        f"{test_metrics['recall_sensitivity']:.6f}/{test_metrics['specificity']:.6f}/{test_metrics['f1']:.6f}",
+        *[
+            f"Test precision@{k}: {test_metrics['precision_at_k'][str(k)]:.3f} {_ci_text(boot['precision_at_k'][str(k)], 3)}; "
+            f"enrichment@{k}: {test_metrics['enrichment_at_k'][str(k)]:.2f}x {_ci_text(boot['enrichment_at_k'][str(k)], 2)}"
+            for k in RANKING_K
+        ],
+        f"Test Brier score: {test_metrics['raw_score_brier']:.6f} {_ci_text(boot['raw_score_brier'])}; "
+        f"prevalence baseline Brier: {test_metrics['null_prevalence_brier']:.6f}",
+        f"Test threshold precision {test_metrics['precision']:.6f} {_ci_text(test_metrics['precision_wilson_95_ci'])}, "
+        f"recall {test_metrics['recall_sensitivity']:.6f} {_ci_text(test_metrics['recall_wilson_95_ci'])}, "
+        f"specificity {test_metrics['specificity']:.6f} {_ci_text(test_metrics['specificity_wilson_95_ci'])}, "
+        f"F1 {test_metrics['f1']:.6f} {_ci_text(boot['f1'])}",
+        f"Intervals: 95 %; precision, recall and specificity by Wilson, the rest by {boot['resamples']} "
+        "seeded percentile-bootstrap resamples of the test compounds.",
         f"Model SHA-256: {model_digest}",
         f"Result: candidate saved; reliable inference gate FAILED: {metrics['reliability_decision']}",
     ]
