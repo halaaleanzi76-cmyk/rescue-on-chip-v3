@@ -249,7 +249,11 @@ def simulate(c: ExperimentInput):
             "identical parallel channels; incompressible Newtonian fluid, no slip. Width and height scale together under chip "
             "variability and narrowing. Wall shear is the perimeter average ΔP·D_h/(4L); Reynolds number uses the hydraulic "
             "diameter. The tracer exchange area is all four walls. Not an RBC/capillary or thrombotic model.")
-    rheology = {"model": "newtonian_constant", "viscosity_used_mpas": c.viscosity_mpas}
+    # Every key is always present (None when not applicable), so the stored record, the API response
+    # (contracts.Rheology / ChannelGeometry) and the JSON report are the same document.
+    rheology = {"model": "newtonian_constant", "viscosity_used_mpas": c.viscosity_mpas, "reference": None,
+                "plasma_viscosity_mpas": None, "hematocrit": None, "nominal_diameter_um": None,
+                "relative_apparent_viscosity": None, "smallest_arm_diameter_um": None, "fit_diameter_range_um": None}
     if c.use_fahraeus_lindqvist:
         eta = mu / plasma_mu
         rheology = {"model": "pries_1992_in_vitro_apparent_viscosity", "reference": RHEOLOGY_REFERENCE,
@@ -268,9 +272,10 @@ def simulate(c: ExperimentInput):
     return {"config": payload, "model_version": MODEL_VERSION, "fingerprint": fingerprint,
             "baseline_flow_ul_min": baseline, "reynolds_number": float(reynolds),
             "viscosity_used_mpas": rheology["viscosity_used_mpas"], "rheology": rheology,
-            "geometry": ({"cross_section": "rectangular", "width_um": c.channel_width_um, "height_um": c.channel_height_um,
-                          "hydraulic_diameter_um": d_h*1e6, "aspect_ratio": max(w, h)/min(w, h)} if rect else
-                         {"cross_section": "circular", "radius_um": c.radius_um, "hydraulic_diameter_um": 2*c.radius_um}),
+            "geometry": ({"cross_section": "rectangular", "radius_um": None, "width_um": c.channel_width_um,
+                          "height_um": c.channel_height_um, "hydraulic_diameter_um": d_h*1e6, "aspect_ratio": max(w, h)/min(w, h)} if rect else
+                         {"cross_section": "circular", "radius_um": c.radius_um, "width_um": None, "height_um": None,
+                          "hydraulic_diameter_um": 2*c.radius_um, "aspect_ratio": None}),
             "wall_shear_pa": wall_shear,
             "resistance_pa_s_m3": resistance,
             "metrics": metrics, "traces": traces, "arms": arms, "replicates": chips,

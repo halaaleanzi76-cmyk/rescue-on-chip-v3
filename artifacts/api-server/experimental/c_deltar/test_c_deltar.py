@@ -18,7 +18,7 @@ FAST = Params(t_end=12.0)
 # A pin is changed only together with a deliberate change to that file, with the reason noted beside it.
 ORIGINAL_SHA256 = {
     # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults: outputs bit-identical to bench-1.0.2).
-    "artifacts/api-server/simulation/engine.py": "bb86942f044616653e1a141c4d034644c59d6e0281874fcd077da04919df7f6f",
+    "artifacts/api-server/simulation/engine.py": "7fe9ffa3957144e69dbcfb97503ea7440b62cd08a890931963e9ad3bec0a97c9",
     # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults: outputs bit-identical to bench-1.0.2).
     "artifacts/api-server/simulation/config.py": "0cc788695f8f06f334de18d62c674ff1ec0b73b097adba4f184a67e5e0d5d1f4",
     # Re-pinned 2026-12-01 (v4 pass): category B read from the evidence outputs; rheology and rectangular-duct checks added.

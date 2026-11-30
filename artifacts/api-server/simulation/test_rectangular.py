@@ -1,5 +1,6 @@
 """Rectangular cross-section option: literature limits, consistency with the shared series, input rules."""
 import importlib.util
+import json
 import math
 import unittest
 
@@ -60,6 +61,12 @@ class RectangularChannels(unittest.TestCase):
         arms = {a["arm"]: a["mean_flow_ul_min"] for a in simulate(c)["arms"]}
         # same aspect ratio, size × 0.8 → resistance × 0.8⁻⁴ → flow × 0.8⁴
         self.assertAlmostEqual(arms["F0V1"] / arms["F0V0"], 0.8 ** 4, places=12)
+
+    def test_stored_record_equals_api_response_for_every_mode(self):
+        # The JSON report serves the stored dict; /api/runs/{id} serves it through SimulationRun. They must match.
+        for cfg in ({}, {"use_fahraeus_lindqvist": True, "viscosity_mpas": 1.2}, {"cross_section": "rectangular"}):
+            r = {**simulate(ExperimentInput(**cfg)), "id": "00000000-0000-0000-0000-000000000000", "created_at": "2026-01-01T00:00:00Z"}
+            self.assertEqual(json.loads(SimulationRun.model_validate(r).model_dump_json()), json.loads(json.dumps(r)), cfg)
 
     def test_fahraeus_lindqvist_not_available_for_rectangular(self):
         with self.assertRaises(ValidationError):
