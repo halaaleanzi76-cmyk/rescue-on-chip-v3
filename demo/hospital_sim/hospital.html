@@ -47,6 +47,13 @@
   .empty { text-align:center; color:var(--muted); padding:40px 0; }
   a { color:var(--brand); }
   footer { padding:0 24px 20px; color:var(--muted); font-size:12px; }
+  .tablewrap { overflow-x:auto; }
+  @media (max-width: 1000px) {
+    main { grid-template-columns: 1fr; padding:12px; }
+    .bar, header { padding-inline:12px; } .switch { margin-inline-start:0; width:100%; }
+    th:nth-child(3), td:nth-child(3) { display:none; }        /* hide study description on small screens */
+    .thumbs img { width:44px; height:44px; }
+  }
 </style>
 </head>
 <body>
@@ -78,10 +85,10 @@
   <section class="card">
     <h2>قائمة الدراسات في الأرشيف</h2>
     <div class="sub">Worklist · الأحدث أولاً</div>
-    <table>
+    <div class="tablewrap"><table>
       <thead><tr><th>الصور</th><th>المريض</th><th>الدراسة</th><th>وصلت الأرشيف</th><th>الإرسال إلى Rescue-on-Chip</th><th></th></tr></thead>
       <tbody id="rows"><tr><td colspan="6" class="empty">لا توجد دراسات بعد. ابدأ تصويراً من غرفة القسطرة.</td></tr></tbody>
-    </table>
+    </table></div>
   </section>
 </main>
 
@@ -91,7 +98,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clock = (t) => t ? new Date(t * 1000).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
-let seen = new Set(), first = true;
+let seen = new Set(), first = true, lastSig = '';
 
 async function loadCases() {
   const list = await (await fetch('/api/cases')).json();
@@ -134,6 +141,9 @@ async function refreshRows() {
   try {
     const list = await (await fetch('/api/studies')).json();
     if (!list.length) return;
+    const sig = JSON.stringify(list);
+    if (sig === lastSig) return;          // redraw only when something changed (keeps buttons stable under the pointer)
+    lastSig = sig;
     $('rows').innerHTML = list.map(s => {
       const isNew = !first && !seen.has(s.id);
       const views = s.series.length > 1 ? `${s.series.length} مناظر` : 'منظر واحد';
