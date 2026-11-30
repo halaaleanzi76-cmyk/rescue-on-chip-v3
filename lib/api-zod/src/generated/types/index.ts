@@ -45,6 +45,7 @@ export * from './modelInfo';
 export * from './moleculeConformerAtom';
 export * from './moleculeConformerBond';
 export * from './moleculeConformerResponse';
+export * from './rheology';
 export * from './runSummary';
 export * from './runVisualization';
 export * from './searchClinicalEvidenceParams';

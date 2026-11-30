@@ -1,6 +1,8 @@
 """Explicit input contract for a concept-stage bench model (SI conversions in engine)."""
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .rheology import PLASMA_VISCOSITY_RANGE_MPAS
+
 
 class ExperimentInput(BaseModel):
     # validate_default: integer literals used as float defaults (e.g. 1000) are coerced to 1000.0,
@@ -32,6 +34,10 @@ class ExperimentInput(BaseModel):
     receiver_volume_ul: float = Field(1, ge=0.1, le=100)
     rescue_fraction: float = Field(0, ge=0, le=1)
     barrier_margin_pct: float = Field(10, ge=0, le=100)
+    # Optional diameter-dependent blood viscosity (Pries 1992 in-vitro fit). Off by default, so every run
+    # stored before this option existed reproduces exactly.
+    hematocrit: float = Field(0.45, ge=0.0, le=0.7)
+    use_fahraeus_lindqvist: bool = False
 
     @model_validator(mode="after")
     def time_window(self):
@@ -39,4 +45,10 @@ class ExperimentInput(BaseModel):
             raise ValueError("Duration must exceed switch time + stop duration + 5 seconds.")
         if not self.name.strip():
             raise ValueError("Experiment name must not be blank.")
+        lo, hi = PLASMA_VISCOSITY_RANGE_MPAS
+        if self.use_fahraeus_lindqvist and not lo <= self.viscosity_mpas <= hi:
+            raise ValueError(
+                f"With the Fåhræus–Lindqvist correction on, viscosity_mpas must be the plasma viscosity "
+                f"({lo}–{hi} mPa·s), not whole-blood viscosity: the correction supplies the red-cell "
+                f"contribution itself. Got {self.viscosity_mpas:g} mPa·s.")
         return self

@@ -10,7 +10,9 @@ const R = (k: string) => tr(`in.r.${k}` as never);
 
 const INFO: Record<string, Info> = {
   'reservoir-a': { title: 'Reservoir A · base perfusate', quantitative: false, text: 'Source of F0 perfusate before the switch. Shown as a conceptual vessel; liquid level and colour are decorative.',
-    rows: (c) => [[R('baseViscosity'), `${fmt(c.config?.viscosity_mpas)} mPa·s`]] },
+    rows: (c) => (c.config?.use_fahraeus_lindqvist
+      ? [[R('plasmaViscosity'), `${fmt(c.config?.viscosity_mpas)} mPa·s`], [R('hematocrit'), fmt(c.config?.hematocrit)]]
+      : [[R('baseViscosity'), `${fmt(c.config?.viscosity_mpas)} mPa·s`]]) },
   'reservoir-b': { title: 'Reservoir B · incoming line', quantitative: false, text: 'Line selected at the switch. Its pressure mismatch is the configured offset; the model treats reservoirs as ideal pressure sources.',
     rows: (c) => [[R('offset'), `${fmt(c.config?.offset_pct, 0)} %`], [R('alteredRatio'), `${fmt(c.config?.altered_viscosity_ratio, 1)} ×`]] },
   manifold: { title: 'Selector + equalization manifold', quantitative: false, text: 'Represents the three switching topologies (stop-flow, pressure-controlled, equalized). Valve motion is not modelled; topology behaviour enters only through the first-order τ and waits.',

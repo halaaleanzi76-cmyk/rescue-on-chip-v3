@@ -21,13 +21,17 @@ import scipy.stats
 from scipy.linalg import expm
 
 from simulation.config import ExperimentInput
+from pydantic import ValidationError
+
 from simulation.engine import MODEL_VERSION, flow_ul_min, simulate
+from simulation.rheology import (FIT_DIAMETER_RANGE_UM, PLASMA_VISCOSITY_RANGE_MPAS, fahraeus_lindqvist_factor,
+                                 relative_apparent_viscosity)
 from validation.empirical import empirical_validation
 from vascular.contracts import VascularSolveInput
 from vascular.graph import build_default_network
 from vascular.solver import MODEL_VERSION as VASC_VERSION, solve_network
 
-SUITE_VERSION = "validation-suite-1.1.0"  # 1.1.0: category B derived from evidence files
+SUITE_VERSION = "validation-suite-1.2.0"  # 1.1.0: category B from evidence files; 1.2.0: rheology checks
 TOL = {
     "closed_form_rel": 1e-12, "network_rel": 1e-9, "mass_residual": 1e-9, "scaling_rel": 1e-9,
     "ode_rel": 1e-4, "delta_method_rel": 0.15, "benchmark_exact_rel": 1e-9, "benchmark_noisy_rel": 0.05,
@@ -147,6 +151,38 @@ def run_suite(extra_csv: dict | None = None) -> dict:
     r5 = simulate(ExperimentInput(replicates=100, radius_cv_pct=3.0, seed=11))
     fl = np.array([z["flow_ul_min"] for z in r5["replicates"] if z["arm"] == "F0V0"]); cv = fl.std(ddof=1) / fl.mean()
     rec.add(A, "uncertainty", "Uncertainty propagation CV_Q ≈ 4·CV_r (n=100)", "rel_diff", abs(cv - 0.12) / 0.12, TOL["delta_method_rel"], {"cv_mc": cv, "cv_first_order": 0.12})
+
+    # ---- A8 optional Fåhræus–Lindqvist viscosity (Pries 1992 in vitro): implementation behaviour, not validation
+    lims = {d: abs(fahraeus_lindqvist_factor(d, 0.45) - 1) for d in (200.0, 1978.0, 1e4, 1e5)}
+    rec.add(A, "rheology", "FL factor → 1 in the large-diameter limit (|f−1| at D = 10 mm, H = 0.45)", "abs_err", lims[1e4], 1e-6,
+            {"abs_f_minus_1": {f"{d:g} um": v for d, v in lims.items()},
+             "decreasing_towards_limit": all(a > b for a, b in zip(list(lims.values()), list(lims.values())[1:]))})
+    d_grid = np.geomspace(7.0, FIT_DIAMETER_RANGE_UM[1], 400)  # above the in-vitro minimum near 6.9 µm
+    eta_d = [relative_apparent_viscosity(d, 0.45) for d in d_grid]
+    rec.add(A, "rheology", "Apparent viscosity rises with diameter, 7–1978 µm (Fåhræus–Lindqvist direction), 400 points", "violations",
+            float(sum(b <= a for a, b in zip(eta_d, eta_d[1:]))), 0.0)
+    h_viol = 0
+    for d in (10.0, 50.0, 200.0, 1000.0):
+        eta_h = [relative_apparent_viscosity(d, h) for h in np.linspace(0, 0.7, 71)]
+        h_viol += sum(b <= a for a, b in zip(eta_h, eta_h[1:]))
+    rec.add(A, "rheology", "Apparent viscosity rises with haematocrit 0–0.7 at D = 10, 50, 200, 1000 µm", "violations", float(h_viol), 0.0)
+    rejected = 0.0
+    try:
+        ExperimentInput(use_fahraeus_lindqvist=True, viscosity_mpas=3.5)
+    except ValidationError:
+        rejected = 1.0
+    rec.add(A, "rheology", "Correction on: whole-blood viscosity (3.5 mPa·s) is rejected", "rejected", rejected, 1.0, mode="ge",
+            detail={"accepted_plasma_range_mpas": list(PLASMA_VISCOSITY_RANGE_MPAS)})
+    fl_cfg = ExperimentInput(use_fahraeus_lindqvist=True, viscosity_mpas=1.2, hematocrit=0.45)
+    fl_run = simulate(fl_cfg)
+    mu_app = 1.2e-3 * relative_apparent_viscosity(2 * fl_cfg.radius_um, 0.45)
+    q_fl = _hp(fl_cfg.pressure_pa, fl_cfg.radius_um * 1e-6, mu_app, fl_cfg.length_mm * 1e-3, fl_cfg.channels)
+    rec.add(A, "rheology", "Correction on: plasma (1.2 mPa·s) accepted; baseline flow = Poiseuille with plasma·η_rel(D, H)", "rel_err",
+            abs(fl_run["baseline_flow_ul_min"] - q_fl) / q_fl, TOL["closed_form_rel"],
+            {"viscosity_used_mpas": fl_run["viscosity_used_mpas"], "relative_apparent_viscosity": fl_run["rheology"]["relative_apparent_viscosity"]})
+    off = simulate(ExperimentInput())
+    rec.add(A, "rheology", "Correction off: engine uses the configured viscosity unchanged", "abs_err",
+            abs(off["viscosity_used_mpas"] - ExperimentInput().viscosity_mpas), 0.0)
 
     # ---- S1 2x2 synthetic benchmark recovery (known injected effects)
     def truth(c: ExperimentInput):

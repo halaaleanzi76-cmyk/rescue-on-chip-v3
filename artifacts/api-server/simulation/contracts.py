@@ -82,6 +82,18 @@ class RunSummary(BaseModel):
     pressure_target_met: bool
 
 
+class Rheology(BaseModel):
+    model: str
+    viscosity_used_mpas: float
+    reference: str | None = None
+    plasma_viscosity_mpas: float | None = None
+    hematocrit: float | None = None
+    nominal_diameter_um: float | None = None
+    relative_apparent_viscosity: float | None = None
+    smallest_arm_diameter_um: float | None = None
+    fit_diameter_range_um: list[float] | None = None
+
+
 class SimulationRun(BaseModel):
     id: str
     created_at: str
@@ -92,6 +104,8 @@ class SimulationRun(BaseModel):
     reynolds_number: float
     wall_shear_pa: float
     resistance_pa_s_m3: float
+    viscosity_used_mpas: float | None = None
+    rheology: Rheology | None = None
     metrics: list[MethodMetric]
     traces: list[TracePoint]
     arms: list[Arm]

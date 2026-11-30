@@ -26,7 +26,11 @@ const EXACT: Record<string, string> = {
     'أهداف الضغط تُفحص على تبديل اسمي حتمي واحد لكل طريقة، وليس على معيار المقترح (≥95% من التبديلات الناجحة تجريبيًا). البقايا تُقيَّم عند نهاية التشغيل المحددة، ويُذكر حجم الغسل.',
   'All defaults except proposal endpoint targets and illustrative six chips per arm are engineering assumptions requiring laboratory calibration. Not for diagnosis, patient connection or treatment.':
     'كل القيم الافتراضية، ما عدا أهداف المقترح والقيمة التوضيحية (ست رقائق لكل ذراع)، افتراضات هندسية تحتاج معايرة معملية. ليست للتشخيص ولا للتوصيل بمريض ولا للعلاج.',
+  'Fåhræus–Lindqvist option: viscosity is plasma viscosity × the relative apparent viscosity of a red-cell suspension in a tube of each channel\'s own diameter at the given discharge haematocrit (Pries et al. 1992, in-vitro glass-tube fit). Steady flow, uniform haematocrit; no phase separation at bifurcations, no endothelial surface layer, no plasma skimming.':
+    'خيار فاريوس–ليندكفيست: اللزوجة هي لزوجة البلازما مضروبة في اللزوجة الظاهرية النسبية لمعلّق خلايا الدم الحمراء في أنبوب بقطر كل قناة، عند هيماتوكريت التصريف المُدخل (Pries وآخرون 1992، توفيق لبيانات أنابيب زجاجية في المختبر). يُفترض جريان مستقر وهيماتوكريت منتظم، دون انفصال طوري عند التفرعات، ودون طبقة سطح بطانية، ودون قشط البلازما.',
   // engine warnings
+  'Fåhræus–Lindqvist correction evaluated outside the 3.3–1978 µm diameter range of its fit; apparent viscosity there is an extrapolation.':
+    'حُسب تصحيح فاريوس–ليندكفيست خارج نطاق القطر الذي وُفِّق عليه (3.3–1978 ميكرومتر)، فاللزوجة الظاهرية هناك استقراء.',
   'Rescue benefit is imposed by your geometric reversal input; it is not an efficacy prediction. Barrier outcome is not established.':
     'فائدة الإنقاذ مفروضة من مدخل العكس الهندسي الذي حددته، وليست تنبؤًا بالفعالية. ونتيجة الحاجز غير مثبتة.',
   'Zero radius variability produces zero-width synthetic intervals, not certainty about experiments.':

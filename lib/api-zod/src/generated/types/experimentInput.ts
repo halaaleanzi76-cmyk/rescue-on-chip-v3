@@ -136,4 +136,10 @@ export interface ExperimentInput {
      * @maximum 100
      */
   barrier_margin_pct?: number;
+  /**
+     * @minimum 0
+     * @maximum 0.7
+     */
+  hematocrit?: number;
+  use_fahraeus_lindqvist?: boolean;
 }

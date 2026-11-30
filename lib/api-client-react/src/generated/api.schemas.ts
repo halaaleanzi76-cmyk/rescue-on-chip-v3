@@ -355,6 +355,12 @@ export interface ExperimentInput {
      * @maximum 100
      */
   barrier_margin_pct?: number;
+  /**
+     * @minimum 0
+     * @maximum 0.7
+     */
+  hematocrit?: number;
+  use_fahraeus_lindqvist?: boolean;
 }
 
 export type ValidationErrorCtx = { [key: string]: unknown };
@@ -427,6 +433,18 @@ export interface MoleculeConformerResponse {
   method: string;
   seed: number;
   note: string;
+}
+
+export interface Rheology {
+  model: string;
+  viscosity_used_mpas: number;
+  reference?: string | null;
+  plasma_viscosity_mpas?: number | null;
+  hematocrit?: number | null;
+  nominal_diameter_um?: number | null;
+  relative_apparent_viscosity?: number | null;
+  smallest_arm_diameter_um?: number | null;
+  fit_diameter_range_um?: number[] | null;
 }
 
 export interface RunSummary {
@@ -507,6 +525,8 @@ export interface SimulationRun {
   reynolds_number: number;
   wall_shear_pa: number;
   resistance_pa_s_m3: number;
+  viscosity_used_mpas?: number | null;
+  rheology?: Rheology | null;
   metrics: MethodMetric[];
   traces: TracePoint[];
   arms: Arm[];

@@ -19,7 +19,9 @@ def add(kind, s):
 
 cases = [ExperimentInput(),
          ExperimentInput(rescue_fraction=0.5, radius_cv_pct=0, dead_volume_ul=10, duration_s=20, switch_s=5, stop_duration_s=1),
-         ExperimentInput(offset_pct=-150, radius_um=100, pressure_pa=10000, channels=200)]
+         ExperimentInput(offset_pct=-150, radius_um=100, pressure_pa=10000, channels=200),
+         ExperimentInput(use_fahraeus_lindqvist=True, viscosity_mpas=1.2),
+         ExperimentInput(use_fahraeus_lindqvist=True, viscosity_mpas=1.2, radius_um=5, narrowing_pct=70)]
 for c in cases:
     r = simulate(c)
     for a in r["assumptions"]: add("assumption", a)

@@ -8,9 +8,12 @@ import pandas as pd
 from scipy.integrate import cumulative_trapezoid, solve_ivp
 from scipy.stats import t as student_t
 from .config import ExperimentInput
+from .rheology import FIT_DIAMETER_RANGE_UM, REFERENCE as RHEOLOGY_REFERENCE, relative_apparent_viscosity
 
 # 1.0.2: canonical float defaults in the fingerprint payload (numerics unchanged from 1.0.1).
-MODEL_VERSION = "bench-1.0.2"
+# 1.1.0: optional Fåhræus–Lindqvist apparent viscosity (hematocrit, use_fahraeus_lindqvist; off by default).
+#        With the option off every numerical output equals 1.0.2 (checked against benchmarks/v4_baseline.json).
+MODEL_VERSION = "bench-1.1.0"
 METHODS = ["stop_flow", "pressure_controlled", "equalized"]
 LABELS = {"stop_flow": "Stop-flow selector", "pressure_controlled": "Pressure-controlled", "equalized": "Proposed equalization"}
 
@@ -19,9 +22,20 @@ def flow_ul_min(pressure, radius_m, viscosity_pa_s, length_m, channels):
     return np.asarray(pressure) * math.pi * radius_m**4 * channels / (8 * viscosity_pa_s * length_m) * 6e10
 
 
+def viscosity_pa_s(c: ExperimentInput, medium_pa_s: float, radius_m: float) -> float:
+    """Viscosity used in Poiseuille's law for a tube of this radius.
+
+    Off: the configured (Newtonian) viscosity, returned unchanged. On: plasma viscosity × η_rel(D, H)
+    from Pries et al. 1992 (in vitro), evaluated at this tube's own diameter."""
+    if not c.use_fahraeus_lindqvist:
+        return medium_pa_s
+    return medium_pa_s * relative_apparent_viscosity(2e6 * radius_m, c.hematocrit)
+
+
 def simulate(c: ExperimentInput):
     rng = np.random.default_rng(c.seed)
-    r, length, mu = c.radius_um * 1e-6, c.length_mm * 1e-3, c.viscosity_mpas * 1e-3
+    r, length, plasma_mu = c.radius_um * 1e-6, c.length_mm * 1e-3, c.viscosity_mpas * 1e-3
+    mu = viscosity_pa_s(c, plasma_mu, r)  # nominal channel; identical to the configured value when the option is off
     baseline = float(flow_ul_min(c.pressure_pa, r, mu, length, c.channels))
     # Dense around valve events; exact event samples prevent peak underestimation.
     time = np.unique(np.r_[np.linspace(0, c.duration_s, 601), c.switch_s,
@@ -86,19 +100,28 @@ def simulate(c: ExperimentInput):
     # Independently sampled chip geometry in the full 2x2. No synthetic efficacy data.
     arms, chips = [], []
     sigma = math.sqrt(math.log1p((c.radius_cv_pct/100)**2))
+    smallest_diameter_um = math.inf
     for fluid in [0, 1]:
         for vessel in [0, 1]:
             arm = f"F{fluid}V{vessel}"
+            # The F1 multiplier scales the suspending medium; the red-cell factor is applied per tube below.
+            medium = plasma_mu * (c.altered_viscosity_ratio if fluid else 1)
             viscosity = mu * (c.altered_viscosity_ratio if fluid else 1)
             radius_factor = 1-c.narrowing_pct/100 if vessel else 1
             open_channels = c.channels * (1-c.occlusion_pct/100 if vessel else 1)
             for replicate in range(c.replicates):
                 chip_r = r * math.exp(float(rng.normal(-sigma*sigma/2, sigma)))
-                vehicle = float(flow_ul_min(c.pressure_pa, chip_r*radius_factor, viscosity, length, open_channels))
                 # Hypothetical geometric reversal, explicitly not a drug response law.
                 rescue_radius = radius_factor + (1-radius_factor)*c.rescue_fraction
                 rescue_channels = open_channels + (c.channels-open_channels)*c.rescue_fraction
-                rescued = float(flow_ul_min(c.pressure_pa, chip_r*rescue_radius, viscosity, length, rescue_channels))
+                if c.use_fahraeus_lindqvist:
+                    mu_vehicle = viscosity_pa_s(c, medium, chip_r*radius_factor)
+                    mu_rescued = viscosity_pa_s(c, medium, chip_r*rescue_radius)
+                    smallest_diameter_um = min(smallest_diameter_um, 2e6*chip_r*min(radius_factor, rescue_radius))
+                else:
+                    mu_vehicle = mu_rescued = viscosity
+                vehicle = float(flow_ul_min(c.pressure_pa, chip_r*radius_factor, mu_vehicle, length, open_channels))
+                rescued = float(flow_ul_min(c.pressure_pa, chip_r*rescue_radius, mu_rescued, length, rescue_channels))
                 perm = c.permeability_um_s * (c.injury_permeability_ratio if vessel else 1)
                 chips.append({"arm": arm, "fluid": fluid, "vessel": vessel, "replicate": replicate+1,
                               "radius_um": chip_r*1e6, "flow_ul_min": vehicle, "rescue_flow_ul_min": rescued,
@@ -164,10 +187,25 @@ def simulate(c: ExperimentInput):
         warnings.append("Zero radius variability produces zero-width synthetic intervals, not certainty about experiments.")
     if not all(m["carryover_target_met"] for m in metrics):
         warnings.append("At least one topology has not reached 5% carryover by the configured run end.")
+    rheology = {"model": "newtonian_constant", "viscosity_used_mpas": c.viscosity_mpas}
+    if c.use_fahraeus_lindqvist:
+        eta = mu / plasma_mu
+        rheology = {"model": "pries_1992_in_vitro_apparent_viscosity", "reference": RHEOLOGY_REFERENCE,
+                    "plasma_viscosity_mpas": c.viscosity_mpas, "hematocrit": c.hematocrit,
+                    "nominal_diameter_um": 2*c.radius_um, "relative_apparent_viscosity": eta,
+                    "viscosity_used_mpas": mu*1e3, "smallest_arm_diameter_um": smallest_diameter_um,
+                    "fit_diameter_range_um": list(FIT_DIAMETER_RANGE_UM)}
+        assumptions.append(
+            "Fåhræus–Lindqvist option: viscosity is plasma viscosity × the relative apparent viscosity of a red-cell suspension "
+            "in a tube of each channel's own diameter at the given discharge haematocrit (Pries et al. 1992, in-vitro glass-tube fit). "
+            "Steady flow, uniform haematocrit; no phase separation at bifurcations, no endothelial surface layer, no plasma skimming.")
+        if smallest_diameter_um < FIT_DIAMETER_RANGE_UM[0] or 2*c.radius_um > FIT_DIAMETER_RANGE_UM[1]:
+            warnings.append("Fåhræus–Lindqvist correction evaluated outside the 3.3–1978 µm diameter range of its fit; apparent viscosity there is an extrapolation.")
     payload = c.model_dump()
     fingerprint = hashlib.sha256((MODEL_VERSION+json.dumps(payload,sort_keys=True,separators=(",",":"))).encode()).hexdigest()
     return {"config": payload, "model_version": MODEL_VERSION, "fingerprint": fingerprint,
             "baseline_flow_ul_min": baseline, "reynolds_number": float(reynolds),
+            "viscosity_used_mpas": rheology["viscosity_used_mpas"], "rheology": rheology,
             "wall_shear_pa": c.pressure_pa*r/(2*length),
             "resistance_pa_s_m3": 8*mu*length/(math.pi*r**4*c.channels),
             "metrics": metrics, "traces": traces, "arms": arms, "replicates": chips,

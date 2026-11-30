@@ -17,10 +17,12 @@ FAST = Params(t_end=12.0)
 # The published engine, its validation suite and the packaged evidence must stay byte-identical.
 # A pin is changed only together with a deliberate change to that file, with the reason noted beside it.
 ORIGINAL_SHA256 = {
-    "artifacts/api-server/simulation/engine.py": "fc4cc33a2a752fc499934386c9b844527d5cf1839e6cff3712269a83a7a91d6c",
-    "artifacts/api-server/simulation/config.py": "fd183500b0668829e359fd180e11941cd3137ce79e16921235f500a2f03563e7",
-    # Re-pinned 2026-12-01 (v4 evidence pass): category B now read from the evidence outputs (validation/empirical.py).
-    "artifacts/api-server/validation/suite.py": "4cd88d23478c87a5a502925555299be1933d1dd75eddae29cc3a7d2e8cb06b30",
+    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity (off by default; outputs bit-identical with it off).
+    "artifacts/api-server/simulation/engine.py": "de603764abd4539dbd211a54d49d5a4cfcc80f34e7391be388f4134a2acdac94",
+    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity (off by default; outputs bit-identical with it off).
+    "artifacts/api-server/simulation/config.py": "978882bb97739f51f6216f52a0f2b8ed7ae3d8fbf98d9ed39e57ea08abb0c6ee",
+    # Re-pinned 2026-12-01 (v4 pass): category B read from the evidence outputs; rheology checks added.
+    "artifacts/api-server/validation/suite.py": "a863d1b5eed8572e709d8ff3c0ad9871cdf33f74acd04595069ca4848536022a",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/verification_results.json": "378c35f3c868761229cc4e8a0d967d8f2aa97a4dd3e110eaa812b7112cdfacc9",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/EXPERIMENT_RESULTS.csv": "b65cb30ff8791c1dd86c085b92452ebc510510c37a01555b3f4b83c07208ff04",
 }

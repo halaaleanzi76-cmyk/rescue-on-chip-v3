@@ -1116,6 +1116,16 @@ components:
           minimum: 0.0
           title: Barrier Margin Pct
           default: 10
+        hematocrit:
+          type: number
+          maximum: 0.7
+          minimum: 0.0
+          title: Hematocrit
+          default: 0.45
+        use_fahraeus_lindqvist:
+          type: boolean
+          title: Use Fahraeus Lindqvist
+          default: false
       additionalProperties: false
       type: object
       title: ExperimentInput
@@ -1418,6 +1428,56 @@ components:
       - seed
       - note
       title: MoleculeConformerResponse
+    Rheology:
+      properties:
+        model:
+          type: string
+          title: Model
+        viscosity_used_mpas:
+          type: number
+          title: Viscosity Used Mpas
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference
+        plasma_viscosity_mpas:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Plasma Viscosity Mpas
+        hematocrit:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Hematocrit
+        nominal_diameter_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Nominal Diameter Um
+        relative_apparent_viscosity:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Relative Apparent Viscosity
+        smallest_arm_diameter_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Smallest Arm Diameter Um
+        fit_diameter_range_um:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Fit Diameter Range Um
+      type: object
+      required:
+      - model
+      - viscosity_used_mpas
+      title: Rheology
     RunSummary:
       properties:
         id:
@@ -1550,6 +1610,15 @@ components:
         resistance_pa_s_m3:
           type: number
           title: Resistance Pa S M3
+        viscosity_used_mpas:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Viscosity Used Mpas
+        rheology:
+          anyOf:
+          - $ref: '#/components/schemas/Rheology'
+          - type: 'null'
         metrics:
           items:
             $ref: '#/components/schemas/MethodMetric'

@@ -63,12 +63,14 @@ export function MetricsPanel({ run, kind, vis, groups, methods, method, pb, cros
     );
   }
 
+  // With the Fåhræus–Lindqvist option the frames carry the apparent viscosity the engine used, not the plasma input.
+  const fl = !!run.config.use_fahraeus_lindqvist;
   const xMm = crossPos * vis.geometry.length_mm;
   const pAtX = s ? interpUniform(s.axial, crossPos) : null;
   const cmp: [string, number | undefined, number | undefined, string][] = [
     [t('m.q.inletPressure'), s0?.pressure_pa, s?.pressure_pa, 'Pa'], [t('m.q.flow'), s0?.flow_ul_min, s?.flow_ul_min, 'µL/min'],
     [t('m.q.meanVelocity'), s0?.mean_velocity_mm_s, s?.mean_velocity_mm_s, 'mm/s'], [t('m.q.wallShear'), s0?.wall_shear_pa, s?.wall_shear_pa, 'Pa'],
-    [t('m.q.viscosity'), s0?.viscosity_mpas, s?.viscosity_mpas, 'mPa·s'], [t('m.q.carryover'), s0?.carryover_pct, s?.carryover_pct, '%'],
+    [fl ? t('m.q.viscosityApparent') : t('m.q.viscosity'), s0?.viscosity_mpas, s?.viscosity_mpas, 'mPa·s'], [t('m.q.carryover'), s0?.carryover_pct, s?.carryover_pct, '%'],
   ];
 
   return (
@@ -94,7 +96,7 @@ export function MetricsPanel({ run, kind, vis, groups, methods, method, pb, cros
           <Readout icon={Waves} label={t('m.meanVelocity')} value={fmt(s?.mean_velocity_mm_s, 3)} unit="mm/s" tid="text-live-velocity" />
           <Readout icon={Waves} label={t('m.centerline')} value={fmt(s?.centerline_velocity_mm_s, 3)} unit="mm/s" tid="text-live-centerline" />
           <Readout icon={Ruler} label={t('m.wallShear')} value={fmt(s?.wall_shear_pa, 3)} unit="Pa" tid="text-live-shear" />
-          <Readout icon={Thermometer} label={t('m.viscosity')} value={fmt(s?.viscosity_mpas, 3)} unit="mPa·s" tid="text-live-viscosity" />
+          <Readout icon={Thermometer} label={fl ? t('m.viscosityApparent') : t('m.viscosity')} value={fmt(s?.viscosity_mpas, 3)} unit="mPa·s" tid="text-live-viscosity" />
           <Readout icon={FlaskRound} label={t('m.carryover')} value={fmt(s?.carryover_pct, 2)} unit="%" tid="text-live-carryover" />
           <Readout icon={ArrowRight} label={t('m.displacement')} value={fmt(s?.displacement_mm, 3)} unit="mm" tid="text-live-displacement" />
         </div>

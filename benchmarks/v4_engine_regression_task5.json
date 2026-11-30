@@ -1,0 +1,52 @@
+{
+ "baseline": "benchmarks/v4_baseline.json",
+ "model_version_now": "bench-1.1.0",
+ "tolerance_rel": 1e-09,
+ "compared_numbers": 54557,
+ "compared_other": 13880,
+ "bit_identical": 54557,
+ "max_rel": 0.0,
+ "max_rel_at": null,
+ "max_abs": 0.0,
+ "missing": [],
+ "added": [
+  "simulate[defaults].viscosity_used_mpas",
+  "simulate[defaults].rheology",
+  "simulate[defaults].config.hematocrit",
+  "simulate[defaults].config.use_fahraeus_lindqvist",
+  "simulate[high_offset_long_wait].viscosity_used_mpas",
+  "simulate[high_offset_long_wait].rheology",
+  "simulate[high_offset_long_wait].config.hematocrit",
+  "simulate[high_offset_long_wait].config.use_fahraeus_lindqvist",
+  "simulate[narrow_viscous].viscosity_used_mpas",
+  "simulate[narrow_viscous].rheology",
+  "simulate[narrow_viscous].config.hematocrit",
+  "simulate[narrow_viscous].config.use_fahraeus_lindqvist",
+  "simulate[wide_fast_rescue].viscosity_used_mpas",
+  "simulate[wide_fast_rescue].rheology",
+  "simulate[wide_fast_rescue].config.hematocrit",
+  "simulate[wide_fast_rescue].config.use_fahraeus_lindqvist"
+ ],
+ "changed_other": [],
+ "expected_to_differ": {
+  "model_version": [
+   "defaults",
+   "high_offset_long_wait",
+   "narrow_viscous",
+   "wide_fast_rescue"
+  ],
+  "fingerprint": [
+   "defaults",
+   "high_offset_long_wait",
+   "narrow_viscous",
+   "wide_fast_rescue"
+  ],
+  "config": [
+   "defaults",
+   "high_offset_long_wait",
+   "narrow_viscous",
+   "wide_fast_rescue"
+  ]
+ },
+ "pass": true
+}

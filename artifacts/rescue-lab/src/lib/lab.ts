@@ -12,8 +12,24 @@ export interface FieldSpec {
   step?: number;
   int?: boolean;
   text?: boolean;
+  /** On/off switch, stored as 'true' / 'false' in the form. */
+  bool?: boolean;
+  /** One of a fixed set of values. */
+  choices?: readonly string[];
   hint: string;
+  /** Message keys when they differ from field.<key>.label|hint (used by `variant`). */
+  labelKey?: string;
+  hintKey?: string;
+  /** Shown (and validated) only when this returns true for the current form. */
+  showIf?: (f: FormState) => boolean;
+  /** Overrides that depend on other inputs, e.g. a different allowed range. */
+  variant?: (f: FormState) => Partial<FieldSpec>;
 }
+
+export const flOn = (f: FormState) => f.use_fahraeus_lindqvist === 'true';
+/** The field as it applies to the current form. */
+export const specFor = (s: FieldSpec, f?: FormState | null): FieldSpec => (f && s.variant ? { ...s, ...s.variant(f) } : s);
+export const isShown = (s: FieldSpec, f?: FormState | null) => !s.showIf || !f || s.showIf(f);
 
 export interface FieldGroup {
   id: string;
@@ -43,7 +59,12 @@ export const GROUPS: FieldGroup[] = [
       { key: 'radius_um', label: 'Channel radius', unit: 'µm', min: 5, max: 100, step: 0.5, hint: 'Nominal circular radius' },
       { key: 'length_mm', label: 'Channel length', unit: 'mm', min: 1, max: 100, step: 0.5, hint: 'Per channel' },
       { key: 'channels', label: 'Parallel channels', unit: 'count', int: true, min: 1, max: 200, step: 1, hint: 'Identical parallel branches' },
-      { key: 'viscosity_mpas', label: 'Base viscosity', unit: 'mPa·s', min: 0.5, max: 10, step: 0.1, hint: 'Healthy perfusate (F0)' },
+      { key: 'viscosity_mpas', label: 'Base viscosity', unit: 'mPa·s', min: 0.5, max: 10, step: 0.1, hint: 'Healthy perfusate (F0)',
+        variant: (f) => (flOn(f) ? { label: 'Plasma viscosity', labelKey: 'field.viscosity_mpas.plasma.label', min: 0.9, max: 1.6, step: 0.01,
+          hint: 'Plasma, not whole blood: the correction adds the red-cell contribution itself', hintKey: 'field.viscosity_mpas.plasma.hint' } : {}) },
+      { key: 'use_fahraeus_lindqvist', label: 'Fåhræus–Lindqvist blood viscosity', bool: true,
+        hint: 'Off: constant viscosity as entered. On: apparent blood viscosity from each tube’s diameter and the haematocrit (Pries 1992, in vitro).' },
+      { key: 'hematocrit', label: 'Haematocrit', min: 0, max: 0.7, step: 0.01, hint: 'Discharge haematocrit H_D', showIf: flOn },
       { key: 'altered_viscosity_ratio', label: 'Altered viscosity ratio', unit: '×', min: 1, max: 5, step: 0.1, hint: 'F1 fluid multiplier' },
       { key: 'narrowing_pct', label: 'Vessel narrowing', unit: '%', min: 0, max: 70, step: 1, hint: 'V1 radius reduction' },
       { key: 'occlusion_pct', label: 'Occluded channels', unit: '%', min: 0, max: 90, step: 1, hint: 'Fraction of channels blocked in V1' },
@@ -94,8 +115,9 @@ export const ALL_FIELDS = GROUPS.flatMap((g) => g.fields);
 /** Localized texts for groups and fields (English in GROUPS is the fallback). */
 export const groupTitle = (g: FieldGroup) => trd(`group.${g.id}.title`, g.title);
 export const groupNote = (g: FieldGroup) => trd(`group.${g.id}.note`, g.note);
-export const fieldLabel = (f: FieldSpec) => trd(`field.${f.key}.label`, f.label);
-export const fieldHint = (f: FieldSpec) => trd(`field.${f.key}.hint`, f.hint);
+export const fieldLabel = (f: FieldSpec) => trd(f.labelKey ?? `field.${f.key}.label`, f.label);
+export const fieldHint = (f: FieldSpec) => trd(f.hintKey ?? `field.${f.key}.hint`, f.hint);
+export const choiceLabel = (f: FieldSpec, value: string) => trd(`field.${f.key}.${value}`, value);
 export const fieldUnit = (f: FieldSpec) => (f.unit === 'count' ? tr('unit.count') : f.unit);
 
 export type FormState = Record<string, string>;
@@ -111,9 +133,22 @@ export function toForm(c: ExperimentInput): FormState {
 
 export function validate(f: FormState): { errors: Record<string, string>; data: ExperimentInput | null } {
   const errors: Record<string, string> = {};
-  const data: Record<string, string | number> = {};
-  for (const s of ALL_FIELDS) {
+  const data: Record<string, string | number | boolean> = {};
+  for (const s0 of ALL_FIELDS) {
+    const s = specFor(s0, f);
     const raw = (f[s.key] ?? '').trim();
+    if (!isShown(s, f)) {
+      // Hidden inputs are not used by the engine in this configuration: send them only if valid.
+      const n = Number(raw);
+      if (raw !== '' && Number.isFinite(n) && (s.min === undefined || n >= s.min) && (s.max === undefined || n <= s.max)) data[s.key] = n;
+      continue;
+    }
+    if (s.bool) { data[s.key] = raw === 'true'; continue; }
+    if (s.choices) {
+      if (!s.choices.includes(raw)) errors[s.key] = tr('val.required');
+      else data[s.key] = raw;
+      continue;
+    }
     if (s.text) {
       if (!raw) errors[s.key] = tr('val.required');
       else if (raw.length > 100) errors[s.key] = tr('val.maxChars');
@@ -142,7 +177,7 @@ export function changedKeys(f: FormState, c: ExperimentInput | undefined): strin
   return ALL_FIELDS.filter((s) => {
     const a = (f[s.key] ?? '').trim();
     const b = c[s.key];
-    if (s.text) return a !== String(b ?? '');
+    if (s.text || s.bool || s.choices) return a !== String(b ?? '');
     return a === '' || Number(a) !== Number(b);
   }).map((s) => s.key);
 }

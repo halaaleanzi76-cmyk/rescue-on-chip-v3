@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useListRuns } from '@workspace/api-client-react';
 import { ChevronDown, Save, Undo2, RotateCcw, FileJson, FileText, FileSpreadsheet, Lock, FolderOpen,
   Fingerprint, SlidersHorizontal, Droplets, Timer, Cpu, Layers } from 'lucide-react';
-import { GROUPS, ALL_FIELDS, type FieldGroup, fmtDate, groupTitle, groupNote, fieldLabel, fieldHint, fieldUnit } from '@/lib/lab';
+import { GROUPS, ALL_FIELDS, type FieldGroup, fmtDate, groupTitle, groupNote, fieldLabel, fieldHint, fieldUnit, specFor, isShown } from '@/lib/lab';
+import { ChoiceField } from '@/components/lab/choice-field';
 import { useI18n } from '@/lib/i18n';
 import type { LabSession } from '@/hooks/use-lab-session';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -90,9 +91,12 @@ export function ConfigPanel({ s }: { s: LabSession }) {
                     <div className="px-4 pb-3">
                       <p className="text-[10.5px] text-muted-foreground mb-2.5 leading-snug">{groupNote(g)}</p>
                       <div className="grid grid-cols-2 gap-x-2.5 gap-y-2.5">
-                        {g.fields.map((f) => {
+                        {g.fields.map((f0) => {
+                          const f = specFor(f0, form);
+                          if (!isShown(f, form)) return null;
                           const err = touched || changed.includes(f.key) ? v.errors[f.key] : undefined;
                           const mod = changed.includes(f.key);
+                          if (f.bool || f.choices) return <ChoiceField key={f.key} f={f} value={form[f.key]} onChange={(x) => s.setField(f.key, x)} changed={mod} compact />;
                           return (
                             <label key={f.key} className={cn('block min-w-0', (f.text || f.key === 'barrier_margin_pct') && 'col-span-2')} title={fieldHint(f)}>
                               <span className="flex items-center gap-1 text-[10.5px] text-muted-foreground leading-tight mb-1 truncate">

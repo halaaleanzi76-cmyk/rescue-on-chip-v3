@@ -30,7 +30,9 @@ def derive_visualization(run):
         displacement = cumulative_trapezoid(mean_velocity, times, initial=0)
         for i, point in enumerate(trace):
             old_fraction = float(point["carryover_pct"]) / 100
-            viscosity = config.viscosity_mpas * (old_fraction + (1-old_fraction)*config.altered_viscosity_ratio)
+            # Viscosity the engine used for the nominal channel (apparent viscosity when the
+            # Fåhræus–Lindqvist option is on; the configured value otherwise and for older runs).
+            viscosity = run.get("viscosity_used_mpas", config.viscosity_mpas) * (old_fraction + (1-old_fraction)*config.altered_viscosity_ratio)
             pressure = float(point["pressure_pa"])
             mean_v = float(mean_velocity[i])
             frames.append({

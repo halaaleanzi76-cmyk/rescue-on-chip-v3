@@ -9,6 +9,7 @@ import type { Chip } from './chip';
 import type { Contrast } from './contrast';
 import type { ExperimentInput } from './experimentInput';
 import type { MethodMetric } from './methodMetric';
+import type { Rheology } from './rheology';
 import type { Software } from './software';
 import type { TracePoint } from './tracePoint';
 import type { TracerPoint } from './tracerPoint';
@@ -23,6 +24,8 @@ export interface SimulationRun {
   reynolds_number: number;
   wall_shear_pa: number;
   resistance_pa_s_m3: number;
+  viscosity_used_mpas?: number | null;
+  rheology?: Rheology | null;
   metrics: MethodMetric[];
   traces: TracePoint[];
   arms: Arm[];

@@ -230,7 +230,7 @@ export default function Validation() {
                   <td className="py-1.5 pe-3 font-num" dir="ltr">{r.category} · {r.group}</td>
                   <td className="py-1.5 pe-3" dir="ltr">{r.check}</td>
                   <td className="py-1.5 pe-3 text-end font-num" dir="ltr">{r.metric} = {sci(r.value)}</td>
-                  <td className="py-1.5 text-end font-num" dir="ltr">{r.metric.includes('identical') || r.metric.includes('differs') || r.metric.includes('better') || r.metric.includes('failed') || r.metric.includes('ordered') || r.metric === 'ok' ? '= 1' : `≤ ${sci(r.tolerance)}`}</td>
+                  <td className="py-1.5 text-end font-num" dir="ltr">{r.metric.includes('identical') || r.metric.includes('differs') || r.metric.includes('better') || r.metric.includes('failed') || r.metric.includes('ordered') || r.metric === 'rejected' || r.metric === 'ok' ? '= 1' : `≤ ${sci(r.tolerance)}`}</td>
                 </tr>
               ))}
             </tbody>
