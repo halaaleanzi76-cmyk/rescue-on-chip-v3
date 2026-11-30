@@ -64,6 +64,8 @@ async def lifespan(app):
         # Small hosted instances are slow: execute the validation suite once in the background so the
         # first visitor gets the (genuinely computed) result without waiting.
         threading.Thread(target=lambda: validation_run(fresh=False), daemon=True).start()
+    import hospital_inbox                                   # DICOM receiver: studies sent by a hospital PACS
+    hospital_inbox.start(v4_analyze_upload, int(os.environ.get("RESCUE_DICOM_PORT", "11112")))
     yield
 
 
@@ -366,6 +368,21 @@ def v4_analyze_upload(body: dict):
             v7_bridge._na("V7 needs one frontal (AP) and one lateral run of the same injection.")
         out["timing_ms"]["v7"] = round(1000 * (_t.perf_counter() - t3), 1)
     return out
+
+
+@app.get("/api/hospital/inbox", operation_id="hospitalInbox")
+def hospital_inbox_list():
+    import hospital_inbox
+    return {"receiver": hospital_inbox.status(), "items": hospital_inbox.list_items()}
+
+
+@app.get("/api/hospital/inbox/{item_id}", operation_id="hospitalInboxItem")
+def hospital_inbox_item(item_id: str):
+    import hospital_inbox
+    it = hospital_inbox.get(item_id)
+    if not it:
+        raise HTTPException(404, "Unknown inbox item")
+    return it
 
 
 @app.post("/api/v4/simulate", operation_id="v4Simulate")

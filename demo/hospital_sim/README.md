@@ -1,20 +1,22 @@
 # Live hospital demo (simulation environment, Research Use Only)
 
-A simulated C-arm sends a finished DSA run with DICOM C-STORE to a real open-source hospital archive (Orthanc),
-which forwards it automatically to the Rescue-on-Chip node. The node runs the unchanged platform API and shows the
-result on the physician screen. No file is uploaded by hand.
+A simulated cath-lab C-arm stores a finished DSA study in a real open-source hospital archive (Orthanc). The
+«سيرفر المستشفى» page is the PACS console: an auto-routing rule (on by default) makes Orthanc send every complete
+angiography study to the Rescue-on-Chip platform with DICOM C-STORE, and each study also has a manual
+"Send to Rescue-on-Chip" button. The platform's own API is the DICOM receiver (RESCUE_NODE:11112); the study appears
+in the real dashboard under "Received from hospital PACS" and opens automatically. No file is uploaded by hand.
 
 ```
-cathlab.py (CATHLAB_01) --C-STORE--> Orthanc (HOSPITAL_PACS :4243, web :8043) --auto-route--> rescue_node.py (RESCUE_NODE :11112)
-                                                                                                 └── POST /api/v4/analyze (platform :8000)
-live screen: http://127.0.0.1:8100
+cathlab.py (CATHLAB_01) --C-STORE--> Orthanc (HOSPITAL_PACS :4243, web :8043)
+   --C-STORE (auto rule or manual button on the hospital server page :8100)--> platform API (RESCUE_NODE :11112)
+   --> same analysis as an upload (V4 + V6, V7 when both views) --> dashboard http://localhost:5173
 ```
 
 ## Run
 1. Install Orthanc once (default folder `C:\Program Files\Orthanc Server`).
 2. `.venv\Scripts\python.exe demo\hospital_sim\make_studies.py --real 0065_T0` (the real run needs the local AmTICIS archive; omit `--real` for synthetic only).
-3. `.venv\Scripts\python.exe demo\hospital_sim\run_demo.py` (starts the platform if needed, Orthanc on its own ports, the node, and opens the screen).
-4. Click a case. Close other heavy programs first: the analysis needs about 1–2 GB of free memory.
+3. `.venv\Scripts\python.exe demo\hospital_sim\run_demo.py` (starts the platform if needed, Orthanc on its own ports with an empty archive, the hospital server page, and opens the platform and the hospital server page). Add `--keep-archive` to keep earlier studies.
+4. On the hospital server page, click a case under «غرفة القسطرة». Close other heavy programs first: the analysis needs about 1–2 GB of free memory.
 
 ## Cases
 | Button | Data | Expected screen |

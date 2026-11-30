@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, Upload, Loader2, Activity, FlaskConical, ShieldCheck, Clock, Info } from 'lucide-react';
 import { usePageTitle } from '@/components/shell';
 import { useI18n, type MessageKey } from '@/lib/i18n';
@@ -294,6 +294,68 @@ function SimulateCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?:
   );
 }
 
+type InboxItem = { id: string; status: 'analyzing' | 'done' | 'failed'; received_at: number; calling_aet: string; patient: string;
+  patient_id: string; study: string; institution: string; runs: number; views: string[]; color?: string; v7_band?: string | null;
+  v6_band?: string | null; analysed_s?: number; error?: string };
+type Inbox = { receiver: { listening: boolean; port: number | null; ae_title: string; error: string | null }; items: InboxItem[] };
+
+/** Studies sent by the hospital PACS to this platform's DICOM receiver (RESCUE_NODE). New finished studies open automatically. */
+function HospitalInbox({ t, onOpen, activeId }: { t: (k: MessageKey, v?: Record<string, string | number>) => string;
+  onOpen: (id: string) => void; activeId: string | null }) {
+  const [inbox, setInbox] = useState<Inbox | null>(null);
+  const opened = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const d = await apiJson<Inbox>('/api/hospital/inbox');
+        if (!alive) return;
+        if (opened.current === null) opened.current = new Set(d.items.map((i) => i.id));   // ignore history on page load
+        const fresh = d.items.find((i) => i.status === 'done' && !opened.current!.has(i.id));
+        if (fresh) { opened.current.add(fresh.id); onOpen(fresh.id); }
+        d.items.filter((i) => i.status === 'failed').forEach((i) => opened.current!.add(i.id));
+        setInbox(d);
+      } catch { /* platform restarting */ }
+    };
+    tick();
+    const h = setInterval(tick, 1500);
+    return () => { alive = false; clearInterval(h); };
+  }, [onOpen]);
+  if (!inbox) return null;
+  const rx = inbox.receiver;
+  const time = (s: number) => new Date(s * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return (
+    <section className="rounded-2xl border bg-white p-3" data-testid="hospital-inbox">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-sm font-bold text-[#10243A]">{t('inbox.title')}</span>
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground" data-testid="inbox-receiver" data-listening={rx.listening ? 'yes' : 'no'}>
+          <span className={cn('h-2 w-2 rounded-full', rx.listening ? 'bg-[#1E8E4E]' : 'bg-[#C0392B]')} />
+          <span dir="ltr">{rx.ae_title} :{rx.port ?? '—'}</span> · {rx.listening ? t('inbox.listening') : t('inbox.off')}
+        </span>
+        {!inbox.items.length && <span className="text-[11px] text-muted-foreground">{t('inbox.empty')}</span>}
+      </div>
+      {!!inbox.items.length && (
+        <div className="mt-2 flex gap-2 overflow-x-auto pb-1" data-testid="inbox-items">
+          {inbox.items.slice(0, 8).map((i) => (
+            <button key={i.id} type="button" disabled={i.status !== 'done'} onClick={() => onOpen(i.id)} data-testid="inbox-item" data-status={i.status}
+              className={cn('min-w-[210px] rounded-xl border px-3 py-2 text-start text-xs transition', activeId === i.id ? 'ring-2 ring-[#087F8C]' : 'hover:border-[#087F8C]',
+                i.status !== 'done' && 'opacity-80')}>
+              <div className="flex items-center gap-2">
+                {i.status === 'analyzing' ? <Loader2 className="h-3.5 w-3.5 animate-spin text-[#087F8C]" />
+                  : <span className={cn('h-2.5 w-2.5 rounded-full', i.status === 'failed' ? 'bg-[#C0392B]' : COLORS[i.color ?? 'GRAY']?.dot)} />}
+                <b className="truncate">{i.patient.replace(/\^/g, ' ')}</b>
+                <span className="ms-auto font-num text-muted-foreground">{time(i.received_at)}</span>
+              </div>
+              <div className="mt-0.5 text-muted-foreground truncate">{i.status === 'analyzing' ? t('inbox.analyzing')
+                : i.status === 'failed' ? t('inbox.failed') : t('inbox.views', { n: i.runs })} · <span dir="ltr">{i.calling_aet}</span></div>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function V4Dashboard() {
   const { t, lang } = useI18n();
   const bt = (x: string | null | undefined) => backendText(x, lang);
@@ -310,6 +372,14 @@ export default function V4Dashboard() {
   const [last, setLast] = useState<{ kind: 'case'; id: string } | { kind: 'upload'; payload: Record<string, unknown> } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => { apiJson<CaseInfo[]>('/api/v4/cases').then(setCases).catch(() => setCases([])); }, []);
+  const [inboxId, setInboxId] = useState<string | null>(null);
+  const openInbox = useCallback(async (id: string) => {
+    setBusy('inbox'); setErr(null);
+    try {
+      const it = await apiJson<{ result: Result }>(`/api/hospital/inbox/${id}`);
+      setR(it.result); setInboxId(id); setLast(null);
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
+  }, []);
   const evidence = useMemo(() => {
     const rv = parseFloat(ev.rv), xr = parseFloat(ev.xr);
     return (Number.isFinite(rv) || Number.isFinite(xr)) ? { relative_blood_viscosity: Number.isFinite(rv) ? rv : null, crossover_recovery_ratio: Number.isFinite(xr) ? xr : null } : null;
@@ -322,7 +392,7 @@ export default function V4Dashboard() {
       else if (!withEv) setEv({ rv: '', xr: '' });
       const body = withEv ? { evidence } : {};
       setR(await apiJson<Result>(`/api/v4/cases/${id}/analyze`, { method: 'POST', body: JSON.stringify(body) }));
-      setLast({ kind: 'case', id });
+      setLast({ kind: 'case', id }); setInboxId(null);
     } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
   };
   const onFiles = async (files: FileList | null) => {
@@ -333,7 +403,7 @@ export default function V4Dashboard() {
       const payload: Record<string, unknown> = { files: arr, fps: parseFloat(fps) || null, presubtracted: presub, view: view || null, evidence };
       if (second && view) payload.second_view = { files: [second], fps: parseFloat(fps) || null, presubtracted: presub, view: view === 'S' ? 'C' : 'S' };
       setR(await apiJson<Result>('/api/v4/analyze', { method: 'POST', body: JSON.stringify(payload) }));
-      setLast({ kind: 'upload', payload });
+      setLast({ kind: 'upload', payload }); setInboxId(null);
     } catch (e) { setErr((e as Error).message); } finally { setBusy(null); if (fileRef.current) fileRef.current.value = ''; }
   };
   const reanalyze = async () => {
@@ -351,6 +421,7 @@ export default function V4Dashboard() {
         </div>
         <span className="rounded-full border border-[#C2410C]/40 bg-[#FFF7F4] px-3 py-1 text-[11px] font-semibold text-[#9A3412]" data-testid="ruo-badge">{t('v4.ruo')}</span>
       </header>
+      <HospitalInbox t={t} onOpen={openInbox} activeId={inboxId} />
       <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4">
         <section className="rounded-2xl border bg-white p-3"><Viewer r={r} t={t} lang={lang} /></section>
         <div className="space-y-4">

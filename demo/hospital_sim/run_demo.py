@@ -1,15 +1,16 @@
 """One command for the live hospital demo (simulation environment, Research Use Only).
 
-Starts, in order: the platform API (via start.ps1 if it is not running), the simulated hospital PACS (Orthanc,
-its own config and storage under demo/hospital_sim/.orthanc, ports 4243 DICOM / 8043 web so it never touches an
-Orthanc service installed on this machine), and the Rescue-on-Chip node with the live screen. Ctrl+C stops what
-it started.
+Starts, in order: the platform (via start.ps1 if it is not running; its API listens for DICOM as RESCUE_NODE:11112),
+the hospital PACS (Orthanc, own config and storage under demo/hospital_sim/.orthanc, ports 4243 DICOM / 8043 web so it
+never touches an Orthanc service installed on this machine), and the «سيرفر المستشفى» page that routes studies from the
+PACS to the platform. Opens the platform and the hospital server page. Ctrl+C stops what it started.
 
     .venv\\Scripts\\python.exe demo\\hospital_sim\\run_demo.py
 """
 from __future__ import annotations
 
 import json
+import shutil
 import os
 import subprocess
 import sys
@@ -60,10 +61,9 @@ def write_config(plugins: list[Path]) -> Path:
         "RemoteAccessAllowed": False, "AuthenticationEnabled": False,
         "DicomModalities": {"rescue": ["RESCUE_NODE", "127.0.0.1", 11112], "cathlab": ["CATHLAB_01", "127.0.0.1", 11113]},
         "DicomAlwaysAllowStore": True, "DicomCheckCalledAet": False,
-        "LuaScripts": [(HERE / "autoroute.lua").as_posix()],
         "Plugins": [p.as_posix() for p in plugins],
         "OrthancExplorer2": {"Enable": True, "IsDefaultOrthancUI": True},
-        "StableAge": 5,
+        "StableAge": 2,
     }
     p = RUNTIME / "orthanc.json"
     p.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
@@ -73,25 +73,33 @@ def write_config(plugins: list[Path]) -> Path:
 def main() -> None:
     procs: list[subprocess.Popen] = []
     try:
-        if not up("http://127.0.0.1:8000/api/healthz"):
-            print("Starting the platform (start.ps1)...")
+        for attempt in range(3):           # the local database can need >10 s of crash recovery: retry start.ps1
+            if up("http://127.0.0.1:8000/api/healthz"):
+                break
+            print(f"Starting the platform (start.ps1), attempt {attempt + 1}...")
             subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                             str(ROOT / "start.ps1"), "-NoBrowser"], cwd=ROOT, check=False)
-            wait("http://127.0.0.1:8000/api/healthz", 180, "Platform API")
+            t0 = time.time()
+            while time.time() - t0 < 20 and not up("http://127.0.0.1:8000/api/healthz"):
+                time.sleep(1)
+        wait("http://127.0.0.1:8000/api/healthz", 120, "Platform API")
         if not (HERE / "studies" / "index.json").exists():
             subprocess.run([sys.executable, str(HERE / "make_studies.py")], check=True)
         if not up("http://127.0.0.1:8043/system"):
             exe, plugins = orthanc_exe()
+            if "--keep-archive" not in sys.argv and (RUNTIME / "db").exists():
+                shutil.rmtree(RUNTIME / "db")       # every demo starts with an empty archive (demo storage only)
             cfg = write_config(plugins)
             log = open(RUNTIME / "orthanc.log", "w", encoding="utf-8")
             print("Starting the hospital PACS (Orthanc)...")
             procs.append(subprocess.Popen([str(exe), str(cfg)], cwd=str(exe.parent), stdout=log, stderr=subprocess.STDOUT))
             wait("http://127.0.0.1:8043/system", 60, "Orthanc")
-        print("Starting the Rescue-on-Chip node...")
-        procs.append(subprocess.Popen([sys.executable, str(HERE / "rescue_node.py")], cwd=str(HERE)))
-        wait("http://127.0.0.1:8100/api/health", 60, "Rescue node")
+        print("Starting the hospital server page...")
+        procs.append(subprocess.Popen([sys.executable, str(HERE / "hospital_server.py")], cwd=str(HERE)))
+        wait("http://127.0.0.1:8100/api/state", 60, "Hospital server page")
+        webbrowser.open("http://localhost:5173")
         webbrowser.open("http://127.0.0.1:8100")
-        print("Live screen: http://127.0.0.1:8100   PACS: http://127.0.0.1:8043   (Ctrl+C to stop)")
+        print("Platform: http://localhost:5173   Hospital server: http://127.0.0.1:8100   PACS: http://127.0.0.1:8043   (Ctrl+C to stop)")
         while all(p.poll() is None for p in procs):
             time.sleep(1)
     except KeyboardInterrupt:

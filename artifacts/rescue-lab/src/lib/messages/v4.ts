@@ -49,6 +49,9 @@ export const v4 = defineMessages({
   'v7.bandNote': 'In cross-validation, {p} % of injections in this band had poor reperfusion.',
   'v7.perf': 'Cross-validated on 411 injections (331 patients): AUROC {a} (95 % CI {lo}–{hi}). Acquisition length alone: {f}; adjusted for it: {adj}.',
   'v7.second': '+ Other view (V7)', 'v7.secondSet': 'Other view: {n}', 'v7.clear': 'remove',
+  'inbox.title': 'Received from hospital PACS', 'inbox.listening': 'DICOM receiver listening',
+  'inbox.off': 'DICOM receiver off', 'inbox.empty': 'No study received yet. Studies sent by the hospital server appear here and open automatically.',
+  'inbox.analyzing': 'Analysing…', 'inbox.failed': 'Analysis failed', 'inbox.views': '{n} run(s)',
   'v7.secondHint': 'Optional: add the other projection of the same injection (choose this file first, then upload the main run with its projection selected).',
 }, {
   'v4.nav': 'لوحة V4', 'v4.navWorkspace': 'مساحة البحث',
@@ -98,5 +101,8 @@ export const v4 = defineMessages({
   'v7.bandNote': 'في التحقق المتقاطع، {p} % من الحقن في هذا النطاق كانت إعادة التروية فيها ضعيفة.',
   'v7.perf': 'تحقق متقاطع على 411 حقنة (331 مريضًا): AUROC {a} (فترة ثقة 95 %: {lo}–{hi}). طول التصوير وحده: {f}؛ وبعد ضبط أثره: {adj}.',
   'v7.second': '+ المنظر الثاني (V7)', 'v7.secondSet': 'المنظر الثاني: {n}', 'v7.clear': 'إزالة',
+  'inbox.title': 'الوارد من أرشيف المستشفى (PACS)', 'inbox.listening': 'مستقبِل DICOM يعمل',
+  'inbox.off': 'مستقبِل DICOM متوقف', 'inbox.empty': 'لم تصل أي دراسة بعد. الدراسات المرسلة من سيرفر المستشفى تظهر هنا وتُفتح تلقائيًا.',
+  'inbox.analyzing': 'جارٍ التحليل…', 'inbox.failed': 'تعذّر التحليل', 'inbox.views': '{n} تصوير',
   'v7.secondHint': 'اختياري: أضف المنظر الآخر للحقنة نفسها (اختر هذا الملف أولًا، ثم ارفع التصوير الأساسي بعد تحديد منظره).',
 });

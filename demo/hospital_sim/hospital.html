@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيرفر المستشفى — أرشيف الصور الطبية (PACS)</title>
+<style>
+  :root { --bg:#f3f5f8; --panel:#fff; --line:#dfe4ea; --ink:#17212b; --muted:#66727f; --brand:#0b5c7a;
+          --ok:#1f8a4c; --warn:#b7791f; --bad:#c0392b; --chip:#eef2f6; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif; font-size:14px; }
+  header { background:#0d2233; color:#fff; padding:12px 24px; display:flex; align-items:center; gap:18px; }
+  header .logo { width:34px; height:34px; border-radius:8px; background:#1b6f94; display:grid; place-items:center; font-weight:700; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header h1 small { display:block; font-size:12px; color:#9db4c6; font-weight:400; direction:ltr; text-align:right; }
+  header .sim { margin-inline-start:auto; background:#3d2a12; color:#f6c97a; border:1px solid #6b4a1c; padding:4px 12px; border-radius:999px; font-size:12px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 24px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .chip { display:inline-flex; align-items:center; gap:8px; background:var(--chip); border-radius:8px; padding:7px 12px; font-size:13px; }
+  .chip i { width:9px; height:9px; border-radius:50%; background:#9aa6b2; display:inline-block; }
+  .chip i.on { background:var(--ok); } .chip i.off { background:var(--bad); }
+  .chip b { font-weight:600; } .chip code { direction:ltr; color:var(--muted); font-size:12px; }
+  .switch { margin-inline-start:auto; display:flex; align-items:center; gap:10px; background:#e8f3ef; border:1px solid #bfe0cf; border-radius:10px; padding:7px 12px; }
+  .switch.off { background:#f6f1e7; border-color:#e6d3ae; }
+  .switch input { width:40px; height:22px; accent-color:var(--ok); }
+  main { padding:18px 24px; display:grid; gap:16px; grid-template-columns: 320px 1fr; align-items:start; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card h2 { font-size:15px; margin:0 0 4px; } .card .sub { color:var(--muted); font-size:12px; margin-bottom:12px; }
+  .acq button { display:block; width:100%; text-align:right; margin-bottom:8px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#f9fbfc; font:inherit; cursor:pointer; }
+  .acq button:hover { border-color:var(--brand); } .acq button:disabled { opacity:.5; cursor:default; }
+  .acq button small { display:block; color:var(--muted); font-size:11.5px; direction:ltr; text-align:right; }
+  .progress { margin-top:10px; font-size:13px; color:var(--muted); }
+  .progress .track { height:6px; background:var(--chip); border-radius:6px; overflow:hidden; margin-top:6px; }
+  .progress .fill { height:100%; width:0; background:var(--brand); transition:width .2s; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:right; font-weight:600; color:var(--muted); font-size:12px; padding:8px 10px; border-bottom:1px solid var(--line); background:#fafbfc; }
+  td { padding:10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tr.new { animation: flash 2s ease-out; } @keyframes flash { from { background:#fff6dc; } to { background:transparent; } }
+  .thumbs { display:flex; gap:6px; } .thumbs img { width:58px; height:58px; object-fit:cover; border-radius:6px; background:#111; }
+  .pt b { display:block; } .pt span { color:var(--muted); font-size:12px; direction:ltr; display:inline-block; }
+  .muted { color:var(--muted); font-size:12px; }
+  .st { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .st.sent { background:#e6f4ec; color:var(--ok); } .st.sending { background:#e8f1f7; color:var(--brand); }
+  .st.failed { background:#fbeae8; color:var(--bad); } .st.none { background:var(--chip); color:var(--muted); }
+  .send { padding:7px 12px; border-radius:8px; border:1px solid var(--brand); background:var(--brand); color:#fff; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .send.ghost { background:#fff; color:var(--brand); } .send:disabled { opacity:.5; cursor:default; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  a { color:var(--brand); }
+  footer { padding:0 24px 20px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">H</div>
+  <h1>سيرفر المستشفى · أرشيف الصور الطبية<small>Hospital PACS · Orthanc · AE HOSPITAL_PACS</small></h1>
+  <span class="sim">بيئة محاكاة · للاستخدام البحثي فقط</span>
+</header>
+
+<div class="bar">
+  <span class="chip"><i id="d-pacs"></i><b>الأرشيف (PACS)</b><code>HOSPITAL_PACS :4243</code></span>
+  <span class="chip"><i id="d-rescue"></i><b>وجهة: منصة Rescue-on-Chip</b><code>RESCUE_NODE :11112</code></span>
+  <a class="chip" id="pacs-ui" target="_blank" href="#">واجهة Orthanc ↗</a>
+  <a class="chip" id="platform-ui" target="_blank" href="#">فتح المنصة ↗</a>
+  <label class="switch" id="sw">
+    <input type="checkbox" id="auto" checked>
+    <span><b>التوجيه التلقائي</b><br><span class="muted" id="auto-txt">كل دراسة قسطرة جديدة تُرسَل تلقائياً للمنصة عند اكتمالها</span></span>
+  </label>
+</div>
+
+<main>
+  <section class="card acq">
+    <h2>غرفة القسطرة</h2>
+    <div class="sub">جهاز القسطرة (C-arm) · AE CATHLAB_01 · يخزّن في الأرشيف بعد كل تصوير</div>
+    <div id="cases"></div>
+    <div class="progress" id="prog" hidden><span id="prog-txt"></span><div class="track"><div class="fill" id="prog-fill"></div></div></div>
+  </section>
+
+  <section class="card">
+    <h2>قائمة الدراسات في الأرشيف</h2>
+    <div class="sub">Worklist · الأحدث أولاً</div>
+    <table>
+      <thead><tr><th>الصور</th><th>المريض</th><th>الدراسة</th><th>وصلت الأرشيف</th><th>الإرسال إلى Rescue-on-Chip</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="empty">لا توجد دراسات بعد. ابدأ تصويراً من غرفة القسطرة.</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>بيئة محاكاة للعرض فقط: الحالات ١–٣ اصطناعية، والحالة ٤ صورة حقيقية من قاعدة بيانات بحثية منشورة (AmTICIS، CC BY-NC-ND 4.0) تُعرض بدون تعديل. الإرسال يتم ببروتوكول DICOM الحقيقي من Orthanc، والنتيجة تظهر داخل منصة Rescue-on-Chip.</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clock = (t) => t ? new Date(t * 1000).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
+let seen = new Set(), first = true;
+
+async function loadCases() {
+  const list = await (await fetch('/api/cases')).json();
+  $('cases').innerHTML = list.map(c => `<button data-id="${esc(c.id)}">${esc(c.title_ar)}<small>${esc(c.title_en)} · ${esc(c.data)}</small></button>`).join('');
+  document.querySelectorAll('#cases button').forEach(b => b.onclick = async () => {
+    const r = await fetch(`/api/acquire/${b.dataset.id}`, { method: 'POST' });
+    if (!r.ok) alert('جهاز القسطرة يصوّر حالياً');
+  });
+}
+
+async function refreshState() {
+  try {
+    const s = await (await fetch('/api/state')).json();
+    $('d-pacs').className = s.pacs ? 'on' : 'off';
+    const rx = s.platform_receiver;
+    $('d-rescue').className = rx && rx.listening ? 'on' : 'off';
+    $('pacs-ui').href = s.pacs_ui; $('platform-ui').href = s.platform_ui;
+    $('auto').checked = s.auto_forward;
+    $('sw').classList.toggle('off', !s.auto_forward);
+    $('auto-txt').textContent = s.auto_forward ? 'كل دراسة قسطرة جديدة تُرسَل تلقائياً للمنصة عند اكتمالها' : 'متوقف: الإرسال يدوي من زر كل دراسة';
+    const a = s.acquisition, busy = a.state === 'starting' || a.state === 'acquiring' || a.state === 'sending';
+    document.querySelectorAll('#cases button').forEach(b => b.disabled = busy);
+    $('prog').hidden = a.state === 'idle';
+    const txt = { starting: 'جهاز القسطرة يستعد…', acquiring: `جارٍ التصوير · إطار ${a.frame} من ${a.frames}`,
+                  sending: 'انتهى التصوير · يخزّن في الأرشيف…', stored: 'خُزّن في الأرشيف ✓', failed: 'تعذّر التخزين في الأرشيف' }[a.state] || '';
+    $('prog-txt').textContent = txt;
+    $('prog-fill').style.width = a.state === 'acquiring' && a.frames ? `${100 * a.frame / a.frames}%` : (a.state === 'idle' ? '0' : '100%');
+  } catch (_) {}
+}
+
+function routeCell(r) {
+  if (!r) return '<span class="st none">لم يُرسَل</span>';
+  const mode = r.mode === 'auto' ? 'تلقائي' : 'يدوي';
+  if (r.status === 'sending') return `<span class="st sending">جارٍ الإرسال… (${mode})</span>`;
+  if (r.status === 'sent') return `<span class="st sent">✓ أُرسل (${mode})</span><div class="muted">${clock(r.done_at)} · DICOM C-STORE</div>`;
+  return `<span class="st failed">تعذّر الإرسال</span><div class="muted">${esc(r.error)}</div>`;
+}
+
+async function refreshRows() {
+  try {
+    const list = await (await fetch('/api/studies')).json();
+    if (!list.length) return;
+    $('rows').innerHTML = list.map(s => {
+      const isNew = !first && !seen.has(s.id);
+      const views = s.series.length > 1 ? `${s.series.length} مناظر` : 'منظر واحد';
+      return `<tr class="${isNew ? 'new' : ''}">
+        <td><div class="thumbs">${s.series.map(se => se.instance ? `<img loading="lazy" src="/api/thumb/${se.instance}" title="${esc(se.description)}">` : '').join('')}</div></td>
+        <td class="pt"><b>${esc(s.patient.replace(/\^/g, ' '))}</b><span>${esc(s.patient_id)}</span></td>
+        <td>${esc(s.description)}<div class="muted">${esc(s.institution)} · ${views}</div></td>
+        <td>${clock(s.arrived)}</td>
+        <td>${routeCell(s.route)}</td>
+        <td><button class="send ${s.route && s.route.status === 'sent' ? 'ghost' : ''}" data-id="${s.id}" ${s.route && s.route.status === 'sending' ? 'disabled' : ''}>${s.route && s.route.status === 'sent' ? 'إعادة الإرسال' : 'إرسال إلى Rescue-on-Chip'}</button></td>
+      </tr>`;
+    }).join('');
+    list.forEach(s => seen.add(s.id)); first = false;
+    document.querySelectorAll('.send').forEach(b => b.onclick = () => fetch(`/api/forward/${b.dataset.id}`, { method: 'POST' }).then(refreshRows));
+  } catch (_) {}
+}
+
+$('auto').onchange = (e) => fetch(`/api/auto/${e.target.checked ? 'on' : 'off'}`, { method: 'POST' }).then(refreshState);
+loadCases(); refreshState(); refreshRows();
+setInterval(refreshState, 700); setInterval(refreshRows, 1500);
+</script>
+</body>
+</html>
