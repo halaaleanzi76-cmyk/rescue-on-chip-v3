@@ -82,6 +82,15 @@ class RunSummary(BaseModel):
     pressure_target_met: bool
 
 
+class ChannelGeometry(BaseModel):
+    cross_section: str
+    hydraulic_diameter_um: float
+    radius_um: float | None = None
+    width_um: float | None = None
+    height_um: float | None = None
+    aspect_ratio: float | None = None
+
+
 class Rheology(BaseModel):
     model: str
     viscosity_used_mpas: float
@@ -106,6 +115,7 @@ class SimulationRun(BaseModel):
     resistance_pa_s_m3: float
     viscosity_used_mpas: float | None = None
     rheology: Rheology | None = None
+    geometry: ChannelGeometry | None = None
     metrics: list[MethodMetric]
     traces: list[TracePoint]
     arms: list[Arm]
@@ -139,6 +149,9 @@ class VisualizationGeometry(BaseModel):
     length_mm: float
     channels: int
     outlet_pressure_pa: float
+    cross_section: str | None = None
+    width_um: float | None = None
+    height_um: float | None = None
 
 
 class VisualizationFrame(BaseModel):

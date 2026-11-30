@@ -17,12 +17,12 @@ FAST = Params(t_end=12.0)
 # The published engine, its validation suite and the packaged evidence must stay byte-identical.
 # A pin is changed only together with a deliberate change to that file, with the reason noted beside it.
 ORIGINAL_SHA256 = {
-    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity (off by default; outputs bit-identical with it off).
-    "artifacts/api-server/simulation/engine.py": "de603764abd4539dbd211a54d49d5a4cfcc80f34e7391be388f4134a2acdac94",
-    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity (off by default; outputs bit-identical with it off).
-    "artifacts/api-server/simulation/config.py": "978882bb97739f51f6216f52a0f2b8ed7ae3d8fbf98d9ed39e57ea08abb0c6ee",
-    # Re-pinned 2026-12-01 (v4 pass): category B read from the evidence outputs; rheology checks added.
-    "artifacts/api-server/validation/suite.py": "a863d1b5eed8572e709d8ff3c0ad9871cdf33f74acd04595069ca4848536022a",
+    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults: outputs bit-identical to bench-1.0.2).
+    "artifacts/api-server/simulation/engine.py": "bb86942f044616653e1a141c4d034644c59d6e0281874fcd077da04919df7f6f",
+    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults: outputs bit-identical to bench-1.0.2).
+    "artifacts/api-server/simulation/config.py": "0cc788695f8f06f334de18d62c674ff1ec0b73b097adba4f184a67e5e0d5d1f4",
+    # Re-pinned 2026-12-01 (v4 pass): category B read from the evidence outputs; rheology and rectangular-duct checks added.
+    "artifacts/api-server/validation/suite.py": "d9366a91371d4dbaa4a417017ca10f7db0f3cf873c2dea13a4be9ad8b4dd1b4c",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/verification_results.json": "378c35f3c868761229cc4e8a0d967d8f2aa97a4dd3e110eaa812b7112cdfacc9",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/EXPERIMENT_RESULTS.csv": "b65cb30ff8791c1dd86c085b92452ebc510510c37a01555b3f4b83c07208ff04",
 }

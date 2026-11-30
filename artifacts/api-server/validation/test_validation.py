@@ -43,6 +43,15 @@ class EmpiricalCategoryB(unittest.TestCase):
         self.assertAlmostEqual(fc["fRe_square_duct"], 56.908, delta=0.01)  # Shah & London square-duct value
         self.assertLess(fc["fRe_square_duct"], fc["fRe_circle"])
 
+    def test_posthoc_analyses_are_listed_but_never_counted(self):
+        for ph in self.b["posthoc"]:
+            self.assertFalse(ph["preregistered"])
+            self.assertFalse(ph["counts_toward_B"])
+            self.assertEqual(ph["verdict"], ph["verdict_rederived"])
+        # Study verdicts come only from their pre-registered tests.
+        for st in self.b["studies"]:
+            self.assertEqual(st["verdict"], "PASS" if all(t["verdict"] == "PASS" for t in st["tests"]) else "FAIL")
+
     def test_verification_is_not_counted_as_validation(self):
         self.assertFalse(self.b["supporting_verification"]["counts_toward_B"])
         self.assertEqual(self.b["total"], len(self.b["studies"]))

@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { Arm } from './arm';
+import type { ChannelGeometry } from './channelGeometry';
 import type { Chip } from './chip';
 import type { Contrast } from './contrast';
 import type { ExperimentInput } from './experimentInput';
@@ -26,6 +27,7 @@ export interface SimulationRun {
   resistance_pa_s_m3: number;
   viscosity_used_mpas?: number | null;
   rheology?: Rheology | null;
+  geometry?: ChannelGeometry | null;
   metrics: MethodMetric[];
   traces: TracePoint[];
   arms: Arm[];

@@ -26,7 +26,9 @@ export interface FieldSpec {
   variant?: (f: FormState) => Partial<FieldSpec>;
 }
 
-export const flOn = (f: FormState) => f.use_fahraeus_lindqvist === 'true';
+export const isRect = (f: FormState) => f.cross_section === 'rectangular';
+/** The Fåhræus–Lindqvist option applies to circular channels only (the server rejects the combination). */
+export const flOn = (f: FormState) => !isRect(f) && f.use_fahraeus_lindqvist === 'true';
 /** The field as it applies to the current form. */
 export const specFor = (s: FieldSpec, f?: FormState | null): FieldSpec => (f && s.variant ? { ...s, ...s.variant(f) } : s);
 export const isShown = (s: FieldSpec, f?: FormState | null) => !s.showIf || !f || s.showIf(f);
@@ -56,13 +58,17 @@ export const GROUPS: FieldGroup[] = [
     note: 'Assumed geometry and rheology. No measured chip.',
     fields: [
       { key: 'pressure_pa', label: 'Driving pressure', unit: 'Pa', min: 10, max: 10000, step: 10, hint: 'Inlet pressure head' },
-      { key: 'radius_um', label: 'Channel radius', unit: 'µm', min: 5, max: 100, step: 0.5, hint: 'Nominal circular radius' },
+      { key: 'cross_section', label: 'Channel cross-section', choices: ['circular', 'rectangular'],
+        hint: 'Circular: Hagen–Poiseuille. Rectangular: exact laminar duct resistance for width × height.' },
+      { key: 'radius_um', label: 'Channel radius', unit: 'µm', min: 5, max: 100, step: 0.5, hint: 'Nominal circular radius', showIf: (f) => !isRect(f) },
+      { key: 'channel_width_um', label: 'Channel width', unit: 'µm', min: 5, max: 2000, step: 1, hint: 'Rectangular channel width', showIf: isRect },
+      { key: 'channel_height_um', label: 'Channel height', unit: 'µm', min: 5, max: 1000, step: 1, hint: 'Rectangular channel height', showIf: isRect },
       { key: 'length_mm', label: 'Channel length', unit: 'mm', min: 1, max: 100, step: 0.5, hint: 'Per channel' },
       { key: 'channels', label: 'Parallel channels', unit: 'count', int: true, min: 1, max: 200, step: 1, hint: 'Identical parallel branches' },
       { key: 'viscosity_mpas', label: 'Base viscosity', unit: 'mPa·s', min: 0.5, max: 10, step: 0.1, hint: 'Healthy perfusate (F0)',
         variant: (f) => (flOn(f) ? { label: 'Plasma viscosity', labelKey: 'field.viscosity_mpas.plasma.label', min: 0.9, max: 1.6, step: 0.01,
           hint: 'Plasma, not whole blood: the correction adds the red-cell contribution itself', hintKey: 'field.viscosity_mpas.plasma.hint' } : {}) },
-      { key: 'use_fahraeus_lindqvist', label: 'Fåhræus–Lindqvist blood viscosity', bool: true,
+      { key: 'use_fahraeus_lindqvist', label: 'Fåhræus–Lindqvist blood viscosity', bool: true, showIf: (f) => !isRect(f),
         hint: 'Off: constant viscosity as entered. On: apparent blood viscosity from each tube’s diameter and the haematocrit (Pries 1992, in vitro).' },
       { key: 'hematocrit', label: 'Haematocrit', min: 0, max: 0.7, step: 0.01, hint: 'Discharge haematocrit H_D', showIf: flOn },
       { key: 'altered_viscosity_ratio', label: 'Altered viscosity ratio', unit: '×', min: 1, max: 5, step: 0.1, hint: 'F1 fluid multiplier' },

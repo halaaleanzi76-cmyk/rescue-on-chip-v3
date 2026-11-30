@@ -44,6 +44,11 @@ Pointwise Δp (descriptive): M1 MAE 40 / 43 mbar, M2 MAE 14 / 17 mbar (MIC / Cet
 *Reason for failure:* this is a **model-form limitation, not a numerical bug**. A circular-tube formula cannot represent a square duct (square-duct fRe = 56.9 vs 64 for a circle). The data are good: the exact rectangular formula matches them within 1.4 %. The outcome was predictable from theory, and the protocol says so.
 *What would fix it (for the engine owners, not done here):* add a rectangular cross-section (w, h) option using the series already in `runs/validation_common.py::rect_resistance_si`, then re-run S2 unchanged.
 
+### Addendum 2026-12-01: engine rectangular option, S2 re-run and S2-R (post-hoc)
+*Engine change:* `bench-1.2.0` adds a rectangular cross-section (`cross_section`, `channel_width_um`, `channel_height_um`). It calls `runs/validation_common.py::rect_resistance_si` (one implementation, 1000 odd terms). Circular stays the default; the circular path reproduces `bench-1.0.2` bit for bit.
+*S2 re-run, script unchanged:* `run_S2_buker2026.py` maps the square channel onto a circular radius (M1, M2) by design, so it cannot use the new option. Re-running it gives the same numbers as above (largest relative difference 1e-13, from library versions) and the same verdict: **S2 FAIL**. The pre-registered outputs in `outputs/S2_buker2026/` were left as committed; the re-run copy is in `benchmarks/S2_rerun_v4/`.
+*S2-R (`runs/run_S2R_posthoc_rect_engine.py` → `outputs/S2R_posthoc_rect/`), **post-hoc, not pre-registered**:* the same channel, data and En ≤ 1 rule through the engine's rectangular path. It agrees (see the output file), but the outcome was known before running, because the engine uses the same series as S2's reference. It shows the engine can now express the geometry; it is **not** independent evidence and does **not** change S2's verdict. The series is verified separately against the square-duct fRe of Shah & London and the parallel-plate limit (validation suite, category A).
+
 ### Not validated against measured data (explicit)
 | Engine part | Why |
 |---|---|

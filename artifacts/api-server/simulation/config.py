@@ -1,4 +1,6 @@
 """Explicit input contract for a concept-stage bench model (SI conversions in engine)."""
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .rheology import PLASMA_VISCOSITY_RANGE_MPAS
@@ -38,6 +40,11 @@ class ExperimentInput(BaseModel):
     # stored before this option existed reproduces exactly.
     hematocrit: float = Field(0.45, ge=0.0, le=0.7)
     use_fahraeus_lindqvist: bool = False
+    # Channel cross-section. Circular (default) uses radius_um; rectangular uses width x height and the
+    # exact laminar duct resistance. Circular is the default so every stored run reproduces exactly.
+    cross_section: Literal["circular", "rectangular"] = "circular"
+    channel_width_um: float = Field(50, ge=5, le=2000)
+    channel_height_um: float = Field(50, ge=5, le=1000)
 
     @model_validator(mode="after")
     def time_window(self):
@@ -45,6 +52,9 @@ class ExperimentInput(BaseModel):
             raise ValueError("Duration must exceed switch time + stop duration + 5 seconds.")
         if not self.name.strip():
             raise ValueError("Experiment name must not be blank.")
+        if self.use_fahraeus_lindqvist and self.cross_section == "rectangular":
+            raise ValueError("The Fåhræus–Lindqvist correction is a fit to circular glass tubes; it is not "
+                             "available for rectangular channels.")
         lo, hi = PLASMA_VISCOSITY_RANGE_MPAS
         if self.use_fahraeus_lindqvist and not lo <= self.viscosity_mpas <= hi:
             raise ValueError(

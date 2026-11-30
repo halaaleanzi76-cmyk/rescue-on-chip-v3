@@ -30,7 +30,9 @@ const INFO: Record<string, Info> = {
   channels: { title: 'Parallel microchannels', quantitative: true, text: 'Straight circular channels with Hagen-Poiseuille flow. Pressure falls linearly along x; velocity is parabolic in r. Quasi-steady analytical reconstruction from Python traces, not CFD.',
     rows: (c) => {
       const n = c.vis?.geometry.channels ?? c.config?.channels ?? 0;
-      return [[R('shownTotal'), tr('in.r.shownOf', { shown: displayCount(n), total: n })], [R('radius'), `${fmt(c.vis?.geometry.radius_um ?? c.config?.radius_um, 1)} µm`], [R('length'), `${fmt(c.vis?.geometry.length_mm ?? c.config?.length_mm, 1)} mm`],
+      return [[R('shownTotal'), tr('in.r.shownOf', { shown: displayCount(n), total: n })], ...(c.config?.cross_section === 'rectangular'
+        ? [[R('crossSection'), tr('in.r.rectSize', { w: fmt(c.config.channel_width_um, 1), h: fmt(c.config.channel_height_um, 1) })] as [string, string]]
+        : [[R('radius'), `${fmt(c.vis?.geometry.radius_um ?? c.config?.radius_um, 1)} µm`] as [string, string]]), [R('length'), `${fmt(c.vis?.geometry.length_mm ?? c.config?.length_mm, 1)} mm`],
         [R('flowAll'), c.s ? `${fmt(c.s.flow_ul_min, 3)} µL/min` : '—'], [R('meanVelocity'), c.s ? `${fmt(c.s.mean_velocity_mm_s, 3)} mm/s` : '—'], [R('wallShear'), c.s ? `${fmt(c.s.wall_shear_pa, 3)} Pa` : '—']];
     } },
 };

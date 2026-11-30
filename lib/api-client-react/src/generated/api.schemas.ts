@@ -78,6 +78,15 @@ export interface Arm {
   permeability_um_s: number;
 }
 
+export interface ChannelGeometry {
+  cross_section: string;
+  hydraulic_diameter_um: number;
+  radius_um?: number | null;
+  width_um?: number | null;
+  height_um?: number | null;
+  aspect_ratio?: number | null;
+}
+
 export interface Chip {
   arm: string;
   fluid: number;
@@ -224,6 +233,14 @@ export interface Contrast {
   value: number;
 }
 
+export type ExperimentInputCrossSection = typeof ExperimentInputCrossSection[keyof typeof ExperimentInputCrossSection];
+
+
+export const ExperimentInputCrossSection = {
+  circular: 'circular',
+  rectangular: 'rectangular',
+} as const;
+
 export interface ExperimentInput {
   /**
      * @minLength 1
@@ -361,6 +378,17 @@ export interface ExperimentInput {
      */
   hematocrit?: number;
   use_fahraeus_lindqvist?: boolean;
+  cross_section?: ExperimentInputCrossSection;
+  /**
+     * @minimum 5
+     * @maximum 2000
+     */
+  channel_width_um?: number;
+  /**
+     * @minimum 5
+     * @maximum 1000
+     */
+  channel_height_um?: number;
 }
 
 export type ValidationErrorCtx = { [key: string]: unknown };
@@ -463,6 +491,9 @@ export interface VisualizationGeometry {
   length_mm: number;
   channels: number;
   outlet_pressure_pa: number;
+  cross_section?: string | null;
+  width_um?: number | null;
+  height_um?: number | null;
 }
 
 export interface VisualizationFrame {
@@ -527,6 +558,7 @@ export interface SimulationRun {
   resistance_pa_s_m3: number;
   viscosity_used_mpas?: number | null;
   rheology?: Rheology | null;
+  geometry?: ChannelGeometry | null;
   metrics: MethodMetric[];
   traces: TracePoint[];
   arms: Arm[];

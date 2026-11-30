@@ -558,6 +558,39 @@ components:
       - normalized_flow_pct
       - permeability_um_s
       title: Arm
+    ChannelGeometry:
+      properties:
+        cross_section:
+          type: string
+          title: Cross Section
+        hydraulic_diameter_um:
+          type: number
+          title: Hydraulic Diameter Um
+        radius_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Radius Um
+        width_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Width Um
+        height_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Height Um
+        aspect_ratio:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Aspect Ratio
+      type: object
+      required:
+      - cross_section
+      - hydraulic_diameter_um
+      title: ChannelGeometry
     Chip:
       properties:
         arm:
@@ -1126,6 +1159,25 @@ components:
           type: boolean
           title: Use Fahraeus Lindqvist
           default: false
+        cross_section:
+          type: string
+          enum:
+          - circular
+          - rectangular
+          title: Cross Section
+          default: circular
+        channel_width_um:
+          type: number
+          maximum: 2000.0
+          minimum: 5.0
+          title: Channel Width Um
+          default: 50
+        channel_height_um:
+          type: number
+          maximum: 1000.0
+          minimum: 5.0
+          title: Channel Height Um
+          default: 50
       additionalProperties: false
       type: object
       title: ExperimentInput
@@ -1618,6 +1670,10 @@ components:
         rheology:
           anyOf:
           - $ref: '#/components/schemas/Rheology'
+          - type: 'null'
+        geometry:
+          anyOf:
+          - $ref: '#/components/schemas/ChannelGeometry'
           - type: 'null'
         metrics:
           items:
@@ -2264,6 +2320,21 @@ components:
         outlet_pressure_pa:
           type: number
           title: Outlet Pressure Pa
+        cross_section:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cross Section
+        width_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Width Um
+        height_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Height Um
       type: object
       required:
       - radius_um

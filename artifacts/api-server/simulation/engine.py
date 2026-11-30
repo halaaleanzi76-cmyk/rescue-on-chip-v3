@@ -1,7 +1,9 @@
 """Auditable, uncalibrated hydraulic + tracer calculations, not a disease model."""
 import hashlib
+import importlib.util
 import json
 import math
+from pathlib import Path
 import numpy as np
 import scipy
 import pandas as pd
@@ -12,8 +14,31 @@ from .rheology import FIT_DIAMETER_RANGE_UM, REFERENCE as RHEOLOGY_REFERENCE, re
 
 # 1.0.2: canonical float defaults in the fingerprint payload (numerics unchanged from 1.0.1).
 # 1.1.0: optional Fåhræus–Lindqvist apparent viscosity (hematocrit, use_fahraeus_lindqvist; off by default).
-#        With the option off every numerical output equals 1.0.2 (checked against benchmarks/v4_baseline.json).
-MODEL_VERSION = "bench-1.1.0"
+# 1.2.0: optional rectangular cross-section (cross_section, channel_width_um, channel_height_um).
+#        With both options at their defaults every numerical output equals 1.0.2
+#        (checked against benchmarks/v4_baseline.json by scripts/engine_regression.py).
+MODEL_VERSION = "bench-1.2.0"
+EVIDENCE_RUNS = Path(__file__).resolve().parents[3] / "REAL_WORLD_VALIDATION_EVIDENCE" / "runs" / "validation_common.py"
+_rect = None
+# Odd-term count of the duct series: 1000 terms keep the truncation error below 1e-12 (checked in the
+# validation suite against 10,000 terms); the evidence default of 100 terms leaves about 1e-10.
+RECT_SERIES_NMAX = 2001
+
+
+def rect_resistance_si(w, h, mu, length, nmax=RECT_SERIES_NMAX):
+    """Exact laminar resistance of one rectangular duct [Pa·s/m³].
+
+    One implementation only: this delegates to rect_resistance_si in
+    REAL_WORLD_VALIDATION_EVIDENCE/runs/validation_common.py (Fourier series, Bruus 2008), the
+    function the S2 study and the V verification already use. Loaded on first use, because that
+    module itself imports this engine."""
+    global _rect
+    if _rect is None:
+        spec = importlib.util.spec_from_file_location("validation_common", EVIDENCE_RUNS)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _rect = module.rect_resistance_si
+    return _rect(w, h, mu, length, nmax=nmax)
 METHODS = ["stop_flow", "pressure_controlled", "equalized"]
 LABELS = {"stop_flow": "Stop-flow selector", "pressure_controlled": "Pressure-controlled", "equalized": "Proposed equalization"}
 
@@ -36,7 +61,20 @@ def simulate(c: ExperimentInput):
     rng = np.random.default_rng(c.seed)
     r, length, plasma_mu = c.radius_um * 1e-6, c.length_mm * 1e-3, c.viscosity_mpas * 1e-3
     mu = viscosity_pa_s(c, plasma_mu, r)  # nominal channel; identical to the configured value when the option is off
-    baseline = float(flow_ul_min(c.pressure_pa, r, mu, length, c.channels))
+    rect = c.cross_section == "rectangular"
+    if rect:
+        w, h = c.channel_width_um * 1e-6, c.channel_height_um * 1e-6
+        r_one = rect_resistance_si(w, h, mu, length)  # one channel; scales as size**-4 at fixed aspect ratio
+
+        def nominal_flow(pressure):
+            return np.asarray(pressure) * c.channels / r_one * 6e10
+
+        def chip_flow(pressure, size_factor, viscosity_, channels):
+            return np.asarray(pressure) * channels / (r_one * viscosity_ / mu / size_factor**4) * 6e10
+    else:
+        def nominal_flow(pressure):
+            return flow_ul_min(pressure, r, mu, length, c.channels)
+    baseline = float(nominal_flow(c.pressure_pa))
     # Dense around valve events; exact event samples prevent peak underestimation.
     time = np.unique(np.r_[np.linspace(0, c.duration_s, 601), c.switch_s,
                           c.switch_s + c.stop_duration_s,
@@ -56,7 +94,7 @@ def simulate(c: ExperimentInput):
             p[recovered] = c.pressure_pa * (1 + residual * np.exp(-(x[recovered]-c.stop_duration_s)/tau))
         else:
             p[switched] = c.pressure_pa * (1 + residual * np.exp(-x[switched]/tau))
-        q = flow_ul_min(p, r, mu, length, c.channels)
+        q = nominal_flow(p)
         # Viscosity changes as old perfusate washes out; concentration is solved
         # by first-order mixed-volume mass balance using positive through-flow.
         def washout(ti, state):
@@ -69,7 +107,7 @@ def simulate(c: ExperimentInput):
             else:
                 elapsed -= c.stop_duration_s if method == "stop_flow" else 0
                 local_pressure = c.pressure_pa*(1+residual*math.exp(-elapsed/tau))
-            base_q = float(flow_ul_min(local_pressure, r, mu, length, c.channels))
+            base_q = float(nominal_flow(local_pressure))
             mix_ratio = old + (1-old) * c.altered_viscosity_ratio
             return [-max(base_q, 0) / (60*c.dead_volume_ul*mix_ratio)]
         integration_start = c.switch_s + (c.stop_duration_s if method == "stop_flow" else 0)
@@ -110,7 +148,8 @@ def simulate(c: ExperimentInput):
             radius_factor = 1-c.narrowing_pct/100 if vessel else 1
             open_channels = c.channels * (1-c.occlusion_pct/100 if vessel else 1)
             for replicate in range(c.replicates):
-                chip_r = r * math.exp(float(rng.normal(-sigma*sigma/2, sigma)))
+                chip_scale = math.exp(float(rng.normal(-sigma*sigma/2, sigma)))
+                chip_r = r * chip_scale
                 # Hypothetical geometric reversal, explicitly not a drug response law.
                 rescue_radius = radius_factor + (1-radius_factor)*c.rescue_fraction
                 rescue_channels = open_channels + (c.channels-open_channels)*c.rescue_fraction
@@ -120,11 +159,16 @@ def simulate(c: ExperimentInput):
                     smallest_diameter_um = min(smallest_diameter_um, 2e6*chip_r*min(radius_factor, rescue_radius))
                 else:
                     mu_vehicle = mu_rescued = viscosity
-                vehicle = float(flow_ul_min(c.pressure_pa, chip_r*radius_factor, mu_vehicle, length, open_channels))
-                rescued = float(flow_ul_min(c.pressure_pa, chip_r*rescue_radius, mu_rescued, length, rescue_channels))
+                if rect:  # chip variability and narrowing scale width and height together
+                    vehicle = float(chip_flow(c.pressure_pa, chip_scale*radius_factor, mu_vehicle, open_channels))
+                    rescued = float(chip_flow(c.pressure_pa, chip_scale*rescue_radius, mu_rescued, rescue_channels))
+                else:
+                    vehicle = float(flow_ul_min(c.pressure_pa, chip_r*radius_factor, mu_vehicle, length, open_channels))
+                    rescued = float(flow_ul_min(c.pressure_pa, chip_r*rescue_radius, mu_rescued, length, rescue_channels))
                 perm = c.permeability_um_s * (c.injury_permeability_ratio if vessel else 1)
                 chips.append({"arm": arm, "fluid": fluid, "vessel": vessel, "replicate": replicate+1,
-                              "radius_um": chip_r*1e6, "flow_ul_min": vehicle, "rescue_flow_ul_min": rescued,
+                              "radius_um": chip_r*1e6 if not rect else chip_scale*c.channel_width_um*c.channel_height_um/(c.channel_width_um+c.channel_height_um),
+                              "flow_ul_min": vehicle, "rescue_flow_ul_min": rescued,
                               "permeability_um_s": perm})
             values = np.array([z["flow_ul_min"] for z in chips if z["arm"] == arm])
             rescue = np.array([z["rescue_flow_ul_min"] for z in chips if z["arm"] == arm])
@@ -144,8 +188,12 @@ def simulate(c: ExperimentInput):
     ]
     # Continuous donor supply, two well-mixed compartments, concentration normalized.
     tracer = []
-    area = 2*math.pi*r*length*c.channels
-    lumen_volume = math.pi*r*r*length*c.channels
+    if rect:
+        area = 2*(w+h)*length*c.channels  # all four walls
+        lumen_volume = w*h*length*c.channels
+    else:
+        area = 2*math.pi*r*length*c.channels
+        lumen_volume = math.pi*r*r*length*c.channels
     receiver_volume = c.receiver_volume_ul*1e-9
     t_eval = np.linspace(0,c.duration_s,121)
     for injured in [False, True]:
@@ -162,7 +210,15 @@ def simulate(c: ExperimentInput):
         for ti, cd, ca in zip(sol.t,sol.y[0],sol.y[1]):
             tracer.append({"condition": "injured" if injured else "healthy", "time_s": float(ti),
                            "donor_fraction": float(cd), "receiver_fraction": float(ca)})
-    reynolds = 1000 * (baseline/6e10/(math.pi*r*r*c.channels)) * 2*r/mu
+    if rect:
+        d_h = 2*w*h/(w+h)
+        reynolds = 1000 * (baseline/6e10/(w*h*c.channels)) * d_h/mu
+        wall_shear = c.pressure_pa*d_h/(4*length)  # perimeter-averaged: ΔP·A/(P_wet·L)
+        resistance = r_one/c.channels
+    else:
+        reynolds = 1000 * (baseline/6e10/(math.pi*r*r*c.channels)) * 2*r/mu
+        wall_shear = c.pressure_pa*r/(2*length)
+        resistance = 8*mu*length/(math.pi*r**4*c.channels)
     assumptions = [
         "Proposal §§5–9 specifies experimental design and provisional ≤5% pressure/carryover targets, but contains no calibrated equations or measured datasets.",
         "Hagen–Poiseuille flow: straight rigid circular, identical parallel channels; incompressible Newtonian fluid, no-slip laminar flow. Not an RBC/capillary or thrombotic model.",
@@ -187,6 +243,12 @@ def simulate(c: ExperimentInput):
         warnings.append("Zero radius variability produces zero-width synthetic intervals, not certainty about experiments.")
     if not all(m["carryover_target_met"] for m in metrics):
         warnings.append("At least one topology has not reached 5% carryover by the configured run end.")
+    if rect:
+        assumptions[1] = (
+            "Rectangular channels: exact steady laminar resistance of a straight rigid w × h duct (Fourier series, Bruus 2008), "
+            "identical parallel channels; incompressible Newtonian fluid, no slip. Width and height scale together under chip "
+            "variability and narrowing. Wall shear is the perimeter average ΔP·D_h/(4L); Reynolds number uses the hydraulic "
+            "diameter. The tracer exchange area is all four walls. Not an RBC/capillary or thrombotic model.")
     rheology = {"model": "newtonian_constant", "viscosity_used_mpas": c.viscosity_mpas}
     if c.use_fahraeus_lindqvist:
         eta = mu / plasma_mu
@@ -206,8 +268,11 @@ def simulate(c: ExperimentInput):
     return {"config": payload, "model_version": MODEL_VERSION, "fingerprint": fingerprint,
             "baseline_flow_ul_min": baseline, "reynolds_number": float(reynolds),
             "viscosity_used_mpas": rheology["viscosity_used_mpas"], "rheology": rheology,
-            "wall_shear_pa": c.pressure_pa*r/(2*length),
-            "resistance_pa_s_m3": 8*mu*length/(math.pi*r**4*c.channels),
+            "geometry": ({"cross_section": "rectangular", "width_um": c.channel_width_um, "height_um": c.channel_height_um,
+                          "hydraulic_diameter_um": d_h*1e6, "aspect_ratio": max(w, h)/min(w, h)} if rect else
+                         {"cross_section": "circular", "radius_um": c.radius_um, "hydraulic_diameter_um": 2*c.radius_um}),
+            "wall_shear_pa": wall_shear,
+            "resistance_pa_s_m3": resistance,
             "metrics": metrics, "traces": traces, "arms": arms, "replicates": chips,
             "contrasts": contrasts, "tracer": tracer, "assumptions": assumptions, "warnings": warnings,
             "software": {"numpy": np.__version__, "scipy": scipy.__version__, "pandas": pd.__version__}}

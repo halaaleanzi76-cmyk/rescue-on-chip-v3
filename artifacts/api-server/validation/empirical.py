@@ -7,7 +7,8 @@ files are checked against `outputs/SHA256SUMS.txt`. Any disagreement is reported
 
 Rule for the category status (the same rule the suite uses for A and S): PASS only if every
 pre-registered study passes, otherwise FAIL, with the pass count shown. Post-hoc analyses (not
-pre-registered) are listed separately and never change the category verdict.
+pre-registered, files named *_posthoc_results.json) are listed beside their study and never change
+the study or category verdict.
 """
 from __future__ import annotations
 
@@ -155,11 +156,19 @@ def _verification() -> tuple[dict, float | None]:
             fre)
 
 
+def _posthoc_paths() -> list[Path]:
+    return sorted(OUTPUTS.glob("*/*_posthoc_results.json"))
+
+
 def _posthoc() -> list[dict]:
-    """Analyses run after the pre-registered ones (listed, never counted toward the B verdict)."""
+    """Analyses run after the pre-registered ones: listed beside their study, never counted toward the B verdict."""
     out = []
-    for path in sorted(OUTPUTS.glob("*/*_posthoc_results.json")):
-        out.append(_read_json(path))
+    for path in _posthoc_paths():
+        doc = _read_json(path)
+        doc["file"] = "REAL_WORLD_VALIDATION_EVIDENCE/" + path.relative_to(EVIDENCE).as_posix()
+        doc["counts_toward_B"] = False
+        doc["verdict_rederived"] = "PASS" if all(v["En"] <= doc.get("tolerance_En", 1.0) for v in doc["systems"].values()) else "FAIL"
+        out.append(doc)
     return out
 
 
@@ -172,8 +181,10 @@ def empirical_validation() -> dict:
     for st in studies:
         st["verdict"] = "PASS" if all(t["verdict"] == "PASS" for t in st["tests"]) else "FAIL"
         st["consistent"] = all(t["verdict"] == t["verdict_rederived"] for t in st["tests"])
+    posthoc = _posthoc()
     integrity = _integrity(["S1_poiseuille1846/S1_results.json", "S2_buker2026/S2_results.json",
-                            "V_verification/V_series_parallel_results.json"])
+                            "V_verification/V_series_parallel_results.json"]
+                           + [p.relative_to(OUTPUTS).as_posix() for p in _posthoc_paths()])
     passed = sum(s["verdict"] == "PASS" for s in studies)
     consistent = all(s["consistent"] for s in studies)
     status = "PASS" if passed == len(studies) and consistent and integrity["ok"] else "FAIL"
@@ -182,7 +193,7 @@ def empirical_validation() -> dict:
         "statement": f"{passed} of {len(studies)} pre-registered comparisons with independent published measurements pass.",
         "scope": "single straight channel flow law only",
         "not_validated": ["multi_branch_network_flow", "dead_volume_washout", "permeability_tracer", "pressure_transients"],
-        "studies": studies, "posthoc": _posthoc(), "supporting_verification": verification,
+        "studies": studies, "posthoc": posthoc, "supporting_verification": verification,
         "integrity": integrity, "verdicts_consistent_with_numbers": consistent,
         "source": "REAL_WORLD_VALIDATION_EVIDENCE/README.md",
     }

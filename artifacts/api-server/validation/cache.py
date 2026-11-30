@@ -24,7 +24,10 @@ API = Path(__file__).resolve().parents[1]
 ROOT = API.parents[1]
 EVIDENCE = ROOT / "REAL_WORLD_VALIDATION_EVIDENCE"
 SOURCE_PACKAGES = ("simulation", "validation", "vascular")
-EVIDENCE_GLOBS = ("outputs/SHA256SUMS.txt", "outputs/*/*.json", "sources/extracted/*")
+# Evidence read by category B, plus the shared duct-resistance code the engine loads from the evidence runs.
+EVIDENCE_GLOBS = ("outputs/SHA256SUMS.txt", "outputs/*/*.json", "sources/extracted/*", "runs/validation_common.py")
+# The engine-regression check compares against this snapshot.
+EXTRA_FILES = (ROOT / "benchmarks" / "v4_baseline.json",)
 _lock = threading.Lock()
 _memory: dict[str, dict] = {}
 _loaded_code: str | None = None  # hash of the engine/suite source as this process loaded it
@@ -37,6 +40,7 @@ def cache_dir() -> Path:
 def _files() -> list[Path]:
     files = [p for pkg in SOURCE_PACKAGES for p in (API / pkg).rglob("*.py") if "__pycache__" not in p.parts]
     files += [p for g in EVIDENCE_GLOBS for p in EVIDENCE.glob(g) if p.is_file()]
+    files += [p for p in EXTRA_FILES if p.is_file()]
     return sorted(set(files))
 
 

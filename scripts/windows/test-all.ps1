@@ -9,7 +9,7 @@ function Run($name, $dir, [string[]]$cmd) {
   if ($code -ne 0) { $script:failed++; Write-Host "FAILED: $name" -ForegroundColor Red } else { Write-Host "PASSED: $name" -ForegroundColor Green }
 }
 $api = Join-Path $Root 'artifacts\api-server'
-foreach ($m in 'simulation.test_engine','simulation.test_rheology','simulation.test_visualization','vascular.test_solver','vascular.test_api','research.test_research_ai','research.test_ranking_metrics','auth.test_auth','experimental.c_deltar.test_c_deltar','validation.test_validation') {
+foreach ($m in 'simulation.test_engine','simulation.test_rheology','simulation.test_rectangular','simulation.test_visualization','vascular.test_solver','vascular.test_api','research.test_research_ai','research.test_ranking_metrics','auth.test_auth','experimental.c_deltar.test_c_deltar','validation.test_validation') {
   Run $m $api @($Py, '-m', 'unittest', $m)
 }
 Run 'clinical_evidence' (Join-Path $api 'research\clinical_evidence') @($Py, '-m', 'unittest')

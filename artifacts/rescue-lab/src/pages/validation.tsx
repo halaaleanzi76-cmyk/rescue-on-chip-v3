@@ -25,8 +25,9 @@ export type BStudy = {
   inputs: Record<string, number>; tests: BTest[];
   failure_cause?: { fRe_square_duct: number | null; fRe_circle: number; reference_rectangular_series: { systems: Record<string, BSystem> } };
 };
+export type BPosthoc = { id: string; study: string; verdict: string; systems: Record<string, BSystem>; file: string; preregistered: boolean };
 export type Empirical = {
-  status: string; passed?: number; total?: number; statement?: string; studies?: BStudy[];
+  status: string; passed?: number; total?: number; statement?: string; studies?: BStudy[]; posthoc?: BPosthoc[];
   supporting_verification?: { passed: number; total: number; worst_rel_error: number };
   integrity?: { ok: boolean; checked: number; mismatched: string[]; unlisted: string[] }; verdicts_consistent_with_numbers?: boolean;
 };
@@ -105,6 +106,14 @@ export function EmpiricalSection({ b }: { b?: Empirical }) {
                 <p className="mt-3 text-xs text-[#10243A]" data-testid={`text-cause-${st.id}`}>{t('val.Bcause', {
                   sq: fc.fRe_square_duct?.toFixed(1) ?? '?', circ: fc.fRe_circle, ref: sysErr(fc.reference_rectangular_series.systems) })}</p>
               )}
+              {(b.posthoc ?? []).filter((ph) => ph.study === st.id).map((ph) => (
+                <div key={ph.id} className="mt-3 rounded-lg border border-dashed border-[#5B6F84]/50 p-3 text-xs text-[#10243A]" data-testid={`posthoc-${ph.id}`}>
+                  <span className="font-semibold">{t('val.BposthocTitle', { id: ph.id })} </span>
+                  <span className="font-num" dir="ltr">{sysErr(ph.systems)}</span>{' · '}
+                  <Verdict v={ph.verdict} />
+                  <p className="mt-1 text-[#3B5268]">{t(ph.verdict === 'PASS' ? 'val.BposthocPass' : 'val.BposthocFail')}</p>
+                </div>
+              ))}
             </div>
           );
         })}

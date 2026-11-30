@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { ExperimentInputCrossSection } from './experimentInputCrossSection';
 
 export interface ExperimentInput {
   /**
@@ -142,4 +143,15 @@ export interface ExperimentInput {
      */
   hematocrit?: number;
   use_fahraeus_lindqvist?: boolean;
+  cross_section?: ExperimentInputCrossSection;
+  /**
+     * @minimum 5
+     * @maximum 2000
+     */
+  channel_width_um?: number;
+  /**
+     * @minimum 5
+     * @maximum 1000
+     */
+  channel_height_um?: number;
 }

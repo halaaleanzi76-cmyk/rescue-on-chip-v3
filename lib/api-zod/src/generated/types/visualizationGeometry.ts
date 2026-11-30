@@ -10,4 +10,7 @@ export interface VisualizationGeometry {
   length_mm: number;
   channels: number;
   outlet_pressure_pa: number;
+  cross_section?: string | null;
+  width_um?: number | null;
+  height_um?: number | null;
 }

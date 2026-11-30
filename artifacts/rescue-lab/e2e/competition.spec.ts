@@ -42,6 +42,9 @@ test('validation lab keeps the four verdicts separate and lists the negative fin
   await expect(page.getByTestId('study-S1')).toContainText(/PASS/);
   await expect(page.getByTestId('study-S2')).toContainText(/FAIL/);
   await expect(page.getByTestId('text-cause-S2')).toContainText(/not a numerical bug/i);
+  // The post-hoc rectangular-engine run is shown beside S2 but never changes its pre-registered verdict.
+  await expect(page.getByTestId('posthoc-S2-R')).toContainText(/not pre-registered/i);
+  await expect(page.getByTestId('posthoc-S2-R')).toContainText(/verdict above is unchanged/i);
   await expect(page.locator('body')).toContainText(/not evidence of agreement with experiments/i);
   await expect(page.getByTestId('verdict-C')).toContainText(/not performed/i);
   await expect(page.getByTestId('list-negative-findings')).toBeVisible();

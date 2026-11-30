@@ -121,6 +121,16 @@ export const getModelResponseDefaultsHematocritMin = 0;
 export const getModelResponseDefaultsHematocritMax = 0.7;
 
 export const getModelResponseDefaultsUseFahraeusLindqvistDefault = false;
+export const getModelResponseDefaultsCrossSectionDefault = `circular`;
+export const getModelResponseDefaultsChannelWidthUmDefault = 50;
+export const getModelResponseDefaultsChannelWidthUmMin = 5;
+export const getModelResponseDefaultsChannelWidthUmMax = 2000;
+
+export const getModelResponseDefaultsChannelHeightUmDefault = 50;
+export const getModelResponseDefaultsChannelHeightUmMin = 5;
+export const getModelResponseDefaultsChannelHeightUmMax = 1000;
+
+
 
 export const GetModelResponse = zod.object({
   "version": zod.string(),
@@ -155,7 +165,10 @@ export const GetModelResponse = zod.object({
   "rescue_fraction": zod.number().min(getModelResponseDefaultsRescueFractionMin).max(getModelResponseDefaultsRescueFractionMax).default(getModelResponseDefaultsRescueFractionDefault),
   "barrier_margin_pct": zod.number().min(getModelResponseDefaultsBarrierMarginPctMin).max(getModelResponseDefaultsBarrierMarginPctMax).default(getModelResponseDefaultsBarrierMarginPctDefault),
   "hematocrit": zod.number().min(getModelResponseDefaultsHematocritMin).max(getModelResponseDefaultsHematocritMax).default(getModelResponseDefaultsHematocritDefault),
-  "use_fahraeus_lindqvist": zod.boolean().default(getModelResponseDefaultsUseFahraeusLindqvistDefault)
+  "use_fahraeus_lindqvist": zod.boolean().default(getModelResponseDefaultsUseFahraeusLindqvistDefault),
+  "cross_section": zod.enum(['circular', 'rectangular']).default(getModelResponseDefaultsCrossSectionDefault),
+  "channel_width_um": zod.number().min(getModelResponseDefaultsChannelWidthUmMin).max(getModelResponseDefaultsChannelWidthUmMax).default(getModelResponseDefaultsChannelWidthUmDefault),
+  "channel_height_um": zod.number().min(getModelResponseDefaultsChannelHeightUmMin).max(getModelResponseDefaultsChannelHeightUmMax).default(getModelResponseDefaultsChannelHeightUmDefault)
 }),
   "equations": zod.array(zod.string()),
   "assumptions": zod.array(zod.string())
@@ -295,6 +308,16 @@ export const createRunBodyHematocritMin = 0;
 export const createRunBodyHematocritMax = 0.7;
 
 export const createRunBodyUseFahraeusLindqvistDefault = false;
+export const createRunBodyCrossSectionDefault = `circular`;
+export const createRunBodyChannelWidthUmDefault = 50;
+export const createRunBodyChannelWidthUmMin = 5;
+export const createRunBodyChannelWidthUmMax = 2000;
+
+export const createRunBodyChannelHeightUmDefault = 50;
+export const createRunBodyChannelHeightUmMin = 5;
+export const createRunBodyChannelHeightUmMax = 1000;
+
+
 
 export const CreateRunBody = zod.object({
   "name": zod.string().min(1).max(createRunBodyNameMax).default(createRunBodyNameDefault),
@@ -324,7 +347,10 @@ export const CreateRunBody = zod.object({
   "rescue_fraction": zod.number().min(createRunBodyRescueFractionMin).max(createRunBodyRescueFractionMax).default(createRunBodyRescueFractionDefault),
   "barrier_margin_pct": zod.number().min(createRunBodyBarrierMarginPctMin).max(createRunBodyBarrierMarginPctMax).default(createRunBodyBarrierMarginPctDefault),
   "hematocrit": zod.number().min(createRunBodyHematocritMin).max(createRunBodyHematocritMax).default(createRunBodyHematocritDefault),
-  "use_fahraeus_lindqvist": zod.boolean().default(createRunBodyUseFahraeusLindqvistDefault)
+  "use_fahraeus_lindqvist": zod.boolean().default(createRunBodyUseFahraeusLindqvistDefault),
+  "cross_section": zod.enum(['circular', 'rectangular']).default(createRunBodyCrossSectionDefault),
+  "channel_width_um": zod.number().min(createRunBodyChannelWidthUmMin).max(createRunBodyChannelWidthUmMax).default(createRunBodyChannelWidthUmDefault),
+  "channel_height_um": zod.number().min(createRunBodyChannelHeightUmMin).max(createRunBodyChannelHeightUmMax).default(createRunBodyChannelHeightUmDefault)
 })
 
 export const createRunResponseConfigNameDefault = `Pressure-equilibrated crossover`;
@@ -430,6 +456,16 @@ export const createRunResponseConfigHematocritMin = 0;
 export const createRunResponseConfigHematocritMax = 0.7;
 
 export const createRunResponseConfigUseFahraeusLindqvistDefault = false;
+export const createRunResponseConfigCrossSectionDefault = `circular`;
+export const createRunResponseConfigChannelWidthUmDefault = 50;
+export const createRunResponseConfigChannelWidthUmMin = 5;
+export const createRunResponseConfigChannelWidthUmMax = 2000;
+
+export const createRunResponseConfigChannelHeightUmDefault = 50;
+export const createRunResponseConfigChannelHeightUmMin = 5;
+export const createRunResponseConfigChannelHeightUmMax = 1000;
+
+
 
 export const CreateRunResponse = zod.object({
   "id": zod.string(),
@@ -462,7 +498,10 @@ export const CreateRunResponse = zod.object({
   "rescue_fraction": zod.number().min(createRunResponseConfigRescueFractionMin).max(createRunResponseConfigRescueFractionMax).default(createRunResponseConfigRescueFractionDefault),
   "barrier_margin_pct": zod.number().min(createRunResponseConfigBarrierMarginPctMin).max(createRunResponseConfigBarrierMarginPctMax).default(createRunResponseConfigBarrierMarginPctDefault),
   "hematocrit": zod.number().min(createRunResponseConfigHematocritMin).max(createRunResponseConfigHematocritMax).default(createRunResponseConfigHematocritDefault),
-  "use_fahraeus_lindqvist": zod.boolean().default(createRunResponseConfigUseFahraeusLindqvistDefault)
+  "use_fahraeus_lindqvist": zod.boolean().default(createRunResponseConfigUseFahraeusLindqvistDefault),
+  "cross_section": zod.enum(['circular', 'rectangular']).default(createRunResponseConfigCrossSectionDefault),
+  "channel_width_um": zod.number().min(createRunResponseConfigChannelWidthUmMin).max(createRunResponseConfigChannelWidthUmMax).default(createRunResponseConfigChannelWidthUmDefault),
+  "channel_height_um": zod.number().min(createRunResponseConfigChannelHeightUmMin).max(createRunResponseConfigChannelHeightUmMax).default(createRunResponseConfigChannelHeightUmDefault)
 }),
   "model_version": zod.string(),
   "fingerprint": zod.string(),
@@ -481,6 +520,14 @@ export const CreateRunResponse = zod.object({
   "relative_apparent_viscosity": zod.union([zod.number(),zod.null()]).optional(),
   "smallest_arm_diameter_um": zod.union([zod.number(),zod.null()]).optional(),
   "fit_diameter_range_um": zod.union([zod.array(zod.number()),zod.null()]).optional()
+}),zod.null()]).optional(),
+  "geometry": zod.union([zod.object({
+  "cross_section": zod.string(),
+  "hydraulic_diameter_um": zod.number(),
+  "radius_um": zod.union([zod.number(),zod.null()]).optional(),
+  "width_um": zod.union([zod.number(),zod.null()]).optional(),
+  "height_um": zod.union([zod.number(),zod.null()]).optional(),
+  "aspect_ratio": zod.union([zod.number(),zod.null()]).optional()
 }),zod.null()]).optional(),
   "metrics": zod.array(zod.object({
   "method": zod.string(),
@@ -654,6 +701,16 @@ export const getRunResponseConfigHematocritMin = 0;
 export const getRunResponseConfigHematocritMax = 0.7;
 
 export const getRunResponseConfigUseFahraeusLindqvistDefault = false;
+export const getRunResponseConfigCrossSectionDefault = `circular`;
+export const getRunResponseConfigChannelWidthUmDefault = 50;
+export const getRunResponseConfigChannelWidthUmMin = 5;
+export const getRunResponseConfigChannelWidthUmMax = 2000;
+
+export const getRunResponseConfigChannelHeightUmDefault = 50;
+export const getRunResponseConfigChannelHeightUmMin = 5;
+export const getRunResponseConfigChannelHeightUmMax = 1000;
+
+
 
 export const GetRunResponse = zod.object({
   "id": zod.string(),
@@ -686,7 +743,10 @@ export const GetRunResponse = zod.object({
   "rescue_fraction": zod.number().min(getRunResponseConfigRescueFractionMin).max(getRunResponseConfigRescueFractionMax).default(getRunResponseConfigRescueFractionDefault),
   "barrier_margin_pct": zod.number().min(getRunResponseConfigBarrierMarginPctMin).max(getRunResponseConfigBarrierMarginPctMax).default(getRunResponseConfigBarrierMarginPctDefault),
   "hematocrit": zod.number().min(getRunResponseConfigHematocritMin).max(getRunResponseConfigHematocritMax).default(getRunResponseConfigHematocritDefault),
-  "use_fahraeus_lindqvist": zod.boolean().default(getRunResponseConfigUseFahraeusLindqvistDefault)
+  "use_fahraeus_lindqvist": zod.boolean().default(getRunResponseConfigUseFahraeusLindqvistDefault),
+  "cross_section": zod.enum(['circular', 'rectangular']).default(getRunResponseConfigCrossSectionDefault),
+  "channel_width_um": zod.number().min(getRunResponseConfigChannelWidthUmMin).max(getRunResponseConfigChannelWidthUmMax).default(getRunResponseConfigChannelWidthUmDefault),
+  "channel_height_um": zod.number().min(getRunResponseConfigChannelHeightUmMin).max(getRunResponseConfigChannelHeightUmMax).default(getRunResponseConfigChannelHeightUmDefault)
 }),
   "model_version": zod.string(),
   "fingerprint": zod.string(),
@@ -705,6 +765,14 @@ export const GetRunResponse = zod.object({
   "relative_apparent_viscosity": zod.union([zod.number(),zod.null()]).optional(),
   "smallest_arm_diameter_um": zod.union([zod.number(),zod.null()]).optional(),
   "fit_diameter_range_um": zod.union([zod.array(zod.number()),zod.null()]).optional()
+}),zod.null()]).optional(),
+  "geometry": zod.union([zod.object({
+  "cross_section": zod.string(),
+  "hydraulic_diameter_um": zod.number(),
+  "radius_um": zod.union([zod.number(),zod.null()]).optional(),
+  "width_um": zod.union([zod.number(),zod.null()]).optional(),
+  "height_um": zod.union([zod.number(),zod.null()]).optional(),
+  "aspect_ratio": zod.union([zod.number(),zod.null()]).optional()
 }),zod.null()]).optional(),
   "metrics": zod.array(zod.object({
   "method": zod.string(),
@@ -783,7 +851,10 @@ export const GetRunVisualizationResponse = zod.object({
   "radius_um": zod.number(),
   "length_mm": zod.number(),
   "channels": zod.int(),
-  "outlet_pressure_pa": zod.number()
+  "outlet_pressure_pa": zod.number(),
+  "cross_section": zod.union([zod.string(),zod.null()]).optional(),
+  "width_um": zod.union([zod.number(),zod.null()]).optional(),
+  "height_um": zod.union([zod.number(),zod.null()]).optional()
 }),
   "axial_positions_mm": zod.array(zod.number()),
   "radial_fractions": zod.array(zod.number()),
@@ -914,6 +985,16 @@ export const previewSimulationBodyHematocritMin = 0;
 export const previewSimulationBodyHematocritMax = 0.7;
 
 export const previewSimulationBodyUseFahraeusLindqvistDefault = false;
+export const previewSimulationBodyCrossSectionDefault = `circular`;
+export const previewSimulationBodyChannelWidthUmDefault = 50;
+export const previewSimulationBodyChannelWidthUmMin = 5;
+export const previewSimulationBodyChannelWidthUmMax = 2000;
+
+export const previewSimulationBodyChannelHeightUmDefault = 50;
+export const previewSimulationBodyChannelHeightUmMin = 5;
+export const previewSimulationBodyChannelHeightUmMax = 1000;
+
+
 
 export const PreviewSimulationBody = zod.object({
   "name": zod.string().min(1).max(previewSimulationBodyNameMax).default(previewSimulationBodyNameDefault),
@@ -943,7 +1024,10 @@ export const PreviewSimulationBody = zod.object({
   "rescue_fraction": zod.number().min(previewSimulationBodyRescueFractionMin).max(previewSimulationBodyRescueFractionMax).default(previewSimulationBodyRescueFractionDefault),
   "barrier_margin_pct": zod.number().min(previewSimulationBodyBarrierMarginPctMin).max(previewSimulationBodyBarrierMarginPctMax).default(previewSimulationBodyBarrierMarginPctDefault),
   "hematocrit": zod.number().min(previewSimulationBodyHematocritMin).max(previewSimulationBodyHematocritMax).default(previewSimulationBodyHematocritDefault),
-  "use_fahraeus_lindqvist": zod.boolean().default(previewSimulationBodyUseFahraeusLindqvistDefault)
+  "use_fahraeus_lindqvist": zod.boolean().default(previewSimulationBodyUseFahraeusLindqvistDefault),
+  "cross_section": zod.enum(['circular', 'rectangular']).default(previewSimulationBodyCrossSectionDefault),
+  "channel_width_um": zod.number().min(previewSimulationBodyChannelWidthUmMin).max(previewSimulationBodyChannelWidthUmMax).default(previewSimulationBodyChannelWidthUmDefault),
+  "channel_height_um": zod.number().min(previewSimulationBodyChannelHeightUmMin).max(previewSimulationBodyChannelHeightUmMax).default(previewSimulationBodyChannelHeightUmDefault)
 })
 
 export const previewSimulationResponseRunConfigNameDefault = `Pressure-equilibrated crossover`;
@@ -1049,6 +1133,16 @@ export const previewSimulationResponseRunConfigHematocritMin = 0;
 export const previewSimulationResponseRunConfigHematocritMax = 0.7;
 
 export const previewSimulationResponseRunConfigUseFahraeusLindqvistDefault = false;
+export const previewSimulationResponseRunConfigCrossSectionDefault = `circular`;
+export const previewSimulationResponseRunConfigChannelWidthUmDefault = 50;
+export const previewSimulationResponseRunConfigChannelWidthUmMin = 5;
+export const previewSimulationResponseRunConfigChannelWidthUmMax = 2000;
+
+export const previewSimulationResponseRunConfigChannelHeightUmDefault = 50;
+export const previewSimulationResponseRunConfigChannelHeightUmMin = 5;
+export const previewSimulationResponseRunConfigChannelHeightUmMax = 1000;
+
+
 
 export const PreviewSimulationResponse = zod.object({
   "run": zod.object({
@@ -1082,7 +1176,10 @@ export const PreviewSimulationResponse = zod.object({
   "rescue_fraction": zod.number().min(previewSimulationResponseRunConfigRescueFractionMin).max(previewSimulationResponseRunConfigRescueFractionMax).default(previewSimulationResponseRunConfigRescueFractionDefault),
   "barrier_margin_pct": zod.number().min(previewSimulationResponseRunConfigBarrierMarginPctMin).max(previewSimulationResponseRunConfigBarrierMarginPctMax).default(previewSimulationResponseRunConfigBarrierMarginPctDefault),
   "hematocrit": zod.number().min(previewSimulationResponseRunConfigHematocritMin).max(previewSimulationResponseRunConfigHematocritMax).default(previewSimulationResponseRunConfigHematocritDefault),
-  "use_fahraeus_lindqvist": zod.boolean().default(previewSimulationResponseRunConfigUseFahraeusLindqvistDefault)
+  "use_fahraeus_lindqvist": zod.boolean().default(previewSimulationResponseRunConfigUseFahraeusLindqvistDefault),
+  "cross_section": zod.enum(['circular', 'rectangular']).default(previewSimulationResponseRunConfigCrossSectionDefault),
+  "channel_width_um": zod.number().min(previewSimulationResponseRunConfigChannelWidthUmMin).max(previewSimulationResponseRunConfigChannelWidthUmMax).default(previewSimulationResponseRunConfigChannelWidthUmDefault),
+  "channel_height_um": zod.number().min(previewSimulationResponseRunConfigChannelHeightUmMin).max(previewSimulationResponseRunConfigChannelHeightUmMax).default(previewSimulationResponseRunConfigChannelHeightUmDefault)
 }),
   "model_version": zod.string(),
   "fingerprint": zod.string(),
@@ -1101,6 +1198,14 @@ export const PreviewSimulationResponse = zod.object({
   "relative_apparent_viscosity": zod.union([zod.number(),zod.null()]).optional(),
   "smallest_arm_diameter_um": zod.union([zod.number(),zod.null()]).optional(),
   "fit_diameter_range_um": zod.union([zod.array(zod.number()),zod.null()]).optional()
+}),zod.null()]).optional(),
+  "geometry": zod.union([zod.object({
+  "cross_section": zod.string(),
+  "hydraulic_diameter_um": zod.number(),
+  "radius_um": zod.union([zod.number(),zod.null()]).optional(),
+  "width_um": zod.union([zod.number(),zod.null()]).optional(),
+  "height_um": zod.union([zod.number(),zod.null()]).optional(),
+  "aspect_ratio": zod.union([zod.number(),zod.null()]).optional()
 }),zod.null()]).optional(),
   "metrics": zod.array(zod.object({
   "method": zod.string(),
@@ -1170,7 +1275,10 @@ export const PreviewSimulationResponse = zod.object({
   "radius_um": zod.number(),
   "length_mm": zod.number(),
   "channels": zod.int(),
-  "outlet_pressure_pa": zod.number()
+  "outlet_pressure_pa": zod.number(),
+  "cross_section": zod.union([zod.string(),zod.null()]).optional(),
+  "width_um": zod.union([zod.number(),zod.null()]).optional(),
+  "height_um": zod.union([zod.number(),zod.null()]).optional()
 }),
   "axial_positions_mm": zod.array(zod.number()),
   "radial_fractions": zod.array(zod.number()),
