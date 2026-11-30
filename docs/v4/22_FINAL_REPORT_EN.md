@@ -19,7 +19,7 @@ Research Use Only. Not clinically validated or approved. Every number links to e
    - 80 DIAS sequences, 20 of them for segmentation testing. Patient independence cannot be verified.
    - 822 AmTICIS runs (411 frontal, 411 lateral) with mTICI grades, clustered by patient using the before/middle/after rule.
 6. **Synthetic tests:** 520 cases in the final TEST-2 (1570 across all sets), plus 520 new cases in TEST-3 for V5-answer.
-7. **Segmentation:** V4 hybrid Dice 0.62; the pre-registered U-Net (v2, scored once) **Dice 0.72 (95 % CI 0.70–0.74)** on the same 20 real sequences. Improvement supported; the 0.80 target was not met.
+7. **Segmentation:** V4 hybrid 0.62 → final pre-registered ensemble **Dice 0.767 (95 % CI 0.748–0.785) on the official DIAS test split, statistically comparable to the best published result (VSS-Net 0.782, inside our CI); two experts on another centre's DSA agree at 0.82**. The 0.80 aim was not met.
 8. **TPAI:**
    - Synthetic: AUROC 0.982 (v1); 0.9997 for TPAI v2 on the new TEST-4.
    - Real patients: INCONCLUSIVE, because only 6 frontal runs were issued.
@@ -59,4 +59,4 @@ Research Use Only. Not clinically validated or approved. Every number links to e
     - Full text: `23_POSTER_CONTENT_EN.md` and `24_POSTER_CONTENT_AR.md`.
     - Short versions: `25_POSTER_SHORT_VERSION_EN.md` and `26_POSTER_SHORT_VERSION_AR.md`.
     - Headline numbers: 2.1 % confident errors (vs 33.5 %), 100 % of unanswerable inputs refused, 0 / 30 blind errors,
-      Dice 0.72 (was 0.62), 98.5 % correct abstention on out-of-scope real runs, V7 AUROC 0.77 on real patients (two views, cross-validated; V6 0.72 held-out), 1.87 s.
+      Dice 0.767 (comparable to the best published 0.782), 98.5 % correct abstention on out-of-scope real runs, V7 AUROC 0.77 on real patients (two views, cross-validated; V6 0.72 held-out), 1.87 s.

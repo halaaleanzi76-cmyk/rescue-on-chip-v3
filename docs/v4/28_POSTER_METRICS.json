@@ -87,5 +87,13 @@
  "amticis_v7_n_injections": 411,
  "amticis_v7_n_patients": 331,
  "amticis_v7_in_dashboard": true,
- "amticis_v7_note": "pre-registered nested cross-validation (docs/v7/01_V7_RESULTS.md); single centre; not held-out or external; mTICI, not no-reflow"
+ "amticis_v7_note": "pre-registered nested cross-validation (docs/v7/01_V7_RESULTS.md); single centre; not held-out or external; mTICI, not no-reflow",
+ "segmentation_final_dice_real": 0.767,
+ "segmentation_final_dice_ci95": [
+  0.748,
+  0.785
+ ],
+ "segmentation_best_published_same_split": 0.782,
+ "segmentation_statistically_comparable": true,
+ "human_interannotator_dice_ucla": 0.819
 }

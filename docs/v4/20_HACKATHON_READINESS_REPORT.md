@@ -22,7 +22,7 @@ innovation themselves.
 | Interface and design | 8/10 | bilingual RTL UI; Arabic text for all backend messages (`v4-backend-ar.ts`); screenshots and demo `docs/v4/screenshots/`, `docs/v4/video/` |
 | Working functionality | 9/10 | 37 E2E passed, 0 suites failed (`logs/v4_test_all.log`); 30 blind uploads through the real UI; V6 one-sided and V7 two-view grades integrated (E2E on real AmTICIS runs); live hospital demo: cath-lab simulator → Orthanc PACS → platform, 4 cases end to end (`demo/hospital_sim`) |
 | Scientific safety | 8/10 | confident errors 33.5 % → 2.1 % (synthetic); 100 % of unanswerable inputs refused; 98.5 % refusal on out-of-scope real runs, but the 22 runs it issued were all POSITIVE (−1) |
-| Real-world evidence | 8/10 | segmentation Dice 0.72 on real DIAS with the pre-registered U-Net (was 0.62); three pre-registered real-patient studies on AmTICIS: V4 INCONCLUSIVE, V5 NOT SUPPORTED, **V6 SUPPORTED (AUROC 0.722 on unseen patients)**; but acquisition length alone scores 0.70 and V6 adjusted for it 0.69 (post-hoc); **V7 two-view IMPROVEMENT SUPPORTED: AUROC 0.77 [0.73–0.82] cross-validated on 411 injections, frame-trend removed 0.77, frame count alone 0.61**; single centre, not externally tested, not no-reflow |
+| Real-world evidence | 8/10 | segmentation Dice 0.767 [0.748, 0.785] on real DIAS, statistically comparable to the best published 0.782 (was 0.62); three pre-registered real-patient studies on AmTICIS: V4 INCONCLUSIVE, V5 NOT SUPPORTED, **V6 SUPPORTED (AUROC 0.722 on unseen patients)**; but acquisition length alone scores 0.70 and V6 adjusted for it 0.69 (post-hoc); **V7 two-view IMPROVEMENT SUPPORTED: AUROC 0.77 [0.73–0.82] cross-validated on 411 injections, frame-trend removed 0.77, frame count alone 0.61**; single centre, not externally tested, not no-reflow |
 | Speed | 7/10 | `13_BENCHMARK_RESULTS.json`: compute median 1.87 s, p95 2.52 s (< 3 s); HTTP end-to-end median 4.47 s |
 | **Total** | **40/50 = 80/100** | |
 
@@ -43,7 +43,7 @@ Earlier assessments in this round: 66/100 with innovation, 70/100 without it, 72
 | Upload a real DSA file and get a result | PASS |
 | Four engines (vessels, TPAI, guardrail, twin) | PASS |
 | Four-colour output including GRAY "mechanism indeterminate" | PASS |
-| Segmentation Dice ≥ 0.80 on real DSA | PARTIAL: 0.72 [0.70, 0.74] with v2 (was 0.62); target not met |
+| Segmentation Dice ≥ 0.80 on real DSA | PARTIAL: 0.767 [0.748, 0.785], statistically comparable to the best published 0.782; 0.80 not met (human inter-annotator 0.82) |
 | TPAI better than simpler metrics | v2 NON-INFERIOR (ties Δarrival, 0.9997); not superior |
 | Guardrail reduces confident errors | PASS (synthetic) |
 | Mechanism identification from DSA | FAIL by design (not identifiable); reported as GRAY: PASS |

@@ -50,7 +50,7 @@ evidence). A 0D digital twin simulates hypothetical interventions as a range acr
 | --- | --- | --- |
 | **Confident incorrect outputs** | **2.1 %** with V4 vs 33.5 % without guardrail | 520 held-out synthetic cases (independent generator) |
 | **Unanswerable inputs refused** | **100 %** (corrupted, truncated, no reference, out-of-distribution) | same |
-| **Vessel segmentation on real DSA** | **Dice 0.72 (95 % CI 0.70–0.74) with the new U-Net (v2; was 0.62 with V4 hybrid)**; classical 0.41 | 20 real DIAS sequences |
+| **Vessel segmentation on real DSA** | **Dice 0.767 (95 % CI 0.748–0.785) on the official DIAS test split, statistically comparable to the best published result (VSS-Net 0.782, inside our CI); two experts on another centre's DSA agree at 0.82**; classical 0.41 | 20 real DIAS sequences |
 | **Digital-twin numerical error** | **< 0.05 %** vs analytic and independent solvers | reference problems |
 | Coverage / sensitivity / specificity (issued) | 51 % / 98.6 % / 92.7 % | 520 synthetic cases |
 | Processing time | 1.87 s median, 2.52 s p95 (compute) | 512 × 512 × 30-frame DSA, laptop CPU |
@@ -89,7 +89,7 @@ in English and Arabic. Hospital integration (PACS, regulatory work) is future wo
 ## 12. Limitations and future work
 - Clinical validation not performed; detection validated on synthetic data only.
 - Mechanism (blood vs vessel) is not identifiable from DSA alone.
-- Real data limited to 60 labelled + 60 unlabelled short DIAS clips; segmentation Dice 0.72 with the new U-Net (target 0.80).
+- Real data limited to 60 labelled + 60 unlabelled short DIAS clips; segmentation Dice 0.767, comparable to the best published 0.782 (aim 0.80 not met).
 - TPAI did not outperform the simpler arrival-time difference.
 - On 822 real AmTICIS runs, V4 correctly refused most one-sided runs, but 22 that passed were all called positive; V5 was not supported.
 - V6 graded reperfusion on unseen real patients (AUROC 0.72; 0.69 after adjusting for acquisition length); with both views, V7 reaches 0.77 (cross-validated, 411 injections; 0.77 after removing the frame-count trend). Single centre; both run inside the dashboard.
