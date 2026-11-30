@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useHealthCheck, getHealthCheckQueryKey, useGetSummary } from '@workspace/api-client-react';
-import { Home, Network, FlaskConical, ShieldCheck as Shield, BarChart3, History, Sigma, Languages, LogIn, UserRound, ShieldCheck } from 'lucide-react';
+import { Home, Network, FlaskConical, ShieldCheck as Shield, BarChart3, History, Sigma, Languages, LogIn, Moon, Sun, UserRound, ShieldCheck } from 'lucide-react';
 import { Logo as BrandLogo } from '@/components/brand';
 import { cn } from '@/lib/utils';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { apiJson, useAuth } from '@/lib/auth';
+import { useTheme } from '@/lib/theme';
 
 const NAV: { href: string; label: MessageKey; icon: typeof Home; id: string; match?: string[] }[] = [
   { href: '/', label: 'v4.nav', icon: Home, id: 'home' },
@@ -27,6 +28,18 @@ function LanguageSwitch() {
       className="flex items-center gap-1.5 text-[12px] px-2 py-1 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent"
       aria-label={t('lang.label')} lang={lang === 'ar' ? 'en' : 'ar'}>
       <Languages className="h-4 w-4" />{t('lang.switch')}
+    </button>
+  );
+}
+
+function ThemeSwitch() {
+  const { theme, toggle } = useTheme();
+  const { t } = useI18n();
+  const label = theme === 'dark' ? t('theme.toLight') : t('theme.toDark');
+  return (
+    <button type="button" onClick={toggle} data-testid="button-theme" aria-label={label} title={label}
+      className="flex items-center justify-center h-8 w-8 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent">
+      {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
   );
 }
@@ -116,6 +129,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
           <div className="ms-auto flex items-center gap-3">
             <Health />
+            <ThemeSwitch />
             <LanguageSwitch />
             <AccountMenu />
           </div>

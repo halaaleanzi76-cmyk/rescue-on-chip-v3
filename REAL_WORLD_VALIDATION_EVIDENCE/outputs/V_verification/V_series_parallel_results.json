@@ -1,0 +1,101 @@
+{
+  "type": "VERIFICATION (analytical, no measured data)",
+  "checks": [
+    {
+      "check": "flow_ul_min vs pi r^4 dP/(8 mu L): S1 tube A, 773 mmHg",
+      "value": 599.253746757112,
+      "reference": 599.253746757112,
+      "rel_error": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "flow_ul_min vs pi r^4 dP/(8 mu L): S2 M1, 200 mbar",
+      "value": 4.601942363656924,
+      "reference": 4.601942363656924,
+      "rel_error": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "series of 3 tubes: total flow vs dP / sum(R)",
+      "value": 1.4001045663866487e-11,
+      "reference": 1.4001045663866482e-11,
+      "rel_error": 3.461713873404675e-16,
+      "tolerance": 1e-09,
+      "pass": true
+    },
+    {
+      "check": "parallel of 3 tubes: total flow vs dP * sum(1/R)",
+      "value": 2.1022490840271703e-10,
+      "reference": 2.1022490840271706e-10,
+      "rel_error": 1.229606631235332e-16,
+      "tolerance": 1e-09,
+      "pass": true
+    },
+    {
+      "check": "parallel branch s0 flow split",
+      "value": 6.36172512351933e-11,
+      "reference": 6.361725123519332e-11,
+      "rel_error": 2.0316340018147569e-16,
+      "tolerance": 1e-09,
+      "pass": true
+    },
+    {
+      "check": "parallel branch s1 flow split",
+      "value": 2.0943951023931958e-11,
+      "reference": 2.094395102393196e-11,
+      "rel_error": 1.5427720701280806e-16,
+      "tolerance": 1e-09,
+      "pass": true
+    },
+    {
+      "check": "parallel branch s2 flow split",
+      "value": 1.2566370614359177e-10,
+      "reference": 1.2566370614359177e-10,
+      "rel_error": 0.0,
+      "tolerance": 1e-09,
+      "pass": true
+    },
+    {
+      "check": "bridge network: max normalised junction mass-balance residual",
+      "value": 5.492626423472309e-17,
+      "reference": 0.0,
+      "rel_error": 5.492626423472309e-17,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "bridge network: inlet flow equals outlet flow",
+      "value": 3.77747213673445e-11,
+      "reference": 3.77747213673445e-11,
+      "rel_error": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "rect series, square duct vs Shah & London fRe = 56.908 -> R a^4/(mu L) = fRe/2",
+      "value": 28.454153766255423,
+      "reference": 28.454,
+      "rel_error": 5.40402950104513e-06,
+      "tolerance": 0.001,
+      "pass": true
+    },
+    {
+      "check": "rect series, w/h = 1000: tends to 12 mu L/(w h^3) (1-0.63 h/w)",
+      "value": 0.012007567756084586,
+      "reference": 0.012007564765802456,
+      "rel_error": 2.490331876507165e-07,
+      "tolerance": 0.0001,
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "provenance": {
+    "simulation_engine": "bench-1.0.2",
+    "vascular_engine": "vascular-poiseuille-network-0.1.0",
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}

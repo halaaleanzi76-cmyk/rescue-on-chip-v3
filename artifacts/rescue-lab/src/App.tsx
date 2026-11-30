@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { RouteLoading } from '@/components/route-loading';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -20,6 +21,7 @@ import { AuthCallbackPage, ForgotPasswordPage, ResetPasswordPage, SignInPage, Si
 import { Shell } from '@/components/shell';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { ThemeProvider } from '@/lib/theme';
 import { toast } from '@/hooks/use-toast';
 import {
   Route,
@@ -38,7 +40,7 @@ function Router() {
     // survives a page crash.
     <Shell>
     <RoutedErrorBoundary>
-      <Suspense fallback={<div className="p-10 text-sm text-muted-foreground" role="status">…</div>}>
+      <Suspense fallback={<RouteLoading />}>
       <Switch>
         <Route path="/" component={V4Dashboard} />
         <Route path="/workspace" component={Home} />
@@ -116,9 +118,9 @@ function MutationErrorBridge() {
 }
 
 function App() {
-  if (typeof document !== 'undefined') document.documentElement.classList.remove('dark');
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
       <I18nProvider>
         <AuthProvider>
           <TooltipProvider>
@@ -131,6 +133,7 @@ function App() {
           </TooltipProvider>
         </AuthProvider>
       </I18nProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

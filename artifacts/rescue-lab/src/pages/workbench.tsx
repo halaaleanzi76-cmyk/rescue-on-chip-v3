@@ -11,6 +11,7 @@ import { Panel, usePageTitle } from '@/components/shell';
 import { RunHeader, MetricsTable, TraceChart, ArmsPanel, TracerChart, NotesPanel } from '@/components/results';
 import { GROUPS, ALL_FIELDS, fieldLabel, groupTitle, groupNote, fieldHint, fieldUnit, type FormState, toForm, validate, changedKeys, humanError } from '@/lib/lab';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PlainSummary, FairComparison, AssumedInjuryNote } from '@/components/plain-summary';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -183,8 +184,11 @@ export default function Workbench() {
             {create.isPending && <div className="text-xs text-muted-foreground">{t('wb.computing')}</div>}
             <div className={cn('space-y-6 transition-opacity', create.isPending && 'opacity-50')}>
               <RunHeader run={run.data} />
+              <PlainSummary run={run.data} />
               <MetricsTable run={run.data} />
+              <FairComparison run={run.data} />
               <TraceChart run={run.data} />
+              <AssumedInjuryNote run={run.data} />
               <ArmsPanel run={run.data} />
               <TracerChart run={run.data} />
               <NotesPanel run={run.data} />

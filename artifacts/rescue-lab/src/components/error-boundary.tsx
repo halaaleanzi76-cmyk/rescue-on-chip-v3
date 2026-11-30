@@ -36,15 +36,16 @@ function toError(value: unknown): Error {
 }
 
 function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
+  // May render outside I18nProvider, so the language is read from <html lang>.
+  const ar = typeof document !== 'undefined' && document.documentElement.lang === 'ar';
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background p-6">
       <div className="max-w-lg w-full text-center">
         <h1 className="text-xl font-semibold text-foreground">
-          Something went wrong
+          {ar ? 'حدث خطأ غير متوقع' : 'Something went wrong'}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This part of the app hit an error. The rest of the app is still
-          running.
+          {ar ? 'واجه هذا الجزء من المنصة خطأً، وبقية المنصة لا تزال تعمل.' : 'This part of the app hit an error. The rest of the app is still running.'}
         </p>
         {/* Dev only: messages can carry API responses and other internals. */}
         {import.meta.env.DEV ? (
@@ -57,7 +58,7 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
           onClick={resetError}
           className="mt-4 rounded bg-primary px-4 py-2 text-sm text-primary-foreground"
         >
-          Try again
+          {ar ? 'إعادة المحاولة' : 'Try again'}
         </button>
       </div>
     </div>

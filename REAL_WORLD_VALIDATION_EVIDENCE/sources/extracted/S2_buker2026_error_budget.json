@@ -1,0 +1,11 @@
+{
+  "source": "Buker et al., Metrology 2026, 6(4), 90, Table 5 and Section 5 text (doi:10.3390/metrology6040090)",
+  "measured_resistance_expanded_95pct_relative": {"Cetoni": 0.061, "MIC": 0.072},
+  "measured_resistance_coverage_factor": {"Cetoni": 2.19, "MIC": 2.67},
+  "theory_geometry_viscosity_expanded_k2_relative": {"w_h_uncorrelated": 0.067, "w_h_fully_correlated": 0.093},
+  "theory_budget_basis": "assumed +/-1 um max deviation of width and height (rectangular distribution), +/-0.1 mm length, +/-0.5 K temperature (about 2.4 %/K viscosity). Manufacturer tolerances were not disclosed and the cross-section was not measured.",
+  "authors_regression_with_intercept_mbar_h_per_mL": {"MIC": 499.3, "Cetoni": 497.0},
+  "authors_reported_offsets_note": "At the lowest flow rate measured dp exceeds theory by about 56 % (MIC) and 47 % (Cetoni), attributed by the authors to a residual zero offset of a few mbar.",
+  "MFS2_flow_sensor_calibration_deviation_pct_channel2": {"0.025": 2.94, "0.100": -1.08, "0.400": -11.49},
+  "note": "Reference flows in the CSV are the gravimetric / calibrated-syringe values, not the flow-sensor readings."
+}

@@ -1,0 +1,21 @@
+# Buker O, Stolt K, Batista E, Maldonado R. "Hydraulic Resistance of Microchannels: Theory and Measurement for the
+#   Characterisation of Microfluidic and Organ-on-Chip Devices." Metrology 2026, 6(4), 90. doi:10.3390/metrology6040090
+#   (RISE Research Institutes of Sweden and IPQ Portugal, MFMET II project 24NRM03). Published 24 Nov 2026.
+# Numbers below were read from the article's HTML Tables 3 and 4 (open-access MDPI page, viewed in the built-in browser in late Nov 2026) and copied exactly.
+# The license line could not be read programmatically; MDPI articles are normally CC BY 4.0. Only cited numbers are stored, not article files.
+# Data availability statement: "available on request from the corresponding author" (no public raw files).
+# Device: channel no. 2 of a TOPAS (cyclic olefin copolymer, E ~ 2.6-3 GPa, rigid) chip; nominal 50 um x 50 um square, L = 40 mm (meander centreline).
+# Fluid: ultrapure degassed water at 20.0 +/- 0.5 C. Δp in mbar, flow in mL/h.
+# system=MIC: pressure-driven controller; Δp = inlet pressure(channel 2) - inlet pressure(port-to-port), flow = average of the two gravimetric reference flows (Table 3, "Avg. Flow Rate", "Resulting Δp").
+# system=Cetoni: syringe pump + two external pressure sensors across channel 2, gain-corrected by the authors (Table 4, "Ref. Flow Rate, Channel No. 2", "Δp Channel No. 2").
+system,set_flow_mL_h,ref_flow_mL_h,dp_mbar
+MIC,0.000,0.000000,-0.21
+MIC,0.025,0.024104,19.10
+MIC,0.100,0.100804,53.04
+MIC,0.400,0.449102,227.29
+Cetoni,0.000,0.000,0.00
+Cetoni,0.025,0.0241,17.87
+Cetoni,0.100,0.100,57.23
+Cetoni,0.200,0.200,110.33
+Cetoni,0.300,0.312,159.97
+Cetoni,0.400,0.445,223.71

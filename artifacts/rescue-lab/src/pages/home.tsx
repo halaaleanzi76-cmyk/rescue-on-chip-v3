@@ -62,7 +62,7 @@ function NetworkHero() {
       {view ? (
         <svg viewBox={`0 0 ${view.W} ${view.H}`} className="mt-2 w-full h-auto" role="img" aria-label={t('home.vizTitle')} style={{ direction: 'ltr' }}>
           <defs>
-            <linearGradient id="bgFade" x1="0" x2="1"><stop offset="0" stopColor="#F8FAFC" /><stop offset="1" stopColor="#EEF6F7" /></linearGradient>
+            <linearGradient id="bgFade" x1="0" x2="1"><stop offset="0" style={{ stopColor: 'hsl(var(--muted))' }} /><stop offset="1" style={{ stopColor: 'hsl(var(--secondary))' }} /></linearGradient>
           </defs>
           <rect width={view.W} height={view.H} rx="14" fill="url(#bgFade)" />
           {view.segs.map((s) => {

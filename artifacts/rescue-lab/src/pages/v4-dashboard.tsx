@@ -49,7 +49,8 @@ function toB64(buf: ArrayBuffer) {
   return btoa(s);
 }
 
-function Viewer({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string }) {
+function Viewer({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: Record<string, string | number>) => string; lang: string }) {
+  const bt = (x: string | null | undefined) => backendText(x, lang);
   const p = r?.preview;
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -93,7 +94,7 @@ function Viewer({ r, t }: { r: Result | null; t: (k: MessageKey, v?: Record<stri
             ))}
           </svg>
         )}
-        <span className="absolute top-2 start-2 rounded bg-black/60 px-2 py-0.5 text-[10px] text-white">{r?.data_type}</span>
+        <span className="absolute top-2 start-2 rounded bg-black/60 px-2 py-0.5 text-[10px] text-white">{bt(r?.data_type)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <button type="button" onClick={() => setPlaying((x) => !x)} data-testid="button-play" className="inline-flex items-center gap-1 rounded-full bg-[#10243A] px-3 py-1.5 text-white">
@@ -127,7 +128,7 @@ function ResultCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?: R
     <div className={cn('rounded-2xl p-5 ring-2', c.bg, c.ring)} data-testid="result-card" data-color={r.color}>
       <div className="flex items-center gap-3">
         <span className={cn('h-5 w-5 rounded-full shrink-0', c.dot)} />
-        <div className={cn('text-xs font-bold tracking-wide', c.text)} data-testid="result-color">{r.color} · {t(`v4.c.${r.color}` as MessageKey)}</div>
+        <div className={cn('text-xs font-bold tracking-wide', c.text)} data-testid="result-color">{t(`v4.cn.${r.color}` as MessageKey)} · {t(`v4.c.${r.color}` as MessageKey)}</div>
       </div>
       <h2 className="mt-2 text-xl md:text-2xl font-extrabold text-[#10243A] leading-snug" data-testid="result-headline">{bt(r.headline)}</h2>
       <p className="mt-1 text-sm text-[#3B5268]">{t(interp)}</p>
@@ -272,7 +273,7 @@ function SimulateCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?:
             <div className="rounded-xl bg-[#10243A] text-white p-2"><div className="text-[10px] opacity-80">{t('v4.improve')}</div><div className="font-num font-bold" data-testid="sim-improve">{pct(sim.relative_improvement)}</div></div>
           </div>
           <div className="space-y-1 text-[11px]">
-            {[['v4.baseFlow', sim.baseline_flow_ul_min, '#9FB3C8'], ['v4.simFlow', sim.simulated_flow_ul_min, '#087F8C'], ['v4.normal', sim.normal_flow_ul_min, '#10243A']].map(([k, v, col]) => (
+            {[['v4.baseFlow', sim.baseline_flow_ul_min, '#9FB3C8'], ['v4.simFlow', sim.simulated_flow_ul_min, '#087F8C'], ['v4.normal', sim.normal_flow_ul_min, 'hsl(var(--foreground) / .8)']].map(([k, v, col]) => (
               <div key={k as string} className="flex items-center gap-2"><span className="w-28 text-muted-foreground">{t(k as MessageKey)}</span>
                 <div className="flex-1 h-3 rounded bg-[#F1F5F8]"><div className="h-3 rounded" style={{ width: `${Math.min(100, (v as number) / sim.normal_flow_ul_min * 100)}%`, background: col as string }} /></div></div>
             ))}
@@ -295,6 +296,7 @@ function SimulateCard({ r, t, lang }: { r: Result | null; t: (k: MessageKey, v?:
 
 export default function V4Dashboard() {
   const { t, lang } = useI18n();
+  const bt = (x: string | null | undefined) => backendText(x, lang);
   usePageTitle(t('v4.nav'));
   const [cases, setCases] = useState<CaseInfo[]>([]);
   const [r, setR] = useState<Result | null>(null);
@@ -350,7 +352,7 @@ export default function V4Dashboard() {
         <span className="rounded-full border border-[#C2410C]/40 bg-[#FFF7F4] px-3 py-1 text-[11px] font-semibold text-[#9A3412]" data-testid="ruo-badge">{t('v4.ruo')}</span>
       </header>
       <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4">
-        <section className="rounded-2xl border bg-white p-3"><Viewer r={r} t={t} /></section>
+        <section className="rounded-2xl border bg-white p-3"><Viewer r={r} t={t} lang={lang} /></section>
         <div className="space-y-4">
           {busy && busy !== 'sim' ? <div className="rounded-2xl border bg-white p-6 text-sm flex items-center gap-2" data-testid="analyzing"><Loader2 className="h-4 w-4 animate-spin" />{t('v4.analyzing')}</div> : (
             <><V7Card r={r} t={t} lang={lang} />
@@ -382,11 +384,11 @@ export default function V4Dashboard() {
         <label className="inline-flex items-center gap-1 text-xs"><input type="text" inputMode="decimal" value={fps} onChange={(e) => setFps(e.target.value)} className="w-12 rounded border px-1 py-0.5" />{t('v4.fps')}</label>
         <span className="mx-1 h-6 w-px bg-[#E2EAF0]" />
         {cases.map((c, k) => (
-          <button key={c.id} type="button" onClick={() => analyzeCase(c.id)} disabled={!!busy} data-testid={`case-${c.id}`} title={c.title}
+          <button key={c.id} type="button" onClick={() => analyzeCase(c.id)} disabled={!!busy} data-testid={`case-${c.id}`} title={bt(c.title)}
             className="rounded-xl border px-3 py-2 text-left hover:border-[#087F8C] disabled:opacity-50">
             <div className="text-sm font-semibold text-[#10243A]">{t('v4.case', { n: k + 1 })}</div>
-            <div className="text-[10px] text-muted-foreground max-w-[170px] truncate">{c.title}</div>
-            <span className="mt-0.5 inline-block rounded bg-[#FFF4D6] px-1.5 text-[9px] font-bold text-[#8A6508]">{c.data_type}</span>
+            <div className="text-[10px] text-muted-foreground max-w-[170px] truncate">{bt(c.title)}</div>
+            <span className="mt-0.5 inline-block rounded bg-[#FFF4D6] px-1.5 text-[9px] font-bold text-[#8A6508]">{bt(c.data_type)}</span>
           </button>
         ))}
       </section>

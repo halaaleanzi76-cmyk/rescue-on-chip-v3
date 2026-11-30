@@ -380,7 +380,6 @@
   }
 }
 
-html { color-scheme: dark; }
 body { background: radial-gradient(1200px 600px at 60% -10%, hsl(190 60% 18% / .35), transparent 60%), hsl(var(--background)); }
 body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .018;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
@@ -416,7 +415,7 @@ input[type=range].lab-range { accent-color: hsl(var(--primary)); }
    NEURO-REFLOW / RESCUE-ON-CHIP — competition identity (overrides above)
    Palette: bg #F8FAFC · navy #10243A · teal #087F8C · cyan #24B6B7 · white · border #E2EAF0
    ===================================================================== */
-:root, .dark {
+:root {
   --button-outline: rgba(16, 36, 58, 0.12);
   --badge-outline: rgba(16, 36, 58, 0.06);
   --opaque-button-border-intensity: -8;
@@ -486,3 +485,91 @@ body { background: hsl(var(--background)); color: hsl(var(--foreground)); -webki
 .vascular-canvas.theme-instrument { background: #10243A; }
 .vascular-canvas.theme-instrument .vascular-viewport-caption { background: hsl(211 57% 13% / .85); color: #DCEBF0; border-color: hsl(210 40% 30%); }
 .anatomical-vascular-view.theme-instrument { background: #10243A; border-radius: 10px; }
+
+/* =====================================================================
+   DARK MODE (default) — same identity on a deep-navy surface.
+   Tokens first, then a scoped remap of the hard-coded light-palette utility classes
+   so every page follows the theme without per-component edits.
+   ===================================================================== */
+.dark {
+  --button-outline: rgba(255, 255, 255, 0.10);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+  --background: 212 48% 6%;           /* #08111C */
+  --foreground: 200 30% 92%;
+  --border: 211 30% 19%;
+  --card: 211 42% 10%;                /* #0F1B29 */
+  --card-foreground: 200 30% 92%;
+  --card-border: 211 30% 18%;
+  --sidebar: 211 44% 8%;
+  --sidebar-foreground: 200 30% 90%;
+  --sidebar-border: 211 30% 18%;
+  --sidebar-primary: 182 66% 46%;
+  --sidebar-primary-foreground: 211 57% 9%;
+  --sidebar-accent: 211 34% 15%;
+  --sidebar-accent-foreground: 200 30% 94%;
+  --sidebar-ring: 182 66% 46%;
+  --popover: 211 42% 11%;
+  --popover-foreground: 200 30% 92%;
+  --popover-border: 211 30% 22%;
+  --primary: 182 66% 46%;             /* lifted teal for contrast on navy */
+  --primary-foreground: 211 57% 9%;
+  --secondary: 211 34% 15%;
+  --secondary-foreground: 200 30% 90%;
+  --muted: 211 34% 13%;
+  --muted-foreground: 205 20% 68%;
+  --accent: 180 62% 50%;
+  --accent-foreground: 211 57% 9%;
+  --destructive: 4 74% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 211 28% 26%;
+  --ring: 180 62% 50%;
+  --chart-1: 182 66% 48%;
+  --chart-2: 180 60% 58%;
+  --chart-3: 210 64% 70%;
+  --chart-4: 36 90% 60%;
+  --chart-5: 205 20% 62%;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, .40);
+  --shadow-lg: 0 14px 34px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+.dark body { background: radial-gradient(1200px 600px at 60% -10%, hsl(186 60% 22% / .18), transparent 60%), hsl(var(--background)); }
+.dark .glass { background: hsl(211 42% 11% / .92); border-color: hsl(var(--border)); }
+.dark .lab-grid-bg { background-color: hsl(var(--background)); background-image: linear-gradient(hsl(186 40% 50% / .06) 1px, transparent 1px), linear-gradient(90deg, hsl(186 40% 50% / .06) 1px, transparent 1px); }
+.dark .lab-scroll::-webkit-scrollbar-thumb { background: hsl(211 25% 30%); }
+.dark .theme-instrument { --background: 211 52% 11%; --card: 211 48% 14%; --border: 210 36% 24%; }
+.dark .vascular-canvas.theme-instrument, .dark .anatomical-vascular-view.theme-instrument { background: #0B1828; }
+
+/* Surfaces */
+.dark .bg-white, .dark .bg-white\/95, .dark .bg-white\/80 { background-color: hsl(var(--card)); }
+.dark .bg-white\/95 { background-color: hsl(211 44% 8% / .92); }
+.dark .bg-\[\#F1F8F9\], .dark .bg-\[\#F1F5F8\], .dark .bg-\[\#EEF1F4\], .dark .bg-\[\#F8FAFC\] { background-color: hsl(211 34% 13%); }
+.dark .bg-\[\#E6F4F5\] { background-color: hsl(184 60% 40% / .16); }
+.dark .bg-\[\#E2EAF0\] { background-color: hsl(211 30% 22%); }
+.dark .hover\:bg-\[\#F1F5F8\]:hover { background-color: hsl(211 34% 16%); }
+.dark .bg-\[\#10243A\] { background-color: #16314F; }
+.dark .hover\:bg-\[\#16314f\]:hover { background-color: #1D3D60; }
+.dark .bg-\[\#087F8C\] { background-color: #0B9AA8; }
+.dark .hover\:bg-\[\#066e79\]:hover { background-color: #0A8794; }
+/* Tinted notices */
+.dark .bg-\[\#FFF7F4\], .dark .bg-\[\#FBEBEA\] { background-color: hsl(8 70% 55% / .13); }
+.dark .bg-\[\#E8F6EE\] { background-color: hsl(145 55% 45% / .13); }
+.dark .bg-\[\#FFF4D6\], .dark .bg-\[\#FDF5DE\] { background-color: hsl(42 85% 55% / .13); }
+.dark .bg-\[\#F1F8F9\].text-\[\#10243A\] { color: hsl(var(--foreground)); }
+/* Borders */
+.dark .border-\[\#E2EAF0\] { border-color: hsl(var(--border)); }
+.dark .border-\[\#087F8C\], .dark .hover\:border-\[\#087F8C\]:hover { border-color: #2FB5BF; }
+/* Text */
+.dark .text-\[\#10243A\], .dark .hover\:text-\[\#10243A\]:hover { color: hsl(var(--foreground)); }
+.dark .text-\[\#3B5268\], .dark .text-\[\#3B4C5E\], .dark .text-\[\#5B6F84\], .dark .text-\[\#7A8CA0\] { color: hsl(var(--muted-foreground)); }
+.dark .text-\[\#087F8C\] { color: #4FD1D9; }
+.dark .text-\[\#962D22\], .dark .text-\[\#9A3412\], .dark .text-\[\#C2410C\], .dark .text-\[\#ef7a5a\] { color: #FF9C80; }
+.dark .text-\[\#8A6508\], .dark .text-\[\#b7791f\], .dark .text-\[\#e8b04a\], .dark .text-\[\#f0c674\] { color: #F2C14E; }
+.dark .text-\[\#14653A\] { color: #6FD69A; }
+.dark .text-\[\#7fb2ef\] { color: #9CC6F5; }
+/* Body copy inside markdown/prose blocks */
+.dark .prose { --tw-prose-body: hsl(var(--foreground)); --tw-prose-headings: hsl(var(--foreground)); --tw-prose-links: #4FD1D9; --tw-prose-bold: hsl(var(--foreground)); --tw-prose-code: hsl(var(--foreground)); --tw-prose-bullets: hsl(var(--muted-foreground)); --tw-prose-counters: hsl(var(--muted-foreground)); --tw-prose-hr: hsl(var(--border)); --tw-prose-th-borders: hsl(var(--border)); --tw-prose-td-borders: hsl(var(--border)); --tw-prose-quotes: hsl(var(--foreground)); }

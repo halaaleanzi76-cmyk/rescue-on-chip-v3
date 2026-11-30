@@ -1,5 +1,5 @@
 /**
- * Localization: Arabic (default, RTL) and English (LTR).
+ * Localization: English (default, LTR) and Arabic (RTL).
  * - All UI strings live in `messages` below: never hard-code user-facing text in components.
  * - `useI18n().t('key', {var})` returns the active language's string.
  * - The choice is persisted (localStorage, and the user's profile when signed in) and applied
@@ -22,6 +22,7 @@ const en = {
   'summary.runs': 'runs', 'summary.chips': 'virtual chips', 'summary.model': 'model',
   'health.checking': 'checking', 'health.online': 'engine online', 'health.offline': 'engine offline',
   'lang.switch': 'العربية', 'lang.label': 'Language',
+  'theme.toDark': 'Switch to dark mode', 'theme.toLight': 'Switch to light mode',
   'sim.badge': 'Simulated · unvalidated',
 
   'auth.signIn': 'Sign in', 'auth.signUp': 'Create account', 'auth.signOut': 'Sign out', 'auth.account': 'My account',
@@ -88,6 +89,7 @@ const ar: Record<CoreKey, string> = {
   'summary.runs': 'تجارب', 'summary.chips': 'رقائق افتراضية', 'summary.model': 'النموذج',
   'health.checking': 'جارٍ الفحص', 'health.online': 'المحرك يعمل', 'health.offline': 'المحرك متوقف',
   'lang.switch': 'English', 'lang.label': 'اللغة',
+  'theme.toDark': 'التبديل إلى الوضع الداكن', 'theme.toLight': 'التبديل إلى الوضع الفاتح',
   'sim.badge': 'محاكاة · غير مُتحقَّق منها',
 
   'auth.signIn': 'تسجيل الدخول', 'auth.signUp': 'إنشاء حساب', 'auth.signOut': 'تسجيل الخروج', 'auth.account': 'حسابي',
@@ -115,10 +117,10 @@ const ar: Record<CoreKey, string> = {
   'auth.err.email': 'أدخل بريدًا إلكترونيًا صحيحًا.', 'auth.err.generic': 'حدث خطأ، فحاول مرة أخرى.',
   'auth.err.invalidCredentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'auth.err.notConfirmed': 'أكّد بريدك الإلكتروني أولًا، وتحقّق من صندوق الوارد.',
   'auth.err.rateLimit': 'محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مجددًا.',
-  'auth.err.cooldown': 'لأسباب أمنية، تقدر تطلب رسالة جديدة لهذا البريد بعد {seconds} ثانية.',
-  'auth.err.emailQuota': 'المشروع وصل الحد الأقصى للرسائل في الساعة. حاول لاحقًا، أو يرفع المسؤول الحد من Supabase ← Authentication ← Rate Limits.',
-  'auth.err.samePassword': 'لازم تكون كلمة المرور الجديدة مختلفة عن الحالية.',
-  'auth.err.weakPassword': 'كلمة المرور ضعيفة. استخدم كلمة أطول فيها حروف وأرقام ورموز.',
+  'auth.err.cooldown': 'لأسباب أمنية، يمكنك طلب رسالة جديدة لهذا البريد بعد {seconds} ثانية.',
+  'auth.err.emailQuota': 'بلغ المشروع الحد الأقصى لعدد الرسائل في الساعة. حاول لاحقًا، أو يمكن للمسؤول رفع الحد من Supabase ← Authentication ← Rate Limits.',
+  'auth.err.samePassword': 'يجب أن تختلف كلمة المرور الجديدة عن كلمة المرور الحالية.',
+  'auth.err.weakPassword': 'كلمة المرور ضعيفة. استخدم كلمة أطول تجمع بين الحروف والأرقام والرموز.',
 
   'account.title': 'حسابي', 'account.role': 'الدور', 'account.status': 'الحالة', 'account.verified': 'تم التحقق من البريد',
   'account.memberSince': 'عضو منذ', 'account.language': 'لغة الواجهة', 'account.save': 'حفظ التغييرات', 'account.saved': 'تم حفظ الملف الشخصي.',

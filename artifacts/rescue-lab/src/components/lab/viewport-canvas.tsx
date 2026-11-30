@@ -2,6 +2,7 @@ import { Component, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { MonitorX, RotateCcw } from 'lucide-react';
 import { LabScene, type SceneProps } from './scene/lab-scene';
+import { tr } from '@/lib/i18n';
 
 function webglAvailable() {
   try {
@@ -15,15 +16,14 @@ export function WebGLFallback({ reason, onRetry }: { reason: string; onRetry?: (
     <div className="absolute inset-0 grid place-items-center lab-grid-bg bg-[#10243A] theme-instrument p-6" data-testid="status-webgl-fallback">
       <div className="max-w-md text-center">
         <MonitorX className="h-8 w-8 mx-auto text-[#e8b04a]" />
-        <h3 className="mt-3 font-semibold">3D viewport unavailable</h3>
+        <h3 className="mt-3 font-semibold">{tr('gl.title')}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{reason}</p>
         <p className="mt-3 text-xs text-muted-foreground">
-          The interactive apparatus needs WebGL. All Python-computed values, the playback clock, graphs and cross-section profile
-          in the side panels still work and remain synchronized. Nothing shown here is a static substitute for the 3D model.
+          {tr('gl.body')}
         </p>
         {onRetry && (
           <button onClick={onRetry} data-testid="button-webgl-retry" className="mt-4 inline-flex items-center gap-1.5 border rounded-md px-3 py-1.5 text-xs hover:bg-secondary">
-            <RotateCcw className="h-3.5 w-3.5" />Try to restore the viewport
+            <RotateCcw className="h-3.5 w-3.5" />{tr('gl.retry')}
           </button>
         )}
       </div>
@@ -35,7 +35,7 @@ class CanvasBoundary extends Component<{ children: ReactNode; onRetry: () => voi
   state = { err: null as string | null };
   static getDerivedStateFromError(e: unknown) { return { err: e instanceof Error ? e.message : String(e) }; }
   render() {
-    if (this.state.err) return <WebGLFallback reason={`The renderer stopped: ${this.state.err}`} onRetry={() => { this.setState({ err: null }); this.props.onRetry(); }} />;
+    if (this.state.err) return <WebGLFallback reason={tr('gl.stopped', { msg: String(this.state.err) })} onRetry={() => { this.setState({ err: null }); this.props.onRetry(); }} />;
     return this.props.children;
   }
 }
@@ -44,8 +44,8 @@ export function ViewportCanvas(props: SceneProps & { cameraPos?: [number, number
   const [ok] = useState(webglAvailable);
   const [lost, setLost] = useState(false);
   const [gen, setGen] = useState(0);
-  if (!ok) return <WebGLFallback reason="This browser or device did not provide a WebGL context (hardware acceleration may be disabled)." />;
-  if (lost) return <WebGLFallback reason="The graphics context was lost (GPU reset or memory pressure)." onRetry={() => { setLost(false); setGen((g) => g + 1); }} />;
+  if (!ok) return <WebGLFallback reason={tr('gl.noWebgl')} />;
+  if (lost) return <WebGLFallback reason={tr('gl.lost')} onRetry={() => { setLost(false); setGen((g) => g + 1); }} />;
   return (
     <CanvasBoundary onRetry={() => setGen((g) => g + 1)}>
       <Canvas key={gen} dpr={[1, 1.5]} camera={{ position: props.cameraPos ?? [1.5, 6.2, 10.5], fov: 40, near: 0.1, far: 200 }}

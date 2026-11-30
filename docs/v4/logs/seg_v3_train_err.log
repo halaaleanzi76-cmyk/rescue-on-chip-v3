@@ -1,0 +1,3 @@
+C:\Users\huawei\Downloads\rescue-on-chip-v3\artifacts\api-server\v4_eval\seg_v3.py:140: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  log.append({"epoch": ep, "loss": float(loss), "val_dice@0.5": vd, "seconds": round(time.perf_counter() - t0)})

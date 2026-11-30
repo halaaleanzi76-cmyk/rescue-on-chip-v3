@@ -1,0 +1,12 @@
+# Poiseuille (1846) raw efflux measurements for glass capillary "tube A" (full length), distilled water, 10 C.
+# Primary source: J.L.M. Poiseuille, "Recherches experimentales sur le mouvement des liquides dans les tubes de tres-petits diametres",
+#   Memoires presentes par divers savants a l'Academie Royale des Sciences de l'Institut de France, IX, 433-544 (1846). Public domain.
+# Values transcribed from the secondary source that quotes them verbatim:
+#   S.P. Sutera & R. Skalak, "The history of Poiseuille's law", Annu. Rev. Fluid Mech. 25:1-19 (1993), p. 9.
+#   doi:10.1146/annurev.fl.25.010193.000245  (copyrighted review; only these numeric facts are extracted, the PDF is NOT redistributed)
+# Geometry (same page): length 100.5 mm; internal diameters exit end 0.1395 / 0.1415 mm (max/min), entrance end 0.1405 / 0.1430 mm.
+# Efflux volume = bulb volume at 10 C = 13.34085 cm^3. Pressures reported as "mm Hg at 10 C".
+point_id,pressure_mmHg,efflux_time_s,efflux_volume_cm3,temperature_C,length_mm
+A1,385.870,3505.75,13.34085,10,100.5
+A2,739.114,1830.75,13.34085,10,100.5
+A3,773.443,1750.00,13.34085,10,100.5
