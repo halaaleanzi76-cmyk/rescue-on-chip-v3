@@ -24,25 +24,15 @@ def main():
     metadata=json.loads(request("/model")[2])
     config=metadata["defaults"]
     config["name"]="Crossover bench · reproducibility check"
-    # Saving is a private, authenticated action: anonymous creation must be refused.
-    try:
-        request("/runs",config,auth=False)
-        raise AssertionError("anonymous run creation must be rejected")
-    except urllib.error.HTTPError as e:
-        assert e.code in (401, 503), e.code
-    if TOKEN:
-        status,_,body=request("/runs",config)
-        assert status==201
-        run=json.loads(body)
-    else:
-        # No account token supplied: verify reload/export on the public demonstration run instead.
-        public=json.loads(request("/runs")[2])
-        assert public, "the seeded public demonstration run must be listed"
-        run=json.loads(request("/runs/"+public[0]["id"])[2])
+    # No sign-in in this build: anonymous saving creates a public run (a token, if given, makes it private).
+    status,_,body=request("/runs",config)
+    assert status==201, status
+    run=json.loads(body)
+    assert run["id"] in [r["id"] for r in json.loads(request("/runs")[2])] or TOKEN, "anonymous run must be listed publicly"
     stored=json.loads(request("/runs/"+run["id"])[2])
     assert stored==run, "Reloaded result must be identical to the saved record"
     # Fingerprint must be reproducible from the exported config under the current model version.
-    fp_run = run if (TOKEN or run["model_version"] == metadata["version"]) else json.loads(request("/preview", config)[2])["run"]
+    fp_run = run
     expected=hashlib.sha256((fp_run["model_version"]+json.dumps(fp_run["config"],sort_keys=True,separators=(",",":"))).encode()).hexdigest()
     assert expected==fp_run["fingerprint"]
     assert len(run["replicates"])==run["config"]["replicates"]*4
@@ -74,7 +64,7 @@ def main():
         assert exc.code==404
     summary=json.loads(request("/summary")[2])
     assert summary["total_runs"]>=1
-    print(json.dumps({"status":"passed","checks":["health","model defaults","anonymous save refused","create (with token) or public run","persist and reload",
+    print(json.dumps({"status":"passed","checks":["health","model defaults","anonymous save (public run)","persist and reload",
           "fingerprint","three topologies","24 virtual chips","HTML report","trace CSV","full JSON",
           "parameter rejection","missing run","proposal PDF not served","summary"],
           "run_id":run["id"],"baseline_flow_ul_min":run["baseline_flow_ul_min"],

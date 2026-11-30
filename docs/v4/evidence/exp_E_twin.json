@@ -1,0 +1,48 @@
+{
+ "analytic_tube_rel_error": 1.1580046200244055e-16,
+ "independent_solver_rel_error": 1.4914860767979256e-12,
+ "max_junction_residual_rel": 9.758826052872993e-13,
+ "viscosity_halving_error": 0.0,
+ "pressure_linearity_error": 0.0,
+ "radius_scaling_error_r4": 1.4909640810176778e-12,
+ "calibration_max_rel_error": 0.0005130581011727106,
+ "mc_range_change_60_vs_240_samples": [
+  2.7755575615628914e-17,
+  0.0005591397999794578
+ ],
+ "monotonicity": [
+  {
+   "parameter": "viscosity_reduction",
+   "improvements": [
+    0.0,
+    0.11111111111111108,
+    0.24999999999999992,
+    0.42857142857142866
+   ],
+   "monotone_non_decreasing": true
+  },
+  {
+   "parameter": "dilation",
+   "improvements": [
+    0.0,
+    3.295858298696277e-05,
+    3.295858298696277e-05,
+    3.295858298696277e-05
+   ],
+   "monotone_non_decreasing": true
+  },
+  {
+   "parameter": "obstruction_clearance",
+   "improvements": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "monotone_non_decreasing": true
+  }
+ ],
+ "no_intervention_improvement": 0.0,
+ "max_reference_error": 0.0005130581011727106,
+ "target_below_5pct_met": true
+}

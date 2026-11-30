@@ -1,0 +1,115 @@
+{
+ "model_version": "cdeltar-0.1.0",
+ "seed": 20261127,
+ "started_utc": "2026-11-27T13:19:01.243976+00:00",
+ "finished_utc": "2026-11-27T13:21:07.357751+00:00",
+ "git_commit_at_run": "3ccb3d3abcf8020833c09fafb1a5fde914c6441f",
+ "python": "3.12.10",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "baseline_params": {
+  "p_target": 1000.0,
+  "mu_old": 0.0012,
+  "visc_ratio": 1.0,
+  "r_chip_m": 2.5e-05,
+  "l_chip_m": 0.01,
+  "channels": 16,
+  "chip_r_scale": 1.0,
+  "r_line_rel": 0.5,
+  "r_valve_open_rel": 0.02,
+  "r_valve_closed_rel": 10000.0,
+  "c_in": 1e-13,
+  "c_line": 5e-14,
+  "v_dead_m3": 1e-10,
+  "t_valve": 0.05,
+  "t_stop": 1.5,
+  "offset": 0.25,
+  "eps_p": 0.005,
+  "eps_r": 0.05,
+  "k_bypass": 0.25,
+  "t_pre": 5.0,
+  "eq_ref_b": "valve",
+  "eq_ref_c": "valve",
+  "eq_ref_cdr": "upstream",
+  "controller": true,
+  "kp": 1.0,
+  "ki": 5.0,
+  "tau_act": 0.02,
+  "t_switch": 1.0,
+  "t_end": 20.0,
+  "rtol": 1e-08
+ },
+ "robustness_summary": [
+  {
+   "topology": "B",
+   "label": "B \u00b7 pressure-controlled (fair)",
+   "n": 300,
+   "median_peak_p_pct": 11.473848938249738,
+   "p95_peak_p_pct": 26.24704707477798,
+   "max_peak_p_pct": 42.42120212922408,
+   "share_meeting_5pct": 0.08,
+   "median_peak_q_pct": 10.76564542543786,
+   "median_settle_s": 1.4673768091187054,
+   "p95_settle_s": 3.7308574314326686
+  },
+  {
+   "topology": "B_FF",
+   "label": "B+FF \u00b7 ideal feed-forward",
+   "n": 300,
+   "median_peak_p_pct": 1.173862034256501,
+   "p95_peak_p_pct": 5.023502875005374,
+   "max_peak_p_pct": 9.409333166141586,
+   "share_meeting_5pct": 0.9466666666666667,
+   "median_peak_q_pct": 1.1657498428809274,
+   "median_settle_s": 0.08938406704075585,
+   "p95_settle_s": 3.3544280152393338
+  },
+  {
+   "topology": "C",
+   "label": "C \u00b7 original equalization (fixed bypass)",
+   "n": 300,
+   "median_peak_p_pct": 43.33598873799785,
+   "p95_peak_p_pct": 69.94553186003532,
+   "max_peak_p_pct": 85.84451394641019,
+   "share_meeting_5pct": 0.0,
+   "median_peak_q_pct": 41.78276774515979,
+   "median_settle_s": 2.182408557325429,
+   "p95_settle_s": 4.837149219571738
+  },
+  {
+   "topology": "C_DR",
+   "label": "C-DeltaR \u00b7 resistance-matched bypass",
+   "n": 300,
+   "median_peak_p_pct": 0.879892044387931,
+   "p95_peak_p_pct": 4.453299648532628,
+   "max_peak_p_pct": 9.642421486579522,
+   "share_meeting_5pct": 0.96,
+   "median_peak_q_pct": 0.940703488212946,
+   "median_settle_s": 0.0,
+   "p95_settle_s": 3.354886834653818
+  }
+ ],
+ "paired_comparisons": {
+  "C_DR vs B": {
+   "a_better_share": 1.0,
+   "median_diff_pct_points": -10.418682400086542
+  },
+  "C_DR vs B_FF": {
+   "a_better_share": 0.6133333333333333,
+   "median_diff_pct_points": -0.09058965673894859
+  },
+  "C_DR vs C": {
+   "a_better_share": 1.0,
+   "median_diff_pct_points": -42.36520429659605
+  },
+  "B vs C": {
+   "a_better_share": 0.9466666666666667,
+   "median_diff_pct_points": -31.709477550135208
+  },
+  "B_FF vs C": {
+   "a_better_share": 1.0,
+   "median_diff_pct_points": -41.839111312581245
+  }
+ },
+ "status": "SYNTHETIC SIMULATION RESULTS - mathematical model only; no physical or biological validation."
+}

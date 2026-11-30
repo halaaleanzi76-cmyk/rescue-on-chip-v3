@@ -1,0 +1,179 @@
+{
+  "study": "S1 Poiseuille 1846 glass capillary (validation against independent historical measurements)",
+  "protocol": "protocols/S1_poiseuille1846_glass_capillary.md",
+  "inputs": {
+    "d_mean_mm": 0.1411204648325361,
+    "radius_um": 70.56023241626805,
+    "length_mm": 100.5,
+    "T_C": 10.0,
+    "mu_mPa_s": 1.3064630943354216,
+    "rho_kg_m3": 999.6996343723463,
+    "calibrated_parameters": []
+  },
+  "error_budget_relative_standard": {
+    "diameter (x4)": 0.028638311878601278,
+    "viscosity from temperature (+/-0.1 K)": 0.0016631433092949117,
+    "viscosity correlation": 0.005,
+    "pressure unit mmHg@10C vs conventional": 0.0010392304845413265,
+    "length (+/-0.05 mm)": 0.00028723893989533625,
+    "time (+/-0.25 s on >=1750 s)": 8.247860988423226e-05,
+    "volume (+/-0.5 mg on 13.34 g)": 2.1638436426075768e-05
+  },
+  "u_c": 0.029139127133030237,
+  "U_k2": 0.058278254266060474,
+  "S1a_tubeA": {
+    "points": [
+      {
+        "point": "A1",
+        "pressure_mmHg": 385.87,
+        "pressure_pa": 51445.10963182605,
+        "q_measured_ul_min": 228.3251800613278,
+        "q_engine_ul_min": 228.84005099814507,
+        "q_vascular_ul_min": 228.84005099814502,
+        "rel_error": 0.002254989732971925,
+        "En": 0.03869350174212689,
+        "reynolds": 26.331360138960623,
+        "entrance_length_fraction_of_L": 0.002218444049243603
+      },
+      {
+        "point": "A2",
+        "pressure_mmHg": 739.114,
+        "pressure_pa": 98540.44305185032,
+        "q_measured_ul_min": 437.2257271609996,
+        "q_engine_ul_min": 438.3312655905953,
+        "q_vascular_ul_min": 438.3312655905952,
+        "rel_error": 0.0025285301411108515,
+        "En": 0.04338719772845688,
+        "reynolds": 50.43635659094447,
+        "entrance_length_fraction_of_L": 0.0042493146785514205
+      },
+      {
+        "point": "A3",
+        "pressure_mmHg": 773.443,
+        "pressure_pa": 103117.26728941985,
+        "q_measured_ul_min": 457.4005714285714,
+        "q_engine_ul_min": 458.6900654732379,
+        "q_vascular_ul_min": null,
+        "rel_error": 0.002819178910597052,
+        "En": 0.048374457095549245,
+        "reynolds": 52.778931194335186,
+        "entrance_length_fraction_of_L": 0.004446678987169564
+      }
+    ],
+    "stats": {
+      "n": 3,
+      "bias": 0.0025342329282266097,
+      "mae": 0.0025342329282266097,
+      "rmse": 0.002544681584551725,
+      "max_abs": 0.002819178910597052,
+      "sd": 0.0002821378180481925,
+      "bias_ci95": [
+        0.0018333637345021418,
+        0.003235102121951078
+      ]
+    },
+    "verdict": "PASS",
+    "vascular_vs_engine_max_rel_diff": 2.220446049250313e-16
+  },
+  "S1b_K10": {
+    "K2_measured": 2495.224,
+    "K2_engine": 2503.8907297835253,
+    "rel_error": 0.003473327357994781,
+    "En": 0.059599028861397174,
+    "verdict": "PASS"
+  },
+  "S1c_K_of_T": {
+    "rows": [
+      {
+        "T_C": 1.0,
+        "K2_poiseuille_fit": 1898.9641116330001,
+        "K2_engine": 1890.6831733821907,
+        "rel_error": -0.00436076606191798,
+        "mu_mPa_s": 1.7305340703826417
+      },
+      {
+        "T_C": 5.0,
+        "K2_poiseuille_fit": 2156.138404825,
+        "K2_engine": 2154.6200862229666,
+        "rel_error": -0.0007041842020140594,
+        "mu_mPa_s": 1.5186460621026658
+      },
+      {
+        "T_C": 10.0,
+        "K2_poiseuille_fit": 2495.8714263000006,
+        "K2_engine": 2503.8907297835253,
+        "rel_error": 0.003213027481713234,
+        "mu_mPa_s": 1.3064630943354216
+      },
+      {
+        "T_C": 15.0,
+        "K2_poiseuille_fit": 2855.899064425,
+        "K2_engine": 2873.200306232998,
+        "rel_error": 0.006058071877789486,
+        "mu_mPa_s": 1.1378522429130662
+      },
+      {
+        "T_C": 20.0,
+        "K2_poiseuille_fit": 3236.2213192,
+        "K2_engine": 3261.1294060199084,
+        "rel_error": 0.007696657417134191,
+        "mu_mPa_s": 1.0016
+      },
+      {
+        "T_C": 25.0,
+        "K2_poiseuille_fit": 3636.8381906250006,
+        "K2_engine": 3666.428658786394,
+        "rel_error": 0.008136316935317967,
+        "mu_mPa_s": 0.8898451966830269
+      },
+      {
+        "T_C": 30.0,
+        "K2_poiseuille_fit": 4057.7496787000005,
+        "K2_engine": 4088.0264343434947,
+        "rel_error": 0.007461464614838957,
+        "mu_mPa_s": 0.7969568210599067
+      },
+      {
+        "T_C": 35.0,
+        "K2_poiseuille_fit": 4498.955783425001,
+        "K2_engine": 4525.029341649558,
+        "rel_error": 0.005795468877604201,
+        "mu_mPa_s": 0.7188228800527116
+      },
+      {
+        "T_C": 40.0,
+        "K2_poiseuille_fit": 4960.4565048,
+        "K2_engine": 4976.717953822255,
+        "rel_error": 0.003278216230002123,
+        "mu_mPa_s": 0.6523881750439314
+      },
+      {
+        "T_C": 45.0,
+        "K2_poiseuille_fit": 5442.2518428250005,
+        "K2_engine": 5442.539550310774,
+        "rel_error": 5.2865522229123474e-05,
+        "mu_mPa_s": 0.5953469235266597
+      }
+    ],
+    "stats": {
+      "n": 10,
+      "bias": 0.0036627138692697236,
+      "mae": 0.004675703922056131,
+      "rmse": 0.005403559339031834,
+      "max_abs": 0.008136316935317967,
+      "sd": 0.004187677776298956,
+      "bias_ci95": [
+        0.0006670296520143891,
+        0.006658398086525058
+      ]
+    },
+    "verdict": "PASS"
+  },
+  "provenance": {
+    "simulation_engine": "bench-1.0.2",
+    "vascular_engine": "vascular-poiseuille-network-0.1.0",
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}

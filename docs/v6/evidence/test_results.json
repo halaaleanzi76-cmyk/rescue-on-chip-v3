@@ -1,0 +1,39 @@
+{
+ "frozen_sha256": "7f5c07ae1a6c9728bf29a749b9038d927f1954a823c406e4895fcf1b0dda9934",
+ "selected_model": "gbt_d2_n300",
+ "dev_cv_auroc": 0.7290850162999774,
+ "n_failed": 0,
+ "primary_S_poor_vs_good": {
+  "n": 111,
+  "n_poor": 54,
+  "n_good": 57,
+  "auroc": 0.7222222222222222,
+  "ci95": [
+   0.6180152597762268,
+   0.8099801101253531
+  ],
+  "verdict": "SUPPORTED"
+ },
+ "secondary_S_T2A_vs_T2Bplus": {
+  "n": 74,
+  "n_poor": 17,
+  "n_good": 57,
+  "auroc": 0.7471620227038184,
+  "ci95": [
+   0.6083131720430107,
+   0.8644168372076751
+  ],
+  "verdict": "SUPPORTED"
+ },
+ "secondary_C_poor_vs_good": {
+  "n": 111,
+  "n_poor": 54,
+  "n_good": 57,
+  "auroc": 0.7076023391812866,
+  "ci95": [
+   0.6070351307678497,
+   0.7991657257464566
+  ],
+  "verdict": "SUPPORTED"
+ }
+}

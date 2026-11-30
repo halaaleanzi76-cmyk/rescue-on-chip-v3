@@ -1,0 +1,127 @@
+{
+ "n": 520,
+ "config_sha256": "81b61932927fa758bdd6ad08d987c822cdec351af98242abe1b3aebdc66726f6",
+ "config_version": "v5-answer-frozen-1",
+ "high_tier_error_rate": 0.008064516129032258,
+ "high_tier_error_ci95": [
+  0.0,
+  0.0205761316872428
+ ],
+ "high_tier_confident_errors_per_all_cases": 0.0038461538461538464,
+ "high_tier_fraction_of_all": 0.47692307692307695,
+ "answerable_answered_any_tier": 0.918918918918919,
+ "answerable_accuracy_any_tier": 0.8972972972972973,
+ "unanswerable_answered_by_tier": {},
+ "unanswerable_input_report": 1.0,
+ "per_tier": {
+  "HIGH": {
+   "n": 248,
+   "accuracy": 0.9919354838709677,
+   "dev_expected": 0.993
+  },
+  "MODERATE": {
+   "n": 65,
+   "accuracy": 1.0,
+   "dev_expected": 0.963
+  },
+  "LOW": {
+   "n": 27,
+   "accuracy": 0.7777777777777778,
+   "dev_expected": 0.712
+  },
+  "censored_delay": {
+   "n": 45,
+   "accuracy": 1.0
+  }
+ },
+ "per_category": {
+  "clean_normal": {
+   "n": 60,
+   "ANSWER_HIGH": 59,
+   "wrong": 0,
+   "ANSWER_LOW": 1
+  },
+  "clean_impaired": {
+   "n": 60,
+   "ANSWER_HIGH": 42,
+   "wrong": 0,
+   "ANSWER_MODERATE": 16,
+   "ANSWER_LOW": 1,
+   "INPUT_REPORT_None": 1
+  },
+  "noise_low": {
+   "n": 40,
+   "ANSWER_HIGH": 34,
+   "wrong": 0,
+   "ANSWER_MODERATE": 3,
+   "ANSWER_LOW": 2,
+   "INPUT_REPORT_None": 1
+  },
+  "noise_high": {
+   "n": 40,
+   "ANSWER_HIGH": 32,
+   "wrong": 0,
+   "ANSWER_MODERATE": 6,
+   "INPUT_REPORT_None": 1,
+   "ANSWER_LOW": 1
+  },
+  "motion_small": {
+   "n": 30,
+   "ANSWER_HIGH": 23,
+   "wrong": 0,
+   "ANSWER_LOW": 6,
+   "INPUT_REPORT_None": 1
+  },
+  "motion_large": {
+   "n": 30,
+   "INPUT_REPORT_None": 24,
+   "wrong": 0,
+   "ANSWER_LOW": 6
+  },
+  "missing_frames": {
+   "n": 40,
+   "ANSWER_HIGH": 14,
+   "wrong": 0,
+   "ANSWER_MODERATE": 22,
+   "ANSWER_LOW": 2,
+   "INPUT_REPORT_None": 2
+  },
+  "corrupted": {
+   "n": 30,
+   "INPUT_REPORT_None": 30,
+   "wrong": 0
+  },
+  "truncated": {
+   "n": 40,
+   "INPUT_REPORT_None": 40,
+   "wrong": 0
+  },
+  "invalid_reference": {
+   "n": 40,
+   "INPUT_REPORT_None": 40,
+   "wrong": 0
+  },
+  "ambiguous_mild": {
+   "n": 40,
+   "ANSWER_HIGH": 31,
+   "wrong": 8,
+   "ANSWER_LOW": 8,
+   "ANSWER_MODERATE": 1
+  },
+  "mixed_mechanism": {
+   "n": 30,
+   "ANSWER_HIGH": 13,
+   "wrong": 0,
+   "ANSWER_MODERATE": 17
+  },
+  "out_of_distribution": {
+   "n": 40,
+   "INPUT_REPORT_None": 40,
+   "wrong": 0
+  }
+ },
+ "v4_same_cases": {
+  "coverage": 0.5076923076923077,
+  "confident_incorrect_rate": 0.01730769230769231
+ }
+}

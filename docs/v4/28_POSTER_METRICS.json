@@ -1,0 +1,99 @@
+{
+ "real_dsa_sequences_segmentation_test": 20,
+ "real_dsa_sequences_total_processed": 80,
+ "independent_patients_verifiable": null,
+ "synthetic_robustness_cases_final_test": 520,
+ "synthetic_cases_total_all_sets": 1570,
+ "segmentation_dice_real": 0.621,
+ "segmentation_dice_ci95": [
+  0.569,
+  0.662
+ ],
+ "segmentation_iou_real": 0.458,
+ "confident_incorrect_rate_V4": 0.0212,
+ "confident_incorrect_rate_without_guardrail": 0.3346,
+ "coverage_V4": 0.5096,
+ "abstention_rate_V4": 0.4904,
+ "selective_risk_V4": 0.0415,
+ "unanswerable_inputs_refused": 1.0,
+ "sensitivity_issued": 0.9858,
+ "specificity_issued": 0.9274,
+ "tpai_auroc": 0.982,
+ "delta_arrival_auroc": 0.998,
+ "digital_twin_max_numerical_error": 0.0005130581011727106,
+ "latency_median_ms": 1871,
+ "latency_p95_ms": 2518,
+ "status": "Synthetic-image validation except segmentation (real DIAS). Clinical validation not performed.",
+ "v5_answer_test3_answerable_answered": 0.919,
+ "v4_same_cases_answerable_answered": 0.714,
+ "v5_answer_test3_confident_error_rate": 0.004,
+ "v4_same_cases_confident_error_rate": 0.017,
+ "v5_answer_test3_high_tier_error": 0.008,
+ "v5_answer_invalid_inputs_given_finding": "0/150",
+ "amticis_v4_frontal_abstention": 0.9854014598540146,
+ "amticis_v4_issued_all_positive": true,
+ "amticis_v4_primary_verdict": "INCONCLUSIVE",
+ "amticis_v5_auroc": 0.588,
+ "amticis_v5_ci95": [
+  0.475,
+  0.697
+ ],
+ "amticis_v5_verdict": "NOT SUPPORTED",
+ "latency_http_median_ms": 4474,
+ "latency_http_p95_ms": 5913,
+ "latency_real_dias_median_ms": 2771,
+ "amticis_v6_lateral_test_auroc": 0.722,
+ "amticis_v6_lateral_test_ci95": [
+  0.618,
+  0.81
+ ],
+ "amticis_v6_verdict": "SUPPORTED",
+ "amticis_v6_T2A_vs_T2Bplus_auroc": 0.747,
+ "amticis_v6_frontal_test_auroc": 0.708,
+ "amticis_v6_n_test_runs": 111,
+ "amticis_v6_in_dashboard": true,
+ "amticis_v6_frame_count_alone_auroc_lateral": 0.703,
+ "amticis_v6_adjusted_for_frame_count_auroc_lateral": 0.694,
+ "amticis_v6_adjusted_ci95_lateral": [
+  0.588,
+  0.782
+ ],
+ "amticis_v6_confound_note": "post-hoc, docs/v6/02_V6_POSTHOC_CONFOUND_CHECK.md; never quote 0.72 without it",
+ "segmentation_v2_dice_real": 0.719,
+ "segmentation_v2_dice_ci95": [
+  0.698,
+  0.74
+ ],
+ "tpai_v2_auroc_test4": 0.9997,
+ "delta_arrival_auroc_test4": 0.9997,
+ "tpai_v2_verdict": "NON-INFERIOR (not superior), synthetic",
+ "noreflow_indicator_synthetic_auroc": 0.826,
+ "noreflow_indicator_status": "synthetic only; not validated against perfusion imaging",
+ "v6_fusion_test_auroc_exploratory": 0.744,
+ "amticis_v7_two_view_nested_cv_auroc": 0.774,
+ "amticis_v7_two_view_nested_cv_ci95": [
+  0.73,
+  0.817
+ ],
+ "amticis_v7_per_repeat_mean_auroc": 0.758,
+ "amticis_v7_v6_design_same_folds_auroc": 0.705,
+ "amticis_v7_delta_vs_v6": 0.069,
+ "amticis_v7_delta_ci95": [
+  0.034,
+  0.104
+ ],
+ "amticis_v7_frame_trend_removed_auroc": 0.767,
+ "amticis_v7_frame_count_alone_auroc": 0.614,
+ "amticis_v7_n_injections": 411,
+ "amticis_v7_n_patients": 331,
+ "amticis_v7_in_dashboard": true,
+ "amticis_v7_note": "pre-registered nested cross-validation (docs/v7/01_V7_RESULTS.md); single centre; not held-out or external; mTICI, not no-reflow",
+ "segmentation_final_dice_real": 0.767,
+ "segmentation_final_dice_ci95": [
+  0.748,
+  0.785
+ ],
+ "segmentation_best_published_same_split": 0.782,
+ "segmentation_statistically_comparable": true,
+ "human_interannotator_dice_ucla": 0.819
+}

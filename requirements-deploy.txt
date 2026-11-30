@@ -7,6 +7,8 @@ pillow==13.0.0
 psycopg==3.3.9
 psycopg-binary==3.3.9
 pydantic==2.14.4
+pydicom==3.0.2
+python-gdcm==3.2.6
 pydantic_core==2.50.5
 PyYAML==6.0.4
 rdkit==2026.9.2

@@ -12,6 +12,7 @@ from pathlib import Path
 from uuid import UUID
 
 import pandas as pd
+import numpy as np
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Query
 
@@ -63,6 +64,8 @@ async def lifespan(app):
         # Small hosted instances are slow: execute the validation suite once in the background so the
         # first visitor gets the (genuinely computed) result without waiting.
         threading.Thread(target=lambda: validation_run(fresh=False), daemon=True).start()
+    import hospital_inbox                                   # DICOM receiver: studies sent by a hospital PACS
+    hospital_inbox.start(v4_analyze_upload, int(os.environ.get("RESCUE_DICOM_PORT", "11112")))
     yield
 
 
@@ -133,13 +136,16 @@ def runs(viewer: CurrentUser | None = Depends(optional_user)):
 
 
 @app.post("/api/runs", response_model=SimulationRun, status_code=201, operation_id="createRun")
-def create_run(data: ExperimentInput, user: CurrentUser = Depends(require_role("admin", "researcher"))):
+def create_run(data: ExperimentInput, viewer: CurrentUser | None = Depends(optional_user)):
+    # No sign-in needed: anonymous runs are saved as public runs (owner_id NULL). A signed-in researcher/admin
+    # (API clients only; the web app has no sign-in) still gets a private run.
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "Two calculations are already running. Please try again shortly.")
     try:
         result = simulate(data)
         # Validate the full output before saving it as a scientific record.
-        record = store.save(result, owner_id=user.id)
+        owner = viewer.id if viewer is not None and getattr(viewer, "role", None) in ("admin", "researcher") else None
+        record = store.save(result, owner_id=owner)
         return SimulationRun.model_validate(record)
     finally:
         slots.release()
@@ -277,6 +283,187 @@ def sensitivity(parameter: str = Query(...), points: int = Query(7, ge=3, le=11)
                 "note": "Reference configuration with chip variability set to 0 so that only the swept parameter changes.", "rows": rows}
     finally:
         slots.release()
+
+
+# ---------------------------------------------------------------- Rescue-on-Chip V4 (Research Use Only)
+V4_CASES = Path(__file__).resolve().parent / "v4" / "cases"
+
+
+def _v4_response(seq, evidence):
+    from v4 import analyze
+    out, ext = analyze.run(seq, evidence)
+    out["preview"] = ext.get("preview")
+    return out
+
+
+@app.get("/api/v4/cases", operation_id="v4ListCases")
+def v4_cases():
+    idx = json.loads((V4_CASES / "index.json").read_text(encoding="utf-8"))
+    return [{k: c[k] for k in ("id", "title", "data_type", "provenance", "evidence")} for c in idx]
+
+
+@app.post("/api/v4/cases/{case_id}/analyze", operation_id="v4AnalyzeCase")
+def v4_analyze_case(case_id: str, body: dict | None = None):
+    import time as _t
+    from v4 import io_seq
+    idx = {c["id"]: c for c in json.loads((V4_CASES / "index.json").read_text(encoding="utf-8"))}
+    if case_id not in idx:
+        raise HTTPException(404, "Unknown demonstration case")
+    t0 = _t.perf_counter()
+    z = np.load(V4_CASES / f"{case_id}.npz")
+    seq = io_seq.Sequence(z["frames"].astype(np.float64), z["times"].astype(np.float64), "demo-case",
+                          {"data_type": idx[case_id]["data_type"], "title": idx[case_id]["title"]}, [])
+    ev = (body or {}).get("evidence", idx[case_id].get("evidence"))
+    out = _v4_response(seq, ev)
+    out["timing_ms"]["decode"] = round(1000 * (_t.perf_counter() - t0) - out["timing_ms"]["total_compute"], 1)
+    out["data_type"] = idx[case_id]["data_type"]
+    return out
+
+
+def _infer_presubtracted(payload: dict) -> dict:
+    """presubtracted missing/None ('Auto'): NIfTI runs (AmTICIS convention) and DICOM whose ImageType contains
+    SUBTRACTION are treated as already subtracted; everything else as raw. An explicit True/False is kept."""
+    if not payload or payload.get("presubtracted") is not None:
+        return payload
+    files = payload.get("files") or []
+    guess = False
+    if files:
+        name = str(files[0].get("name", "")).lower()
+        if name.endswith((".nii", ".nii.gz")):
+            guess = True
+        else:
+            try:
+                import base64 as _b64, io as _io
+                from pydicom import dcmread
+                raw = _b64.b64decode(files[0]["data_b64"])
+                if raw[128:132] == b"DICM":
+                    ds = dcmread(_io.BytesIO(raw), stop_before_pixels=True)
+                    guess = "SUBTRACTION" in [str(x).upper() for x in (getattr(ds, "ImageType", []) or [])]
+            except Exception:  # noqa: BLE001 - unreadable header: keep 'raw'
+                guess = False
+    return {**payload, "presubtracted": guess, "presubtracted_auto": True}
+
+
+@app.post("/api/v4/analyze", operation_id="v4AnalyzeUpload")
+def v4_analyze_upload(body: dict):
+    import time as _t
+    from v4 import io_seq
+    import dicom_compat
+    t0 = _t.perf_counter()
+    conversion = None
+    import v6_bridge
+    body = _infer_presubtracted(body)
+    if body.get("second_view"):
+        body = {**body, "second_view": _infer_presubtracted(dict(body["second_view"]))}
+    try:
+        body = v6_bridge.nifti_payload(body)                        # NIfTI (e.g. AmTICIS) -> NPZ
+        body, conversion = dicom_compat.normalize_payload(body)   # compressed / per-frame DICOM -> uncompressed multiframe
+        seq = io_seq.load(body)
+    except (io_seq.InputError, dicom_compat.ConversionError, ValueError, KeyError) as exc:
+        return {"color": "GRAY", "headline": "Insufficient data — no result issued", "abstain": True, "reliability": 0.0,
+                "abstain_reasons": [str(exc)], "warnings": [], "tpai": None, "research_use_only": True, "data_type": "USER UPLOAD",
+                "mechanism": {"hypothesis": "indeterminate", "supported": False, "reason": "Input could not be read."}}
+    t1 = _t.perf_counter()
+    # V6 (frozen, one-sided) runs first on an untouched copy of the frames; it is shown beside the V4 decision
+    try:
+        v6 = v6_bridge.grade(seq.frames.copy(), body.get("view"), seq.metadata.get("presubtracted"))
+        t2 = _t.perf_counter()
+        out = _v4_response(seq, body.get("evidence"))
+    except MemoryError:            # numpy's _ArrayMemoryError subclasses MemoryError: answer clearly, never a bare 500
+        import gc; gc.collect()
+        return {"color": "GRAY", "headline": "Insufficient data — no result issued", "abstain": True, "reliability": 0.0,
+                "abstain_reasons": ["The server ran out of memory while analysing this run. Nothing was concluded; please try again."],
+                "warnings": [], "tpai": None, "research_use_only": True, "data_type": "USER UPLOAD",
+                "mechanism": {"hypothesis": "indeterminate", "supported": False, "reason": "Analysis did not complete."}}
+    out["timing_ms"]["decode"] = round(1000 * (t1 - t0), 1)
+    out["timing_ms"]["v6"] = round(1000 * (t2 - t1), 1)
+    out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
+    out["input_conversion"] = conversion
+    out["presubtracted"] = {"value": bool(body.get("presubtracted")), "auto": bool(body.get("presubtracted_auto"))}
+    out["v6"] = v6
+    second = body.get("second_view")          # optional: the other projection of the same injection -> V7 (two-view)
+    if second:
+        import v7_bridge
+        t3 = _t.perf_counter()
+        try:
+            sb = v6_bridge.nifti_payload(dict(second))
+            sb, _ = dicom_compat.normalize_payload(sb)
+            sseq = io_seq.load(sb)
+            v6b = v6_bridge.grade(sseq.frames.copy(), second.get("view"), sseq.metadata.get("presubtracted",
+                                  second.get("presubtracted", body.get("presubtracted"))))
+        except (io_seq.InputError, dicom_compat.ConversionError, ValueError, KeyError) as exc:
+            v6b = {"available": False, "reason": f"Second view could not be read: {exc}", "view": None}
+        pair = {v.get("view"): v for v in (v6, v6b)}
+        out["v6_second_view"] = v6b
+        out["v7"] = v7_bridge.grade_pair(pair.get("C", {}), pair.get("S", {})) if set(pair) >= {"C", "S"} else \
+            v7_bridge._na("V7 needs one frontal (AP) and one lateral run of the same injection.")
+        out["timing_ms"]["v7"] = round(1000 * (_t.perf_counter() - t3), 1)
+    return out
+
+
+@app.get("/api/hospital/inbox", operation_id="hospitalInbox")
+def hospital_inbox_list():
+    import hospital_inbox
+    return {"receiver": hospital_inbox.status(), "items": hospital_inbox.list_items()}
+
+
+@app.get("/api/hospital/inbox/{item_id}", operation_id="hospitalInboxItem")
+def hospital_inbox_item(item_id: str):
+    import hospital_inbox
+    it = hospital_inbox.get(item_id)
+    if not it:
+        raise HTTPException(404, "Unknown inbox item")
+    return it
+
+
+@app.post("/api/v4/simulate", operation_id="v4Simulate")
+def v4_simulate(body: dict):
+    from v4 import twin
+    return twin.simulate(body.get("estimated_relative_flow"), body.get("intervention") or {})
+
+
+# ---------------------------------------------------------------- Rescue-on-Chip V5-answer (Research Use Only)
+# Always returns a result (ANSWER with a confidence tier, or an INPUT_REPORT saying what is wrong with the input).
+# The unchanged V4 decision is returned next to it under "v4", so the V4 abstention stays visible.
+def _v5_response(seq, evidence):
+    from v5_answer import decide as v5
+    ans, out4, ext = v5.run(seq, evidence)
+    out4["preview"] = ext.get("preview")
+    return {"v5": ans, "v4_full": out4, "research_use_only": True}
+
+
+@app.post("/api/v5/cases/{case_id}/analyze", operation_id="v5AnalyzeCase")
+def v5_analyze_case(case_id: str, body: dict | None = None):
+    from v4 import io_seq
+    idx = {c["id"]: c for c in json.loads((V4_CASES / "index.json").read_text(encoding="utf-8"))}
+    if case_id not in idx:
+        raise HTTPException(404, "Unknown demonstration case")
+    z = np.load(V4_CASES / f"{case_id}.npz")
+    seq = io_seq.Sequence(z["frames"].astype(np.float64), z["times"].astype(np.float64), "demo-case",
+                          {"data_type": idx[case_id]["data_type"], "title": idx[case_id]["title"]}, [])
+    out = _v5_response(seq, (body or {}).get("evidence", idx[case_id].get("evidence")))
+    out["data_type"] = idx[case_id]["data_type"]
+    return out
+
+
+@app.post("/api/v5/analyze", operation_id="v5AnalyzeUpload")
+def v5_analyze_upload(body: dict):
+    from v4 import io_seq
+    import dicom_compat
+    conversion = None
+    try:
+        body, conversion = dicom_compat.normalize_payload(body)   # compressed / per-frame DICOM -> uncompressed multiframe
+        seq = io_seq.load(body)
+    except (io_seq.InputError, dicom_compat.ConversionError) as exc:
+        return {"v5": {"kind": "INPUT_REPORT", "finding": None, "tier": None,
+                       "headline": "Input does not contain the information needed for a perfusion finding",
+                       "problem": str(exc), "how_to_fix": "Upload an uncompressed DICOM multiframe or an ordered image sequence.",
+                       "research_use_only": True}, "v4_full": None, "research_use_only": True,
+                "data_type": "USER UPLOAD"}
+    out = _v5_response(seq, body.get("evidence"))
+    out["data_type"] = body.get("data_type", "USER UPLOAD (provenance declared by the user)")
+    out["input_conversion"] = conversion
+    return out
 
 
 # ---------------------------------------------------------------- production: serve the built web app

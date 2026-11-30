@@ -8,9 +8,10 @@ import { cn } from '@/lib/utils';
 export const BRAND = { navy: '#10243A', teal: '#087F8C', cyan: '#24B6B7', white: '#FFFFFF', bg: '#F8FAFC', border: '#E2EAF0' };
 
 export function LogoMark({ size = 36, inverted = false, className }: { size?: number; inverted?: boolean; className?: string }) {
-  const tree = inverted ? BRAND.white : BRAND.navy;
+  // Non-inverted marks follow the colour theme (navy on light, white on dark) via currentColor.
+  const tree = inverted ? BRAND.white : 'currentColor';
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" className={className} role="img" aria-label="Neuro-Reflow Rescue-on-Chip">
+    <svg width={size} height={size} viewBox="0 0 48 48" className={cn(!inverted && 'text-[#10243A] dark:text-white', className)} role="img" aria-label="Neuro-Reflow Rescue-on-Chip">
       {/* circulation loop with flow direction */}
       <path d="M12.4 37.6 A18 18 0 1 1 35.6 37.6" fill="none" stroke={BRAND.teal} strokeWidth="3.6" strokeLinecap="round" />
       <path d="M35.6 37.6 l-1.2 -5.4 l4.9 2.4 z" fill={BRAND.cyan} stroke={BRAND.cyan} strokeWidth="1.2" strokeLinejoin="round" />
@@ -33,8 +34,8 @@ export function Logo({ inverted = false, compact = false, size = 36, className }
       <LogoMark size={size} inverted={inverted} />
       {!compact && (
         <span className="leading-none">
-          <span className="block text-[9.5px] font-semibold tracking-[0.22em]" style={{ color: inverted ? BRAND.cyan : BRAND.teal }}>NEURO-REFLOW</span>
-          <span className="block text-[15px] font-extrabold tracking-[0.02em] mt-[3px]" style={{ color: inverted ? BRAND.white : BRAND.navy }}>RESCUE-ON-CHIP</span>
+          <span className={cn('block text-[9.5px] font-semibold tracking-[0.22em]', !inverted && 'text-[#087F8C] dark:text-[#4FD1D9]')} style={inverted ? { color: BRAND.cyan } : undefined}>NEURO-REFLOW</span>
+          <span className={cn('block text-[15px] font-extrabold tracking-[0.02em] mt-[3px]', !inverted && 'text-[#10243A] dark:text-white')} style={inverted ? { color: BRAND.white } : undefined}>RESCUE-ON-CHIP</span>
         </span>
       )}
     </span>

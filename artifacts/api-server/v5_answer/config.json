@@ -1,0 +1,49 @@
+{
+ "version": "v5-answer-frozen-1",
+ "status": "FROZEN \u2014 calibrated on synthetic development data only (V4 dev 10000+, devhard 20000+, dev3 30000+ if present); TEST-2, blind and TEST-3 not used",
+ "features": [
+  "delta_arrival_s",
+  "delta_ttp_s",
+  "log_auc_ratio",
+  "delta_mtt_s",
+  "tpai"
+ ],
+ "scaler_mean": [
+  0.4674283880217167,
+  0.9575316737762237,
+  0.14909632369353681,
+  0.07647123337135821,
+  0.23703556185396205
+ ],
+ "scaler_scale": [
+  0.5396143141837656,
+  1.2279074118262043,
+  0.19083027867222466,
+  0.1062627218066182,
+  0.2358811425534607
+ ],
+ "coef": [
+  6.260786972586122,
+  0.05852423420342025,
+  -1.3139260354543596,
+  -0.5647954253225957,
+  2.7212433469289365
+ ],
+ "intercept": 3.6846702520029218,
+ "tiers": {
+  "high_margin": 0.3,
+  "high_reliability": 0,
+  "moderate_margin": 0.25,
+  "moderate_reliability": 0
+ },
+ "tier_expected_accuracy": {
+  "HIGH": 0.993,
+  "MODERATE": 0.963,
+  "LOW": 0.712
+ },
+ "ood_motion_max_px": 20.0,
+ "censored_min_delay_s": 0.5,
+ "censored_expected_accuracy": 1.0,
+ "n_dev": 660,
+ "n_dev_fit": 600
+}

@@ -1,0 +1,35 @@
+{
+ "threshold": 0.4,
+ "val_dice_ensemble_by_threshold": {
+  "0.3": 0.7866335080409876,
+  "0.4": 0.7880412142876855,
+  "0.5": 0.7864071335748288,
+  "0.6": 0.7821100923793556,
+  "0.7": 0.7741385574217841
+ },
+ "members": [
+  {
+   "member": 1,
+   "seed": 20261201,
+   "best_val_dice@0.5": 0.78336104719911,
+   "epochs": 161,
+   "sha256": "e452cf5d1396b4e5cd9f35312dce98f036de54916b9ad9882dff49a36d625958"
+  },
+  {
+   "member": 2,
+   "seed": 20261202,
+   "best_val_dice@0.5": 0.7828999977072082,
+   "epochs": 236,
+   "sha256": "3d372e682cf310b0acf0891991b34a7ffa1a6c3642bc9ef60af2735b08068903"
+  },
+  {
+   "member": 3,
+   "seed": 20261203,
+   "best_val_dice@0.5": 0.7806611451016368,
+   "epochs": 237,
+   "sha256": "f62a29b944d94d77681e4c147115413d902236ee103029a720275488d71bccc3"
+  }
+ ],
+ "v3_sha256": "088104c81538e130b8450942fa8aaf3f51aa8569aca363ee16649e79716254fe",
+ "preregistration": "docs/v4/SEG_V4_ENSEMBLE_PREREGISTRATION.md (7765a3b)"
+}

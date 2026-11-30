@@ -1,0 +1,24 @@
+{
+ "dev_oof": {
+  "pairs": 300,
+  "C": 0.7432841131471268,
+  "S": 0.6989414694894147,
+  "mean_fusion": 0.7592510229496531
+ },
+ "test_exploratory": {
+  "pairs": 111,
+  "C": 0.708,
+  "S": 0.722,
+  "mean_fusion": 0.744,
+  "mean_fusion_ci": [
+   0.646,
+   0.83
+  ],
+  "mean_fusion_frame_trend_removed": 0.726,
+  "mean_fusion_frame_trend_removed_ci": [
+   0.626,
+   0.81
+  ],
+  "frames_only": 0.694
+ }
+}

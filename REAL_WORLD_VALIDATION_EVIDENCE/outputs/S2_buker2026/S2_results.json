@@ -1,0 +1,188 @@
+{
+  "study": "S2 Buker et al. 2026 rigid square microchannel",
+  "protocol": "protocols/S2_buker2026_rigid_square_microchannel.md",
+  "inputs": {
+    "w_um": 50,
+    "h_um": 50,
+    "L_mm": 40,
+    "mu_mPa_s": 1.0016,
+    "calibrated_parameters": []
+  },
+  "reference_rectangular_series_mbar_h_per_mL": 506.6609851072254,
+  "systems": {
+    "MIC": {
+      "R_measured_mbar_h_per_mL": 507.84190875188915,
+      "U_meas": 0.072,
+      "reference_rect_vs_measured_rel": -0.0023253765085400413,
+      "reference_rect_En": 0.023669076650747238,
+      "mappings": {
+        "M1_hydraulic_diameter": {
+          "radius_um": 24.999999999999996,
+          "R_model_mbar_h_per_mL": 725.4907608216117,
+          "rel_error": 0.42857599642501526,
+          "En": 3.5782714408016525,
+          "pass": false,
+          "pointwise": {
+            "all": {
+              "n": 3,
+              "bias": 0.24262445988892556,
+              "mae": 0.2989166309589384,
+              "rmse": 0.33593149575870135,
+              "max_abs": 0.43349620162131003,
+              "sd": 0.28456108651646006,
+              "bias_ci95": [
+                -0.46426446642326125,
+                0.9495133862011124
+              ],
+              "mae_mbar": 40.0781643405084,
+              "rmse_mbar": 58.064152818668276,
+              "bias_mbar": 39.00298387307115
+            },
+            "excluding_lowest_flow": {
+              "n": 2,
+              "bias": 0.40615581813589796,
+              "mae": 0.40615581813589796,
+              "rmse": 0.40707498716424473,
+              "max_abs": 0.43349620162131003,
+              "sd": 0.03866514112555113,
+              "bias_ci95": [
+                0.05876330800472279,
+                0.7535483282670732
+              ]
+            }
+          },
+          "vascular_vs_flow_ul_min_max_rel_diff": 2.220446049250313e-16
+        },
+        "M2_equal_area": {
+          "radius_um": 28.209479177387816,
+          "R_model_mbar_h_per_mL": 447.5191753721652,
+          "rel_error": -0.11878250364956623,
+          "En": 1.275690287667435,
+          "pass": false,
+          "pointwise": {
+            "all": {
+              "n": 3,
+              "bias": -0.2334867601111863,
+              "mae": 0.2334867601111863,
+              "rmse": 0.2739652506856449,
+              "max_abs": 0.43523548674499113,
+              "sd": 0.17553158449135145,
+              "bias_ci95": [
+                -0.6695313887494418,
+                0.2025578685270692
+              ],
+              "mae_mbar": 14.183172714874479,
+              "rmse_mbar": 16.57394717543717,
+              "bias_mbar": -14.183172714874479
+            },
+            "excluding_lowest_flow": {
+              "n": 2,
+              "bias": -0.13261239679428388,
+              "mae": 0.13261239679428388,
+              "rmse": 0.1336804900267715,
+              "max_abs": 0.14947731986772717,
+              "sd": 0.023850602938842443,
+              "bias_ci95": [
+                -0.3469015622252909,
+                0.08167676863672313
+              ]
+            }
+          },
+          "vascular_vs_flow_ul_min_max_rel_diff": 2.220446049250313e-16
+        }
+      }
+    },
+    "Cetoni": {
+      "R_measured_mbar_h_per_mL": 513.6041467980572,
+      "U_meas": 0.061,
+      "reference_rect_vs_measured_rel": -0.013518507851070304,
+      "reference_rect_En": 0.15030354639303325,
+      "mappings": {
+        "M1_hydraulic_diameter": {
+          "radius_um": 24.999999999999996,
+          "R_model_mbar_h_per_mL": 725.4907608216117,
+          "rel_error": 0.4125484876718991,
+          "En": 3.663969331986,
+          "pass": false,
+          "pointwise": {
+            "all": {
+              "n": 5,
+              "bias": 0.28386559626571406,
+              "mae": 0.29249844829031746,
+              "rmse": 0.32863092262357113,
+              "max_abs": 0.44313346996386954,
+              "sd": 0.18513038162714623,
+              "bias_ci95": [
+                0.05399586642556298,
+                0.5137353261058651
+              ],
+              "mae_mbar": 43.19788137052858,
+              "rmse_mbar": 55.99606100689476,
+              "bias_mbar": 43.04361230484892
+            },
+            "excluding_lowest_flow": {
+              "n": 4,
+              "bias": 0.3602275278475197,
+              "mae": 0.3602275278475197,
+              "rmse": 0.36726204139010415,
+              "max_abs": 0.44313346996386954,
+              "sd": 0.08260375477253633,
+              "bias_ci95": [
+                0.22878652075830988,
+                0.4916685349367296
+              ]
+            }
+          },
+          "vascular_vs_flow_ul_min_max_rel_diff": 4.440892098500626e-16
+        },
+        "M2_equal_area": {
+          "radius_um": 28.209479177387816,
+          "R_model_mbar_h_per_mL": 447.5191753721652,
+          "rel_error": -0.12866907683258208,
+          "En": 1.523898311339468,
+          "pass": false,
+          "pointwise": {
+            "all": {
+              "n": 5,
+              "bias": -0.20804715379304403,
+              "mae": 0.20804715379304403,
+              "rmse": 0.2317682352090727,
+              "max_abs": 0.3964626677969122,
+              "sd": 0.11419772683016462,
+              "bias_ci95": [
+                -0.3498423598747675,
+                -0.06625194771132059
+              ],
+              "mae_mbar": 17.059403901030446,
+              "rmse_mbar": 18.203809594129968,
+              "bias_mbar": -17.059403901030446
+            },
+            "excluding_lowest_flow": {
+              "n": 4,
+              "bias": -0.16094327529207703,
+              "mae": 0.16094327529207703,
+              "rmse": 0.16688313823076575,
+              "max_abs": 0.21803394133817014,
+              "sd": 0.05095414885309573,
+              "bias_ci95": [
+                -0.2420226966702823,
+                -0.07986385391387174
+              ]
+            }
+          },
+          "vascular_vs_flow_ul_min_max_rel_diff": 2.220446049250313e-16
+        }
+      }
+    }
+  },
+  "provenance": {
+    "simulation_engine": "bench-1.0.2",
+    "vascular_engine": "vascular-poiseuille-network-0.1.0",
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "verdict_M1_hydraulic_diameter": "FAIL",
+  "verdict_M2_equal_area": "FAIL",
+  "verdict_reference_rectangular_series_not_engine": "agrees (En<=1 both systems)"
+}

@@ -1,4 +1,4 @@
-/* Light competition palette (auto-converted from the dark design; see scratch relight.py logic in git history). */
+/* Light competition palette (auto-converted from the dark design). The original dark design is restored under .dark at the end of this file. */
 .vascular-page {
   --v-bg: #fcfdfe;
   --v-panel: #fbfdfd;
@@ -464,3 +464,68 @@
 @media (prefers-reduced-motion: reduce) {
   .vascular-page *, .vascular-page *::before, .vascular-page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ===== Dark mode: original dark design restored under .dark (generated from 8f6f4fc) ===== */
+.dark .vascular-page { --v-bg: #09151b; --v-panel: #101f26; --v-panel-raised: #14262e; --v-line: #263e46; --v-text: #e2edef; --v-muted: #8da5aa; --v-cyan: #67d3cc; --v-teal: #308d8d; --v-amber: #dfb35f; background: radial-gradient(ellipse at 52% -18%, rgba(38, 107, 108, .18), transparent 48%), #09151b; }
+.dark .vascular-topology-note { color: #a6c5c7; }
+.dark .vascular-status-chip, .dark .vascular-concept-chip { background: rgba(15, 31, 38, .8); color: #b9cbce; }
+.dark .vascular-status-dot { box-shadow: 0 0 0 3px rgba(223, 179, 95, .1); }
+.dark .vascular-notice { border: 1px solid rgba(223, 179, 95, .27); background: linear-gradient(90deg, rgba(223, 179, 95, .09), rgba(223, 179, 95, .025)); color: #ddc99f; }
+.dark .vascular-notice strong { color: #f0d392; }
+.dark .vascular-notice-mark { border: 1px solid rgba(223, 179, 95, .55); }
+.dark .vascular-panel { background: linear-gradient(145deg, rgba(17, 34, 41, .96), rgba(13, 27, 33, .98)); }
+.dark .vascular-panel-head { border-bottom: 1px solid rgba(54, 82, 89, .55); }
+.dark .vascular-panel-heading { color: #c5d7da; }
+.dark .vascular-canvas { background: linear-gradient(rgba(86, 143, 148, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(86, 143, 148, .045) 1px, transparent 1px), #08151b; }
+.dark .vascular-view-mode-row { border-top: 1px solid rgba(54, 82, 89, .38); border-bottom: 1px solid rgba(54, 82, 89, .48); background: rgba(8, 20, 25, .65); }
+.dark .vascular-mode-label { color: #829ba0; }
+.dark .vascular-view-mode-toggle { border: 1px solid #283f46; background: #0a181e; }
+.dark .vascular-view-mode-toggle button { color: #8ba2a6; }
+.dark .vascular-view-mode-toggle button[aria-pressed="true"] { color: #9ce3dc; background: #1b373c; box-shadow: inset 0 0 0 1px rgba(88, 185, 179, .22); }
+.dark .vascular-view-mode-caption { color: #718a8f; }
+.dark .vascular-webgl-fallback { color: #9cb4b8; background: linear-gradient(rgba(86, 143, 148, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(86, 143, 148, .035) 1px, transparent 1px), #08151b; }
+.dark .vascular-webgl-fallback strong { color: #d8e7e8; }
+.dark .vascular-webgl-fallback button { border: 1px solid #39575d; color: #b5d1d4; background: #12272e; }
+.dark .vascular-viewport-caption { color: #93aeb2; border: 1px solid rgba(71, 105, 111, .45); background: rgba(8, 21, 27, .84); }
+.dark .vascular-caption-divider { background: #38565c; }
+.dark .vascular-flow-scale { background: linear-gradient(90deg, #278f91, #55d6ce 55%, #e6b65f); }
+.dark .vascular-map-controls { border-top: 1px solid rgba(54, 82, 89, .45); }
+.dark .vascular-metric-toggle { border: 1px solid #283f46; background: #0a181e; }
+.dark .vascular-metric-toggle button { color: #8ba2a6; }
+.dark .vascular-metric-toggle button[aria-pressed="true"] { color: #9ce3dc; background: #1b373c; box-shadow: inset 0 0 0 1px rgba(88, 185, 179, .22); }
+.dark .vascular-summary-strip { background: rgba(15, 31, 38, .77); }
+.dark .vascular-metric-label { color: #829ba0; }
+.dark .vascular-metric-value { color: #d5e3e5; }
+.dark .vascular-metric-note { color: #81979b; }
+.dark .vascular-field-label { color: #a9bec1; }
+.dark .vascular-field-label span:last-child { color: #718a8f; }
+.dark .vascular-input-wrap input, .dark .vascular-field select { color: #dce9eb; background: #0b1a20; border: 1px solid #2b444c; }
+.dark .vascular-input-wrap input:focus, .dark .vascular-field select:focus { border-color: #58b9b3; background: #0d2026; }
+.dark .vascular-unit { color: #769096; }
+.dark .vascular-segment-card { border: 1px solid #2a454c; background: #0c1c22; }
+.dark .vascular-segment-name { color: #e0ecee; }
+.dark .vascular-segment-meta { color: #82999d; }
+.dark .vascular-inline-button:hover { color: #a1ebe3; }
+.dark .vascular-value-box { border-top: 1px solid #253d44; }
+.dark .vascular-value-box span { color: #789196; }
+.dark .vascular-value-box strong { color: #d1e2e4; }
+.dark .vascular-mode-toggle { background: #0a181e; border: 1px solid #283f46; }
+.dark .vascular-mode-toggle button { color: #8ba2a6; }
+.dark .vascular-mode-toggle button[aria-pressed="true"] { background: #1b373c; color: #9ce3dc; box-shadow: inset 0 0 0 1px rgba(88, 185, 179, .22); }
+.dark .vascular-submit { background: #4fc0b7; color: #092025; border: 1px solid #74d7d0; }
+.dark .vascular-submit:hover:not(:disabled) { background: #7bdbd3; }
+.dark .vascular-validation { color: #e8bd75; }
+.dark .vascular-run-note { color: #799095; }
+.dark .vascular-result-state { color: #8fded6; }
+.dark .vascular-result-item span { color: #80989d; }
+.dark .vascular-result-item strong { color: #d4e3e5; }
+.dark .vascular-error { border: 1px solid rgba(213, 117, 94, .4); background: rgba(109, 43, 32, .16); color: #e8b3a4; }
+.dark .vascular-error button { border: 1px solid rgba(213, 117, 94, .4); background: #2a1e1b; color: #f1c1b2; }
+.dark .vascular-skeleton { background: linear-gradient(90deg, #12262d 25%, #1b343b 48%, #12262d 72%); }
+.dark .vascular-empty { color: #a8bdc0; }
+.dark .vascular-empty strong { color: #d7e5e6; }
+.dark .vascular-empty p { color: #8da5aa; }
+.dark .vascular-empty button { border: 1px solid #39575d; background: #12272e; color: #b4d2d4; }
+.dark .vascular-footnote { color: #73898e; }
+.dark .vascular-footnote strong { color: #a8bec1; }
+.dark .vascular-page button:focus-visible, .dark .vascular-page input:focus-visible, .dark .vascular-page select:focus-visible { outline: 2px solid #69d2ca; }

@@ -1,0 +1,241 @@
+﻿
+==> simulation.test_engine
+powershell : ..........
+At line:1 char:364
++ ... 0=Get-Date; powershell -ExecutionPolicy Bypass -File scripts\windows\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (..........:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 10 tests in 1.205s
+
+OK
+PASSED: simulation.test_engine
+
+==> simulation.test_visualization
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.548s
+
+OK
+PASSED: simulation.test_visualization
+
+==> vascular.test_solver
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.075s
+
+OK
+PASSED: vascular.test_solver
+
+==> vascular.test_api
+C:\Users\huawei\Downloads\rescue-on-chip-v3\.venv\Lib\site-packages\fastapi\testclient.py:1: 
+StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.102s
+
+OK
+PASSED: vascular.test_api
+
+==> research.test_research_ai
+......
+----------------------------------------------------------------------
+Ran 6 tests in 7.581s
+
+OK
+PASSED: research.test_research_ai
+
+==> auth.test_auth
+C:\Users\huawei\Downloads\rescue-on-chip-v3\.venv\Lib\site-packages\fastapi\testclient.py:1: 
+StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+............
+----------------------------------------------------------------------
+Ran 12 tests in 9.038s
+
+OK
+PASSED: auth.test_auth
+
+==> experimental.c_deltar.test_c_deltar
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 7.516s
+
+OK
+PASSED: experimental.c_deltar.test_c_deltar
+
+==> clinical_evidence
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.081s
+
+OK
+PASSED: clinical_evidence
+
+==> TypeScript typecheck
+
+> workspace@0.0.0 typecheck C:\Users\huawei\Downloads\rescue-on-chip-v3
+> pnpm run typecheck:libs && pnpm -r --filter "./artifacts/**" --filter "./scripts" --if-present run typecheck
+
+
+> workspace@0.0.0 typecheck:libs C:\Users\huawei\Downloads\rescue-on-chip-v3
+> tsc --build
+
+Scope: 4 of 9 workspace projects
+artifacts/api-server typecheck$ tsc -p tsconfig.json --noEmit
+scripts typecheck$ tsc -p tsconfig.json --noEmit
+artifacts/mockup-sandbox typecheck$ tsc -p tsconfig.json --noEmit
+artifacts/rescue-lab typecheck$ tsc -p tsconfig.json --noEmit
+scripts typecheck: Done
+artifacts/api-server typecheck: Done
+artifacts/mockup-sandbox typecheck: Done
+artifacts/rescue-lab typecheck: Done
+PASSED: TypeScript typecheck
+
+==> Arabic coverage of engine text
+{
+ "engine_sentences": 49,
+ "untranslated": []
+}
+PASSED: Arabic coverage of engine text
+
+==> Verdict A: mathematical verification
+[PASS] A poiseuille           Hagen–Poiseuille flow, 500 random parameter sets                       max_rel_err=2.200e-16 (tol 1e-12)
+[PASS] A poiseuille           Baseline flow (default run)                                            rel_err=0.000e+00 (tol 1e-12)
+[PASS] A poiseuille           Hydraulic resistance                                                   rel_err=0.000e+00 (tol 1e-12)
+[PASS] A poiseuille           Wall shear = ΔP·r/(2L)                                                 rel_err=0.000e+00 (tol 1e-12)
+[PASS] A poiseuille           Reynolds number (ρ=1000 kg/m³)                                         rel_err=0.000e+00 (tol 1e-12)
+[PASS] A dimensions           Length scaling: all lengths ×1.7 → Q×1.7³                              rel_err=0.000e+00 (tol 1e-09)
+[PASS] A dimensions           Unit factor m³/s → µL/min = 1e9·60                                     abs_err=0.000e+00 (tol 1e-06)
+[PASS] A sensitivity          Elasticity ∂lnQ/∂lnP = 1                                               abs_err=2.220e-13 (tol 1e-06)
+[PASS] A sensitivity          Elasticity ∂lnQ/∂lnr = 4                                               abs_err=1.492e-13 (tol 1e-06)
+[PASS] A sensitivity          Elasticity ∂lnQ/∂lnμ = -1                                              abs_err=1.872e-13 (tol 1e-06)
+[PASS] A sensitivity          Elasticity ∂lnQ/∂lnL = -1                                              abs_err=1.872e-13 (tol 1e-06)
+[PASS] A washout              Carryover vs exact exp(−Qt/V), 2712 samples, 3 topologies              max_rel_err=4.982e-14 (tol 1e-04)
+[PASS] A tracer               Barrier tracer vs exact matrix-exponential solution                    max_err=1.138e-07 (tol 1e-04)
+[PASS] A network              Node pressures vs independent dense solver (14 nodes, 18 segments)     max_rel_err=3.421e-16 (tol 1e-09)
+[PASS] A network              Conservation of mass at every junction                                 max_norm_residual=9.759e-13 (tol 1e-09)
+[PASS] A network              Global mass balance: outlet flow = inlet flow                          rel_err=9.786e-13 (tol 1e-09)
+[PASS] A network              Pressure–flow linearity: 2×ΔP → 2×Q                                    rel_err=0.000e+00 (tol 1e-09)
+[PASS] A network              Viscosity: 2×μ → Q/2                                                   rel_err=0.000e+00 (tol 1e-09)
+[PASS] A network              All radii ×1.1 → Q×1.1⁴                                                rel_err=1.492e-12 (tol 1e-09)
+[PASS] A boundary             Boundary conditions: fixed-flow(Q*) recovers fixed p_in                rel_err=1.960e-13 (tol 1e-09)
+[PASS] A boundary             Complete feeding-artery occlusion → zero network flow                  abs_flow_ul_min=0.000e+00 (tol 1e-12)
+[PASS] A reproducibility      Same seed + config → byte-identical result                             identical=1.000e+00 (tol 1e+00)
+[PASS] A reproducibility      Different seed → different virtual-chip sample                         differs=1.000e+00 (tol 1e+00)
+[PASS] A uncertainty          Uncertainty propagation CV_Q ≈ 4·CV_r (n=100)                          rel_diff=8.984e-02 (tol 1e-01)
+[PASS] S 2x2 benchmark        Fluid (perfusate) effect recovered exactly (no chip variability)       rel_err=0.000e+00 (tol 1e-09)
+[PASS] S 2x2 benchmark        Vessel effect recovered exactly (no chip variability)                  rel_err=0.000e+00 (tol 1e-09)
+[PASS] S 2x2 benchmark        Fluid × vessel interaction recovered exactly (no chip variability)     rel_err=0.000e+00 (tol 1e-09)
+[PASS] S 2x2 benchmark        Fluid (perfusate) effect recovered under 3% chip variability (n=100/ar rel_err=2.075e-02 (tol 5e-02)
+[PASS] S 2x2 benchmark        Vessel effect recovered under 3% chip variability (n=100/arm)          rel_err=4.046e-03 (tol 5e-02)
+[FAIL] S 2x2 benchmark        Fluid × vessel interaction recovered under 3% chip variability (n=100/ rel_err=1.095e-01 (tol 5e-02)
+[PASS] S A/B/C falsification  Default: C < B < A as predicted by residual = offset·e^(−wait/τ)       ordered=1.000e+00 (tol 1e+00)
+[PASS] S A/B/C falsification  Strong comparator B (15 s wait) must beat C (5 s): engine ranks B firs B_better=1.000e+00 (tol 1e+00)
+[PASS] S A/B/C falsification  No equalization time: C fails the ≤5% goal (model can fail)            C_failed=1.000e+00 (tol 1e+00)
+[PASS] S A/B/C falsification  Stop-flow is the only topology with flow interruption                  ok=1.000e+00 (tol 1e+00)
+[PASS] unittest simulation.test_engine Ran 10 tests in 1.004s OK
+[PASS] unittest simulation.test_visualization Ran 8 tests in 0.368s OK
+[PASS] unittest vascular.test_solver Ran 13 tests in 0.010s OK
+[PASS] unittest vascular.test_api Ran 5 tests in 0.102s OK
+
+A_mathematical_verification: PASS 24/24 | S_synthetic_benchmarks: FAIL 9/10 | B_independent_empirical_validation: NOT_POSSIBLE | C_clinical_validation: NOT_PERFORMED
+PASSED: Verdict A: mathematical verification
+
+==> API workflow (live server)
+{
+  "status": "passed",
+  "checks": [
+    "health",
+    "model defaults",
+    "anonymous save refused",
+    "create (with token) or public run",
+    "persist and reload",
+    "fingerprint",
+    "three topologies",
+    "24 virtual chips",
+    "HTML report",
+    "trace CSV",
+    "full JSON",
+    "parameter rejection",
+    "missing run",
+    "proposal PDF not served",
+    "summary"
+  ],
+  "run_id": "3dd265e4-5630-4967-8483-02bde73332bf",
+  "baseline_flow_ul_min": 12.271846303085125,
+  "equalized_peak_pct": 2.0521249655974794
+}
+PASSED: API workflow (live server)
+
+==> Visualization API (live server)
+{
+  "status": "passed",
+  "checks": [
+    "saved 3D field data",
+    "trace correspondence",
+    "live Python recalculation",
+    "stateless preview",
+    "original output preservation",
+    "invalid parameter rejection",
+    "missing run rejection"
+  ],
+  "frames": 3093,
+  "visualization_version": "analytical-fields-1.0.0"
+}
+PASSED: Visualization API (live server)
+
+==> Browser E2E (Playwright, live server)
+
+Running 35 tests using 1 worker
+
+
+(node:26240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/35] [desktop] › e2e\competition.spec.ts:6:1 › home shows the platform tools and a live network demo, with no study or pitch content
+[2/35] [desktop] › e2e\competition.spec.ts:26:1 › removed pages redirect to the platform home
+[3/35] [desktop] › e2e\competition.spec.ts:35:1 › validation lab keeps the four verdicts separate and lists the negative finding
+[4/35] [desktop] › e2e\competition.spec.ts:47:1 › sensitivity sweep runs the engine and states a verdict
+[5/35] [desktop] › e2e\competition.spec.ts:57:1 › API: unrelated endpoints are gone
+[6/35] [desktop] › e2e\competition.spec.ts:64:1 › first visit opens in English (LTR); Arabic choice is remembered
+[7/35] [desktop] › e2e\guided.spec.ts:6:1 › first visit opens the explanation; the tour drives the real engine
+[8/35] [desktop] › e2e\guided.spec.ts:37:1 › guided mode shows the 5 key parameters; advanced shows all, and the choice persists
+[9/35] [desktop] › e2e\guided.spec.ts:52:1 › blocking a capillary changes the solved network flow; reopening restores it
+[10/35] [desktop] › e2e\guided.spec.ts:74:1 › blocking the only feeding artery stops all perfusion and says so
+[11/35] [desktop] › e2e\researcher-journey.spec.ts:8:3 › 3D laboratory › opens in Arabic RTL with a saved run and live engine values
+[12/35] [desktop] › e2e\researcher-journey.spec.ts:19:3 › 3D laboratory › changing driving pressure recomputes flow through the Python engine
+[13/35] [desktop] › e2e\researcher-journey.spec.ts:38:3 › 3D laboratory › invalid input is rejected in place and save is disabled
+[14/35] [desktop] › e2e\researcher-journey.spec.ts:48:3 › 3D laboratory › anonymous save is refused with a clear sign-in message
+[15/35] [desktop] › e2e\researcher-journey.spec.ts:58:3 › 3D laboratory › viewport tools switch colour mode and open the cross-section
+[16/35] [desktop] › e2e\researcher-journey.spec.ts:75:3 › language › switches Arabic ⇄ English, flips direction and persists after reload
+[17/35] [desktop] › e2e\researcher-journey.spec.ts:88:3 › history, analysis, comparison, export › run history lists saved runs and opens one in the lab
+[18/35] [desktop] › e2e\researcher-journey.spec.ts:100:3 › history, analysis, comparison, export › analysis shows metrics and the stored reports download with provenance
+[19/35] [desktop] › e2e\researcher-journey.spec.ts:115:3 › history, analysis, comparison, export › comparison renders both viewports with synchronized values
+[20/35] [desktop] › e2e\researcher-journey.spec.ts:126:3 › vascular twin › runs the network solver and reports mass conservation
+[21/35] [desktop] › e2e\researcher-journey.spec.ts:136:3 › vascular twin › editing a segment radius changes the computed inlet flow
+[22/35] [desktop] › e2e\researcher-journey.spec.ts:152:3 › access control in the browser › anonymous visitors are sent to sign-in from private pages
+[23/35] [desktop] › e2e\researcher-journey.spec.ts:162:3 › access control in the browser › a forged email link shows a clear invalid-link message
+[24/35] [desktop] › e2e\screenshots.capture.spec.ts:11:3 › screenshots desktop en
+[25/35] [desktop] › e2e\screenshots.capture.spec.ts:11:3 › screenshots desktop ar
+[26/35] [desktop] › e2e\screenshots.capture.spec.ts:24:1 › screenshots mobile ar
+
+(node:12312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[27/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /
+[28/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /lab
+[29/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /vascular
+[30/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /results
+[31/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /runs
+[32/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /compare
+[33/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /validation
+[34/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /model
+[35/35] [mobile] › e2e\mobile.spec.ts:4:3 › mobile Arabic layout has no horizontal overflow: /signup
+  3 skipped
+  32 passed (4.2m)
+PASSED: Browser E2E (Playwright, live server)
+
+0 suite(s) failed
+elapsed_s=355

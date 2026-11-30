@@ -80,7 +80,10 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/healthz").status_code, 200)
         self.assertEqual(self.client.post("/api/vascular/solve", json={}).status_code, 200)
         self.assertEqual(self.client.get("/api/me").status_code, 401)
-        self.assertEqual(self.client.post("/api/runs", json=self.run_payload()).status_code, 401)
+        # The web app has no sign-in: anonymous saving creates a PUBLIC run (owner NULL), visible to everyone.
+        created = self.client.post("/api/runs", json=self.run_payload("anonymous public"))
+        self.assertEqual(created.status_code, 201)
+        self.assertIn(created.json()["id"], [r["id"] for r in self.client.get("/api/runs").json()])
         self.assertEqual(self.client.get("/api/admin/users").status_code, 401)
         self.assertEqual(self.client.get("/api/admin/audit").status_code, 401)
         runs = self.client.get("/api/runs").json()
@@ -148,11 +151,13 @@ class AuthTests(unittest.TestCase):
         actions = [a["action"] for a in self.client.get("/api/admin/audit", headers=admin).json()]
         self.assertIn("auth.admin_enrolled", actions)
 
-        # Admin changes a role; viewer then cannot create runs
+        # Admin changes a role; a viewer can still save, but only as a public run (not private to them)
         rid = self.client.get("/api/me", headers=regular).json()["id"]
         upd = self.client.patch(f"/api/admin/users/{rid}", json={"role": "viewer"}, headers=admin)
         self.assertEqual(upd.status_code, 200)
-        self.assertEqual(self.client.post("/api/runs", json=self.run_payload(), headers=regular).status_code, 403)
+        pub = self.client.post("/api/runs", json=self.run_payload("viewer public"), headers=regular)
+        self.assertEqual(pub.status_code, 201)
+        self.assertIn(pub.json()["id"], [r["id"] for r in self.client.get("/api/runs").json()])
 
         # Last active admin cannot demote themself
         self.assertEqual(self.client.patch(f"/api/admin/users/{me['id']}", json={"role": "researcher"}, headers=admin).status_code, 409)

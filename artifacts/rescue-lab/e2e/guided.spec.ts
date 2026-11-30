@@ -78,7 +78,7 @@ test('blocking the only feeding artery stops all perfusion and says so', async (
   await page.getByTestId('button-toggle-occlusion').click();
   await page.getByTestId('button-run-vascular-solver').click();
   // Physically correct outcome: the inlet is isolated, the rest of the graph stays tied to the outlet -> zero flow.
-  await expect(page.getByTestId('status-no-flow')).toContainText('ما يوصل أي تدفق');
+  await expect(page.getByTestId('status-no-flow')).toContainText('لا يصل أي تدفق');
   await expect(page.locator('.vascular-result-item').first().locator('strong')).toContainText('0 µL/min');
   void consoleErrors;
 });

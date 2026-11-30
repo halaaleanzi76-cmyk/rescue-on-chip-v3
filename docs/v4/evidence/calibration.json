@@ -1,0 +1,129 @@
+{
+ "config_sha256": "cf5dea4c2a4922affe51c561d3b77410a39fb43f4dca626a2824c05ef34455ac",
+ "n_dev_cases": 340,
+ "n_dev_clean": 240,
+ "cohens_d": {
+  "d1_ttp": 1.8625263844088018,
+  "d2_arrival": 2.4112732382243895,
+  "d3_auc": 1.4184486743263884,
+  "d4_washin": 1.4941751418057705,
+  "d5_mtt": 1.19550310361126
+ },
+ "weights": {
+  "d1_ttp": 0.2222,
+  "d2_arrival": 0.2877,
+  "d3_auc": 0.1692,
+  "d4_washin": 0.1783,
+  "d5_mtt": 0.1426
+ },
+ "tpai_threshold": 0.0728,
+ "tpai_youden_j_dev": 0.9741854636591478,
+ "tpai_auroc_dev": 0.9971679197994987,
+ "baselines_dev": {
+  "delta_ttp_s": {
+   "threshold": 0.16119297483041883,
+   "youden_j_dev": 0.9350877192982456,
+   "auroc_dev": 0.993483709273183
+  },
+  "delta_arrival_s": {
+   "threshold": 0.09678313216875001,
+   "youden_j_dev": 0.9794486215538847,
+   "auroc_dev": 0.9980952380952381
+  },
+  "log_auc_ratio": {
+   "threshold": 0.06053378701215395,
+   "youden_j_dev": 0.7674185463659149,
+   "auroc_dev": 0.9230827067669173
+  },
+  "delta_mtt_s": {
+   "threshold": 0.03189503307073238,
+   "youden_j_dev": 0.6583959899749372,
+   "auroc_dev": 0.8825062656641603
+  }
+ },
+ "ood": {
+  "ok": 3.388,
+  "max": 6.776
+ },
+ "reliability_grid_dev": [
+  {
+   "reliability_threshold": 30,
+   "coverage": 0.764,
+   "selective_risk": 0.02356020942408377,
+   "confident_incorrect_rate": 0.018
+  },
+  {
+   "reliability_threshold": 35,
+   "coverage": 0.764,
+   "selective_risk": 0.02356020942408377,
+   "confident_incorrect_rate": 0.018
+  },
+  {
+   "reliability_threshold": 40,
+   "coverage": 0.764,
+   "selective_risk": 0.02356020942408377,
+   "confident_incorrect_rate": 0.018
+  },
+  {
+   "reliability_threshold": 45,
+   "coverage": 0.762,
+   "selective_risk": 0.023622047244094488,
+   "confident_incorrect_rate": 0.018
+  },
+  {
+   "reliability_threshold": 50,
+   "coverage": 0.76,
+   "selective_risk": 0.02368421052631579,
+   "confident_incorrect_rate": 0.018
+  },
+  {
+   "reliability_threshold": 55,
+   "coverage": 0.75,
+   "selective_risk": 0.021333333333333333,
+   "confident_incorrect_rate": 0.016
+  },
+  {
+   "reliability_threshold": 60,
+   "coverage": 0.742,
+   "selective_risk": 0.018867924528301886,
+   "confident_incorrect_rate": 0.014
+  },
+  {
+   "reliability_threshold": 65,
+   "coverage": 0.728,
+   "selective_risk": 0.016483516483516484,
+   "confident_incorrect_rate": 0.012
+  },
+  {
+   "reliability_threshold": 70,
+   "coverage": 0.722,
+   "selective_risk": 0.01662049861495845,
+   "confident_incorrect_rate": 0.012
+  },
+  {
+   "reliability_threshold": 75,
+   "coverage": 0.71,
+   "selective_risk": 0.014084507042253521,
+   "confident_incorrect_rate": 0.01
+  },
+  {
+   "reliability_threshold": 80,
+   "coverage": 0.686,
+   "selective_risk": 0.014577259475218658,
+   "confident_incorrect_rate": 0.01
+  },
+  {
+   "reliability_threshold": 85,
+   "coverage": 0.66,
+   "selective_risk": 0.015151515151515152,
+   "confident_incorrect_rate": 0.01
+  },
+  {
+   "reliability_threshold": 90,
+   "coverage": 0.448,
+   "selective_risk": 0.004464285714285714,
+   "confident_incorrect_rate": 0.002
+  }
+ ],
+ "reliability_threshold": 30
+}

@@ -1,0 +1,78 @@
+{
+ "version": "v4-frozen-3",
+ "status": "FROZEN \u2014 calibrated on development data only (synthetic seeds 10000\u201319999 + 20000\u201329999); test2/blind not used",
+ "tpai_weights": {
+  "d1_ttp": 0.2222,
+  "d2_arrival": 0.2877,
+  "d3_auc": 0.1692,
+  "d4_washin": 0.1783,
+  "d5_mtt": 0.1426
+ },
+ "tpai_threshold": 0.0728,
+ "ref_min_snr": 3.0,
+ "ref_area_ratio": [
+  0.4,
+  2.5
+ ],
+ "min_washout": 0.35,
+ "min_frames": 8,
+ "fps_range": [
+  0.5,
+  30.0
+ ],
+ "max_gaps": 6,
+ "max_bad_frames": 3,
+ "motion_ok_px": 1.5,
+ "motion_bad_px": 8.0,
+ "snr_good": 12.0,
+ "snr_bad": 3.0,
+ "vessel_fraction": [
+  0.01,
+  0.3
+ ],
+ "ood_mean": [
+  0.38689683904656114,
+  0.1364477793375651,
+  0.6957543908649905,
+  3.6732127742663025
+ ],
+ "ood_icov": [
+  [
+   3063.9165250989176,
+   -3401.677706379544,
+   79.03484412237846,
+   -165.4306067934484
+  ],
+  [
+   -3401.6777063795444,
+   6824.7922333361785,
+   1053.9675193027133,
+   222.49149142483392
+  ],
+  [
+   79.03484412237977,
+   1053.967519302711,
+   1550.8116283339118,
+   -47.396821551106115
+  ],
+  [
+   -165.4306067934484,
+   222.49149142483407,
+   -47.39682155110604,
+   29.041821868951647
+  ]
+ ],
+ "ood_ok": 3.388,
+ "ood_max": 6.776,
+ "reliability_threshold": 30,
+ "mech_viscosity_min": 1.2,
+ "mech_viscosity_normal_max": 1.1,
+ "mech_crossover_min": 1.15,
+ "mech_crossover_vessel_max": 1.05,
+ "baseline_thresholds": {
+  "delta_ttp_s": 0.16119297483041883,
+  "delta_arrival_s": 0.09678313216875001,
+  "log_auc_ratio": 0.06053378701215395,
+  "delta_mtt_s": 0.03189503307073238
+ }
+}

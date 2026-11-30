@@ -1,0 +1,16 @@
+{
+ "verdict": "NO-GO",
+ "criterion1_S6_bal_acc": 0.76875,
+ "S7_bal_acc": 0.8547499999999999,
+ "criterion2_pairs": [
+  [
+   "M1_viscosity",
+   "M2_shear_thinning"
+  ],
+  [
+   "M4_fixed_plugs",
+   "M5_reversible_plugs"
+  ]
+ ],
+ "criterion3_pairs_resolved_by_known_S3": true
+}

@@ -1,0 +1,7 @@
+variant,confident_incorrect_rate,coverage,mae_relative_flow,n,selective_risk
+"without TPAI, without guardrail (ΔTTP)",0.33653846153846156,1.0,,,0.33653846153846156
+"with TPAI, without guardrail",0.3346153846153846,1.0,,,0.3346153846153846
+"with TPAI, with quality guardrail",0.06153846153846154,0.5596153846153846,,,0.10996563573883161
+"with TPAI, full guardrail incl. reference + OOD",0.021153846153846155,0.5096153846153846,,,0.04150943396226415
+digital twin input: relative flow estimated from DSA (MTT ratio),,,0.42606451536626805,139,
+digital twin input: relative flow assumed constant 0.6,,,0.13092776640036405,139,

@@ -45,12 +45,12 @@ export function SensitivityPanel() {
             <div className="text-xs text-muted-foreground mb-1">{t('res.peakChart')}</div>
             <ResponsiveContainer>
               <LineChart data={data} margin={{ top: 8, right: 16, left: 4, bottom: 18 }}>
-                <CartesianGrid stroke="#E2EAF0" />
-                <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 11, fill: '#3B5268' }} label={{ value: label, position: 'insideBottom', offset: -8, fontSize: 11, fill: '#3B5268' }} />
-                <YAxis scale="log" domain={[0.001, 'auto']} allowDataOverflow tick={{ fontSize: 11, fill: '#3B5268' }} tickFormatter={(v) => fmt(Number(v), 2)} width={56} />
+                <CartesianGrid stroke="hsl(var(--border))" />
+                <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} label={{ value: label, position: 'insideBottom', offset: -8, fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                <YAxis scale="log" domain={[0.001, 'auto']} allowDataOverflow tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => fmt(Number(v), 2)} width={56} />
                 <Tooltip formatter={(v, n) => [`${fmt(Number(v), 3)} %`, METHOD_LABEL[String(n)] ?? String(n)]} />
                 <Legend formatter={(v) => METHOD_LABEL[String(v)] ?? String(v)} wrapperStyle={{ fontSize: 12 }} />
-                <ReferenceLine y={5} stroke="#10243A" strokeDasharray="4 4" label={{ value: t('res.goalLine'), fontSize: 10, fill: '#10243A', position: 'insideTopRight' }} />
+                <ReferenceLine y={5} stroke="hsl(var(--foreground))" strokeDasharray="4 4" label={{ value: t('res.goalLine'), fontSize: 10, fill: 'hsl(var(--foreground))', position: 'insideTopRight' }} />
                 {Object.keys(PALETTE).map((m) => <Line key={m} dataKey={m} stroke={PALETTE[m] ?? METHOD_COLORS[m]} strokeWidth={2.2} dot={{ r: 3 }} isAnimationActive={false} />)}
               </LineChart>
             </ResponsiveContainer>

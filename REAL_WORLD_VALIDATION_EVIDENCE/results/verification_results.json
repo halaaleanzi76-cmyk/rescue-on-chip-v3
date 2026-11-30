@@ -1,6 +1,6 @@
 {
  "suite_version": "validation-suite-1.0.0",
- "generated_at_utc": "2026-11-26T22:12:40.215916+00:00",
+ "generated_at_utc": "2026-11-29T03:52:45.234542+00:00",
  "engine_versions": {
   "switching": "bench-1.0.2",
   "vascular": "vascular-poiseuille-network-0.1.0"
@@ -440,28 +440,28 @@
   "simulation.test_engine": {
    "returncode": 0,
    "summary": [
-    "Ran 10 tests in 0.529s",
+    "Ran 10 tests in 1.530s",
     "OK"
    ]
   },
   "simulation.test_visualization": {
    "returncode": 0,
    "summary": [
-    "Ran 8 tests in 0.247s",
+    "Ran 8 tests in 0.586s",
     "OK"
    ]
   },
   "vascular.test_solver": {
    "returncode": 0,
    "summary": [
-    "Ran 13 tests in 0.006s",
+    "Ran 13 tests in 0.018s",
     "OK"
    ]
   },
   "vascular.test_api": {
    "returncode": 0,
    "summary": [
-    "Ran 5 tests in 0.067s",
+    "Ran 5 tests in 0.425s",
     "OK"
    ]
   }

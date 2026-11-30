@@ -3,7 +3,7 @@ import { Link } from 'wouter';
 import { ArrowRight, ArrowLeft, FlaskConical, ShieldCheck, Activity, Network, BarChart3, History, Columns2, Sigma } from 'lucide-react';
 import { solveVascularNetwork, useGetVascularNetwork, type VascularSolveResult } from '@workspace/api-client-react';
 import { usePageTitle } from '@/components/shell';
-import { Logo, BRAND } from '@/components/brand';
+import { Logo } from '@/components/brand';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { fmt } from '@/lib/lab';
 
@@ -62,7 +62,7 @@ function NetworkHero() {
       {view ? (
         <svg viewBox={`0 0 ${view.W} ${view.H}`} className="mt-2 w-full h-auto" role="img" aria-label={t('home.vizTitle')} style={{ direction: 'ltr' }}>
           <defs>
-            <linearGradient id="bgFade" x1="0" x2="1"><stop offset="0" stopColor="#F8FAFC" /><stop offset="1" stopColor="#EEF6F7" /></linearGradient>
+            <linearGradient id="bgFade" x1="0" x2="1"><stop offset="0" style={{ stopColor: 'hsl(var(--muted))' }} /><stop offset="1" style={{ stopColor: 'hsl(var(--secondary))' }} /></linearGradient>
           </defs>
           <rect width={view.W} height={view.H} rx="14" fill="url(#bgFade)" />
           {view.segs.map((s) => {
@@ -136,9 +136,6 @@ export default function Home() {
         </div>
       </section>
 
-      <p className="rounded-xl border border-[#E2EAF0] bg-white px-4 py-3 text-xs text-[#3B5268]" data-testid="home-disclaimer" style={{ borderInlineStart: `4px solid ${BRAND.teal}` }}>
-        {t('site.disclaimer')}
-      </p>
     </div>
   );
 }

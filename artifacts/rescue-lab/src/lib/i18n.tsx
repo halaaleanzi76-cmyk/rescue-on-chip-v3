@@ -1,5 +1,5 @@
 /**
- * Localization: Arabic (default, RTL) and English (LTR).
+ * Localization: English (default, LTR) and Arabic (RTL).
  * - All UI strings live in `messages` below: never hard-code user-facing text in components.
  * - `useI18n().t('key', {var})` returns the active language's string.
  * - The choice is persisted (localStorage, and the user's profile when signed in) and applied
@@ -13,16 +13,17 @@ const STORAGE_KEY = 'roc.lang';
 const en = {
   'app.name': 'Rescue-on-Chip',
   'app.tagline': 'neurovascular perfusion bench · virtual',
-  'banner.ruo': 'Research use only · Simulated / unvalidated · Concept-stage model · No treatment efficacy is computed or claimed',
-  'footer.source': 'Source proposal prepared 22 Nov 2026 · concept / pre-prototype.',
-  'footer.evidence': 'Public evidence is source-specific; virtual chip outputs remain simulated and unvalidated.',
+  'banner.ruo': '',
+  'footer.source': 'Rescue-on-Chip · Neuro-Reflow Rescue 3.0',
+  'footer.evidence': 'Every result links to its evidence and method.',
   'nav.lab': '3D Laboratory', 'nav.vascular': 'Vascular twin', 'nav.ai': 'AI research', 'nav.evidence': 'Clinical evidence',
   'nav.analysis': 'Analysis', 'nav.compare': 'Compare', 'nav.runs': 'Run history', 'nav.model': 'Model & methods',
   'nav.admin': 'Admin',
   'summary.runs': 'runs', 'summary.chips': 'virtual chips', 'summary.model': 'model',
   'health.checking': 'checking', 'health.online': 'engine online', 'health.offline': 'engine offline',
   'lang.switch': 'العربية', 'lang.label': 'Language',
-  'sim.badge': 'Simulated · unvalidated',
+  'theme.toDark': 'Switch to dark mode', 'theme.toLight': 'Switch to light mode',
+  'sim.badge': 'Simulation',
 
   'auth.signIn': 'Sign in', 'auth.signUp': 'Create account', 'auth.signOut': 'Sign out', 'auth.account': 'My account',
   'auth.email': 'Email', 'auth.password': 'Password', 'auth.passwordConfirm': 'Confirm password', 'auth.newPassword': 'New password',
@@ -79,16 +80,17 @@ type CoreKey = keyof typeof en;
 const ar: Record<CoreKey, string> = {
   'app.name': 'Rescue-on-Chip',
   'app.tagline': 'منصة تروية وعائية عصبية · افتراضية',
-  'banner.ruo': 'للاستخدام البحثي فقط · نتائج محاكاة غير مُتحقَّق منها · نموذج في مرحلة المفهوم · لا تُحسب ولا تُدّعى أي فعالية علاجية',
-  'footer.source': 'المقترح المصدر أُعدّ في 22 نوفمبر 2026 · مرحلة المفهوم / ما قبل النموذج الأولي.',
-  'footer.evidence': 'الأدلة العامة خاصة بمصدرها؛ ومخرجات الرقائق الافتراضية تبقى محاكاةً غير مُتحقَّق منها.',
+  'banner.ruo': '',
+  'footer.source': 'Rescue-on-Chip · Neuro-Reflow Rescue 3.0',
+  'footer.evidence': 'كل نتيجة مرتبطة بدليلها وطريقتها.',
   'nav.lab': 'المختبر ثلاثي الأبعاد', 'nav.vascular': 'التوأم الوعائي', 'nav.ai': 'أبحاث الذكاء الاصطناعي', 'nav.evidence': 'الأدلة السريرية',
   'nav.analysis': 'التحليل', 'nav.compare': 'المقارنة', 'nav.runs': 'سجل التجارب', 'nav.model': 'النموذج والمنهجية',
   'nav.admin': 'الإدارة',
   'summary.runs': 'تجارب', 'summary.chips': 'رقائق افتراضية', 'summary.model': 'النموذج',
   'health.checking': 'جارٍ الفحص', 'health.online': 'المحرك يعمل', 'health.offline': 'المحرك متوقف',
   'lang.switch': 'English', 'lang.label': 'اللغة',
-  'sim.badge': 'محاكاة · غير مُتحقَّق منها',
+  'theme.toDark': 'التبديل إلى الوضع الداكن', 'theme.toLight': 'التبديل إلى الوضع الفاتح',
+  'sim.badge': 'محاكاة',
 
   'auth.signIn': 'تسجيل الدخول', 'auth.signUp': 'إنشاء حساب', 'auth.signOut': 'تسجيل الخروج', 'auth.account': 'حسابي',
   'auth.email': 'البريد الإلكتروني', 'auth.password': 'كلمة المرور', 'auth.passwordConfirm': 'تأكيد كلمة المرور', 'auth.newPassword': 'كلمة المرور الجديدة',
@@ -115,10 +117,10 @@ const ar: Record<CoreKey, string> = {
   'auth.err.email': 'أدخل بريدًا إلكترونيًا صحيحًا.', 'auth.err.generic': 'حدث خطأ، فحاول مرة أخرى.',
   'auth.err.invalidCredentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', 'auth.err.notConfirmed': 'أكّد بريدك الإلكتروني أولًا، وتحقّق من صندوق الوارد.',
   'auth.err.rateLimit': 'محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مجددًا.',
-  'auth.err.cooldown': 'لأسباب أمنية، تقدر تطلب رسالة جديدة لهذا البريد بعد {seconds} ثانية.',
-  'auth.err.emailQuota': 'المشروع وصل الحد الأقصى للرسائل في الساعة. حاول لاحقًا، أو يرفع المسؤول الحد من Supabase ← Authentication ← Rate Limits.',
-  'auth.err.samePassword': 'لازم تكون كلمة المرور الجديدة مختلفة عن الحالية.',
-  'auth.err.weakPassword': 'كلمة المرور ضعيفة. استخدم كلمة أطول فيها حروف وأرقام ورموز.',
+  'auth.err.cooldown': 'لأسباب أمنية، يمكنك طلب رسالة جديدة لهذا البريد بعد {seconds} ثانية.',
+  'auth.err.emailQuota': 'بلغ المشروع الحد الأقصى لعدد الرسائل في الساعة. حاول لاحقًا، أو يمكن للمسؤول رفع الحد من Supabase ← Authentication ← Rate Limits.',
+  'auth.err.samePassword': 'يجب أن تختلف كلمة المرور الجديدة عن كلمة المرور الحالية.',
+  'auth.err.weakPassword': 'كلمة المرور ضعيفة. استخدم كلمة أطول تجمع بين الحروف والأرقام والرموز.',
 
   'account.title': 'حسابي', 'account.role': 'الدور', 'account.status': 'الحالة', 'account.verified': 'تم التحقق من البريد',
   'account.memberSince': 'عضو منذ', 'account.language': 'لغة الواجهة', 'account.save': 'حفظ التغييرات', 'account.saved': 'تم حفظ الملف الشخصي.',
@@ -150,8 +152,9 @@ import { research } from './messages/research';
 import { evidence } from './messages/evidence';
 import { guide } from './messages/guide';
 import { site } from './messages/site';
-const MODULES = [lab, fields, pages, analysis, vascular, research, evidence, guide, site] as const;
-type ModuleKeys = keyof (typeof lab)['en'] | keyof (typeof fields)['en'] | keyof (typeof pages)['en'] | keyof (typeof analysis)['en'] | keyof (typeof vascular)['en'] | keyof (typeof research)['en'] | keyof (typeof evidence)['en'] | keyof (typeof guide)['en'] | keyof (typeof site)['en'];
+import { v4 } from './messages/v4';
+const MODULES = [lab, fields, pages, analysis, vascular, research, evidence, guide, site, v4] as const;
+type ModuleKeys = keyof (typeof lab)['en'] | keyof (typeof fields)['en'] | keyof (typeof pages)['en'] | keyof (typeof analysis)['en'] | keyof (typeof vascular)['en'] | keyof (typeof research)['en'] | keyof (typeof evidence)['en'] | keyof (typeof guide)['en'] | keyof (typeof site)['en'] | keyof (typeof v4)['en'];
 export type MessageKey = CoreKey | ModuleKeys;
 
 export const messages: Record<Lang, Record<string, string>> = {

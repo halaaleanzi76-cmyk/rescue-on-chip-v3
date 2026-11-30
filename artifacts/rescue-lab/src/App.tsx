@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { RouteLoading } from '@/components/route-loading';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -11,14 +12,13 @@ const Runs = lazy(() => import('@/pages/runs'));
 const Model = lazy(() => import('@/pages/model'));
 const Vascular = lazy(() => import('@/pages/vascular'));
 import Home from '@/pages/home';
+const V4Dashboard = lazy(() => import('@/pages/v4-dashboard'));
 const Validation = lazy(() => import('@/pages/validation'));
 const Results = lazy(() => import('@/pages/results'));
-const AccountPage = lazy(() => import('@/pages/account'));
-const AdminPage = lazy(() => import('@/pages/admin'));
-import { AuthCallbackPage, ForgotPasswordPage, ResetPasswordPage, SignInPage, SignUpPage } from '@/pages/auth';
 import { Shell } from '@/components/shell';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { ThemeProvider } from '@/lib/theme';
 import { toast } from '@/hooks/use-toast';
 import {
   Route,
@@ -37,9 +37,10 @@ function Router() {
     // survives a page crash.
     <Shell>
     <RoutedErrorBoundary>
-      <Suspense fallback={<div className="p-10 text-sm text-muted-foreground" role="status">…</div>}>
+      <Suspense fallback={<RouteLoading />}>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={V4Dashboard} />
+        <Route path="/workspace" component={Home} />
         <Route path="/lab" component={Laboratory} />
         <Route path="/validation" component={Validation} />
         <Route path="/results" component={Results} />
@@ -52,38 +53,20 @@ function Router() {
         <Route path="/compare" component={Compare} />
         <Route path="/runs" component={Runs} />
         <Route path="/model" component={Model} />
-        <Route path="/login" component={SignInPage} />
-        <Route path="/signup" component={SignUpPage} />
-        <Route path="/forgot-password" component={ForgotPasswordPage} />
-        <Route path="/reset-password" component={ResetPasswordPage} />
-        <Route path="/auth/callback" component={AuthCallbackPage} />
-        <Route path="/account" component={AccountPage} />
-        <Route path="/admin" component={AdminPage} />
+        {/* No sign-in in this build: old account links go to the dashboard */}
+        <Route path="/login"><Redirect to="/" replace /></Route>
+        <Route path="/signup"><Redirect to="/" replace /></Route>
+        <Route path="/forgot-password"><Redirect to="/" replace /></Route>
+        <Route path="/reset-password"><Redirect to="/" replace /></Route>
+        <Route path="/auth/callback"><Redirect to="/" replace /></Route>
+        <Route path="/account"><Redirect to="/" replace /></Route>
+        <Route path="/admin"><Redirect to="/" replace /></Route>
         <Route component={NotFound} />
       </Switch>
       </Suspense>
     </RoutedErrorBoundary>
     </Shell>
   );
-}
-
-/**
- * Email-link safety net. If Supabase falls back to the Site URL (redirect not allow-listed),
- * the PKCE ?code= lands on an arbitrary page: forward it to the callback. A recovery session
- * (PASSWORD_RECOVERY) always ends on the reset form, wherever the link landed.
- */
-function AuthRedirects() {
-  const [location, setLocation] = useLocation();
-  const { recovery } = useAuth();
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('code') && location !== '/auth/callback') {
-      setLocation(`/auth/callback${window.location.search}`, { replace: true });
-    } else if (recovery && location !== '/reset-password' && location !== '/auth/callback') {
-      setLocation('/reset-password', { replace: true });
-    }
-  }, [location, recovery, setLocation]);
-  return null;
 }
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
@@ -114,14 +97,13 @@ function MutationErrorBridge() {
 }
 
 function App() {
-  if (typeof document !== 'undefined') document.documentElement.classList.remove('dark');
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
       <I18nProvider>
         <AuthProvider>
           <TooltipProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-              <AuthRedirects />
               <Router />
             </WouterRouter>
             <MutationErrorBridge />
@@ -129,6 +111,7 @@ function App() {
           </TooltipProvider>
         </AuthProvider>
       </I18nProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

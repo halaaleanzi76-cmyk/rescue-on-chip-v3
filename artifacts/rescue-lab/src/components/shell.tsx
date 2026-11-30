@@ -1,31 +1,21 @@
 import { type ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useHealthCheck, getHealthCheckQueryKey, useGetSummary } from '@workspace/api-client-react';
-import { Home, Network, FlaskConical, ShieldCheck as Shield, BarChart3, History, Sigma, Languages, LogIn, UserRound, ShieldCheck } from 'lucide-react';
+import { Home, FlaskConical, Languages, Moon, Sun } from 'lucide-react';
 import { Logo as BrandLogo } from '@/components/brand';
 import { cn } from '@/lib/utils';
 import { useI18n, type MessageKey } from '@/lib/i18n';
-import { apiJson, useAuth } from '@/lib/auth';
+import { useTheme } from '@/lib/theme';
 
 const NAV: { href: string; label: MessageKey; icon: typeof Home; id: string; match?: string[] }[] = [
-  { href: '/', label: 'nav2.home', icon: Home, id: 'home' },
-  { href: '/lab', label: 'nav2.simulation', icon: FlaskConical, id: 'lab', match: ['/compare'] },
-  { href: '/vascular', label: 'nav2.vascular', icon: Network, id: 'vascular' },
-  { href: '/results', label: 'nav2.results', icon: BarChart3, id: 'results', match: ['/analysis'] },
-  { href: '/runs', label: 'nav2.runs', icon: History, id: 'runs' },
-  { href: '/validation', label: 'nav2.validation', icon: Shield, id: 'validation' },
-  { href: '/model', label: 'nav2.model', icon: Sigma, id: 'model' },
+  { href: '/', label: 'v4.nav', icon: Home, id: 'home' },
+  { href: '/workspace', label: 'v4.navWorkspace', icon: FlaskConical, id: 'workspace',
+    match: ['/lab', '/compare', '/vascular', '/results', '/analysis', '/runs', '/validation', '/model'] },
 ];
 
 function LanguageSwitch() {
   const { lang, setLang, t } = useI18n();
-  const { session, refreshProfile } = useAuth();
-  const toggle = () => {
-    const next = lang === 'ar' ? 'en' : 'ar';
-    setLang(next);
-    // Signed-in users keep the choice on their account (applies on other devices too).
-    if (session) apiJson('/api/me', { method: 'PATCH', body: JSON.stringify({ locale: next }) }).then(refreshProfile).catch(() => {});
-  };
+  const toggle = () => setLang(lang === 'ar' ? 'en' : 'ar');
   return (
     <button type="button" onClick={toggle} data-testid="button-lang"
       className="flex items-center gap-1.5 text-[12px] px-2 py-1 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent"
@@ -35,28 +25,15 @@ function LanguageSwitch() {
   );
 }
 
-function AccountMenu() {
+function ThemeSwitch() {
+  const { theme, toggle } = useTheme();
   const { t } = useI18n();
-  const { ready, session, profile } = useAuth();
-  if (!ready) return null;
-  if (!session) {
-    return (
-      <Link href="/login" data-testid="link-signin" className="flex items-center gap-1.5 text-[12px] px-2.5 py-1 rounded-md border border-sidebar-border hover:bg-sidebar-accent">
-        <LogIn className="h-4 w-4" />{t('auth.signIn')}
-      </Link>
-    );
-  }
+  const label = theme === 'dark' ? t('theme.toLight') : t('theme.toDark');
   return (
-    <div className="flex items-center gap-1">
-      {profile?.role === 'admin' && (
-        <Link href="/admin" data-testid="link-admin" className="flex items-center gap-1.5 text-[12px] px-2 py-1 rounded-md hover:bg-sidebar-accent">
-          <ShieldCheck className="h-4 w-4 text-[#e8b04a]" />{t('nav.admin')}
-        </Link>
-      )}
-      <Link href="/account" data-testid="link-account" className="flex items-center gap-1.5 text-[12px] px-2 py-1 rounded-md hover:bg-sidebar-accent max-w-[180px]">
-        <UserRound className="h-4 w-4 shrink-0" /><span className="truncate" dir="ltr">{profile?.display_name || session.user.email}</span>
-      </Link>
-    </div>
+    <button type="button" onClick={toggle} data-testid="button-theme" aria-label={label} title={label}
+      className="flex items-center justify-center h-8 w-8 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent">
+      {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </button>
   );
 }
 
@@ -97,9 +74,6 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-[100dvh] flex flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-2">{t('nav.lab')}</a>
-      <div className="bg-[#F1F8F9] text-[#10243A] border-b border-[#E2EAF0] text-[11px] text-center py-1 px-3" data-testid="banner-ruo">
-        {t('site.disclaimer')}
-      </div>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2EAF0]">
         <div className="mx-auto max-w-none px-4 md:px-5 flex flex-wrap items-center gap-x-5 gap-y-2 py-2.5">
           <Link href="/" className="flex items-center" data-testid="link-home" aria-label={t('nav2.home')}>
@@ -120,8 +94,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
           <div className="ms-auto flex items-center gap-3">
             <Health />
+            <ThemeSwitch />
             <LanguageSwitch />
-            <AccountMenu />
           </div>
         </div>
       </header>

@@ -1,0 +1,190 @@
+{
+ "config_sha": "cf5dea4c2a4922affe51c561d3b77410a39fb43f4dca626a2824c05ef34455ac",
+ "fps_assumed": 4.0,
+ "n_files": 822,
+ "views": {
+  "C": {
+   "n_runs": 411,
+   "outcomes": {
+    "ABSTAIN": 405,
+    "POSITIVE": 6
+   },
+   "colors": {
+    "GRAY": 411
+   },
+   "grades": {
+    "T3": 132,
+    "T2B": 71,
+    "T0": 117,
+    "T2A": 59,
+    "T1": 32
+   },
+   "issued_by_grade": {
+    "T0": 2,
+    "T3": 2,
+    "T2A": 2
+   },
+   "top_abstain_reasons": [
+    [
+     "Input does not resemble a cerebral DSA run seen during development (out-of-distribution).",
+     374
+    ],
+    [
+     "One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison.",
+     157
+    ],
+    [
+     "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+     145
+    ],
+    [
+     "Contrast has not washed out of the reference territory within the acquisition.",
+     134
+    ],
+    [
+     "Contrast-to-noise ratio too low.",
+     86
+    ],
+    [
+     "Acquisition too short: contrast has not passed through the reference territory.",
+     79
+    ],
+    [
+     "Motion too large for reliable subtraction.",
+     74
+    ],
+    [
+     "Only 6 usable frames (minimum 8).",
+     34
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.30); sides are not comparable.",
+     7
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.11); sides are not comparable.",
+     4
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.33); sides are not comparable.",
+     4
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.31); sides are not comparable.",
+     4
+    ]
+   ],
+   "median_seconds": 6.34,
+   "primary_Q2_tpai": {
+    "n": 6,
+    "n_poor": 4,
+    "n_good": 2,
+    "auroc": 0.25,
+    "ci95": [
+     0.0,
+     0.75
+    ],
+    "verdict": "INCONCLUSIVE"
+   },
+   "Q3_delta_arrival": {
+    "n": 6,
+    "n_poor": 4,
+    "n_good": 2,
+    "auroc": 0.125,
+    "ci95": [
+     0.0,
+     0.6
+    ],
+    "verdict": "INCONCLUSIVE"
+   },
+   "Q3_delta_ttp": {
+    "n": 6,
+    "n_poor": 4,
+    "n_good": 2,
+    "auroc": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "verdict": "INCONCLUSIVE"
+   },
+   "issued_positive_rate_poor": 1.0,
+   "issued_positive_rate_good": 1.0
+  },
+  "S": {
+   "n_runs": 411,
+   "outcomes": {
+    "ABSTAIN": 395,
+    "POSITIVE": 16
+   },
+   "colors": {
+    "GRAY": 411
+   },
+   "grades": {
+    "T3": 132,
+    "T2B": 71,
+    "T0": 117,
+    "T2A": 59,
+    "T1": 32
+   },
+   "issued_by_grade": {
+    "T0": 2,
+    "T3": 10,
+    "T1": 2,
+    "T2A": 1,
+    "T2B": 1
+   },
+   "top_abstain_reasons": [
+    [
+     "Input does not resemble a cerebral DSA run seen during development (out-of-distribution).",
+     372
+    ],
+    [
+     "One territory is not adequately opacified (contralateral filling absent, too faint, or non-filling territory); no valid comparison.",
+     119
+    ],
+    [
+     "Peak opacification of the affected territory is not inside the acquisition window (timing censored).",
+     109
+    ],
+    [
+     "Contrast has not washed out of the reference territory within the acquisition.",
+     99
+    ],
+    [
+     "Motion too large for reliable subtraction.",
+     90
+    ],
+    [
+     "Contrast-to-noise ratio too low.",
+     79
+    ],
+    [
+     "Acquisition too short: contrast has not passed through the reference territory.",
+     51
+    ],
+    [
+     "Only 6 usable frames (minimum 8).",
+     36
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.24); sides are not comparable.",
+     6
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.22); sides are not comparable.",
+     5
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.25); sides are not comparable.",
+     5
+    ],
+    [
+     "Vessel extent differs too much between territories (ratio 0.29); sides are not comparable.",
+     4
+    ]
+   ],
+   "median_seconds": 6.13
+  }
+ }
+}

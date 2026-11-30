@@ -1,0 +1,9 @@
+{
+ "date": "2026-11-28",
+ "change": "v4/vision.py: thread-parallel per-frame registration, per-frame background, separable 3-D gaussian split into chunks, pixel features, concurrent stability segmentation, preview PNG encoding; forest probabilities summed in fixed tree order (deterministic, equal to sklearn single-thread predict_proba).",
+ "config_sha_unchanged": "cf5dea4c2a4922affe51c561d3b77410a39fb43f4dca626a2824c05ef34455ac",
+ "identity_check": {"inputs": 36, "description": "4 demo cases, 1 benchmark, 12 blind inputs x {raw, presubtracted}; full extract() output (curves, quality, segmentation, mop, ttp map, preview PNGs) and decide() output compared exactly against previous code with deterministic single-thread forest", "result": "ALL IDENTICAL"},
+ "forest_proba_check": "identical to sklearn n_jobs=1 predict_proba on 200000 random rows; repeat-deterministic",
+ "timing_interleaved_512x512x30": {"previous_median_s": 5.17, "new_median_s": 2.75, "speedup": 1.88, "note": "measured while the AmTICIS analysis was running in parallel (shared CPU); clean benchmark to be re-run"},
+ "e2e_after_restart": "e2e/v4.spec.ts 5/5 passed"
+}

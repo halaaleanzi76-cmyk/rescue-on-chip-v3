@@ -1,0 +1,18 @@
+{
+ "n": 370,
+ "n_impaired": 208,
+ "auroc_tpai_v2": 0.9996735517568851,
+ "auroc_tpai_v1": 0.9907110636277303,
+ "auroc_delta_arrival": 0.9996735517568851,
+ "diff_v2_minus_darr_ci95": [
+  -0.0003529411764705559,
+  0.0002990738993138451
+ ],
+ "verdict_vs_delta_arrival": "NON-INFERIOR",
+ "diff_v2_minus_v1_ci95": [
+  0.003362133078728363,
+  0.016271281260394867
+ ],
+ "model_sha256": "c6e50c98a10e6973c2276177bc0dd1c5a38db69b0de7ec3a41a7751a0ca1df34",
+ "synthetic": true
+}

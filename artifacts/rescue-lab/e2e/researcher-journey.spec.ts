@@ -45,14 +45,14 @@ test.describe('3D laboratory', () => {
     void consoleErrors;
   });
 
-  test('anonymous save is refused with a clear sign-in message', async ({ page, consoleErrors }) => {
-    await setLang(page, 'ar');
+  test('saving works without an account (public run)', async ({ page, consoleErrors }) => {
+    await setLang(page, 'en');
     await page.goto('/lab');
     await expect(page.getByTestId('button-save')).toBeEnabled();
     await page.getByTestId('button-save').click();
-    await expect(page.getByText('يلزم تسجيل الدخول').first()).toBeVisible();
-    // the expected 401 response is logged by the browser as a failed resource; filter it out
-    consoleErrors.splice(0, consoleErrors.length, ...consoleErrors.filter((e) => !/401/.test(e)));
+    await expect(page.getByText('Experiment saved').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('Sign in required')).toHaveCount(0);
+    void consoleErrors;
   });
 
   test('viewport tools switch colour mode and open the cross-section', async ({ page, consoleErrors }) => {
@@ -78,7 +78,7 @@ test.describe('language', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.getByTestId('button-lang').click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByTestId('link-nav-lab')).toHaveText(/Research Simulation/);
+    await expect(page.getByTestId('link-nav-workspace')).toHaveText(/Research Workspace/);
     await page.evaluate(() => window.localStorage.getItem('roc.lang')).then((v) => expect(v).toBe('en'));
     void consoleErrors;
   });
@@ -148,23 +148,16 @@ test.describe('vascular twin', () => {
   });
 });
 
-test.describe('access control in the browser', () => {
-  test('anonymous visitors are sent to sign-in from private pages', async ({ page, consoleErrors }) => {
+test.describe('no sign-in in this build', () => {
+  test('there is no sign-in link and old account pages lead to the dashboard', async ({ page, consoleErrors }) => {
     await setLang(page, 'ar');
-    for (const path of ['/admin', '/account']) {
+    await page.goto('/');
+    await expect(page.getByTestId('link-signin')).toHaveCount(0);
+    for (const path of ['/login', '/signup', '/admin', '/account', '/forgot-password']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/login$/);
+      await expect(page).toHaveURL(/\/$/);
+      await expect(page.getByTestId('v4-dashboard')).toBeVisible();
     }
-    await expect(page.getByTestId('form-signin')).toBeVisible();
     void consoleErrors;
-  });
-
-  test('a forged email link shows a clear invalid-link message', async ({ page, consoleErrors }) => {
-    await setLang(page, 'en');
-    await page.goto('/?code=forged-code');
-    await expect(page).toHaveURL(/\/auth\/callback/);
-    await expect(page.getByText('This link is invalid or has expired')).toBeVisible();
-    // Supabase answers the forged PKCE code with an error response, which the browser logs.
-    consoleErrors.splice(0, consoleErrors.length, ...consoleErrors.filter((e) => !/40[034]/.test(e)));
   });
 });

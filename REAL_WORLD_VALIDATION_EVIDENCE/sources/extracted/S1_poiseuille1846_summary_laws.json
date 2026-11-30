@@ -1,0 +1,17 @@
+{
+  "source_primary": "Poiseuille JLM (1846) Mem. Savants Etrangers, Acad. Sci. Paris IX:433-544 (public domain)",
+  "source_transcribed_from": "Sutera SP, Skalak R (1993) Annu Rev Fluid Mech 25:1-19, p. 10, doi:10.1146/annurev.fl.25.010193.000245",
+  "redistribution": "Numeric facts only, cited. The review PDF is copyrighted and is not stored in this folder.",
+  "law": "Q = K'' * P * D^4 / L",
+  "units": {"Q": "mg/s of distilled water", "P": "mm Hg", "D": "mm (average diameter)", "L": "mm"},
+  "K2_at_10C": 2495.224,
+  "K2_at_10C_note": "Average over seven experiments (tubes of different diameter), data standardised by Poiseuille to P = 775 mm Hg, L = 25 mm, t = 500 s, T = 10 C.",
+  "K2_temperature_fit": {
+    "form": "K'' = K1 * (1 + A*T + A2*T^2), T in degrees C",
+    "K1": 1836.7,
+    "A": 0.033679,
+    "A2": 0.00022099,
+    "range_C": [0.3, 45],
+    "range_note": "Sutera & Skalak: temperature series 'from a few tenths of a degree C to 45 C' using tubes A, C, D', E, with diameters and bulb volumes corrected for thermal expansion relative to 10 C. This is Poiseuille's own polynomial fit, not raw data."
+  }
+}
