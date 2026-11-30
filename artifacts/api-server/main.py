@@ -136,13 +136,16 @@ def runs(viewer: CurrentUser | None = Depends(optional_user)):
 
 
 @app.post("/api/runs", response_model=SimulationRun, status_code=201, operation_id="createRun")
-def create_run(data: ExperimentInput, user: CurrentUser = Depends(require_role("admin", "researcher"))):
+def create_run(data: ExperimentInput, viewer: CurrentUser | None = Depends(optional_user)):
+    # No sign-in needed: anonymous runs are saved as public runs (owner_id NULL). A signed-in researcher/admin
+    # (API clients only; the web app has no sign-in) still gets a private run.
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "Two calculations are already running. Please try again shortly.")
     try:
         result = simulate(data)
         # Validate the full output before saving it as a scientific record.
-        record = store.save(result, owner_id=user.id)
+        owner = viewer.id if viewer is not None and getattr(viewer, "role", None) in ("admin", "researcher") else None
+        record = store.save(result, owner_id=owner)
         return SimulationRun.model_validate(record)
     finally:
         slots.release()

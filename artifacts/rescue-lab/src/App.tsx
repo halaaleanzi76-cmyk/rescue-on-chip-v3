@@ -15,9 +15,6 @@ import Home from '@/pages/home';
 const V4Dashboard = lazy(() => import('@/pages/v4-dashboard'));
 const Validation = lazy(() => import('@/pages/validation'));
 const Results = lazy(() => import('@/pages/results'));
-const AccountPage = lazy(() => import('@/pages/account'));
-const AdminPage = lazy(() => import('@/pages/admin'));
-import { AuthCallbackPage, ForgotPasswordPage, ResetPasswordPage, SignInPage, SignUpPage } from '@/pages/auth';
 import { Shell } from '@/components/shell';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -56,38 +53,20 @@ function Router() {
         <Route path="/compare" component={Compare} />
         <Route path="/runs" component={Runs} />
         <Route path="/model" component={Model} />
-        <Route path="/login" component={SignInPage} />
-        <Route path="/signup" component={SignUpPage} />
-        <Route path="/forgot-password" component={ForgotPasswordPage} />
-        <Route path="/reset-password" component={ResetPasswordPage} />
-        <Route path="/auth/callback" component={AuthCallbackPage} />
-        <Route path="/account" component={AccountPage} />
-        <Route path="/admin" component={AdminPage} />
+        {/* No sign-in in this build: old account links go to the dashboard */}
+        <Route path="/login"><Redirect to="/" replace /></Route>
+        <Route path="/signup"><Redirect to="/" replace /></Route>
+        <Route path="/forgot-password"><Redirect to="/" replace /></Route>
+        <Route path="/reset-password"><Redirect to="/" replace /></Route>
+        <Route path="/auth/callback"><Redirect to="/" replace /></Route>
+        <Route path="/account"><Redirect to="/" replace /></Route>
+        <Route path="/admin"><Redirect to="/" replace /></Route>
         <Route component={NotFound} />
       </Switch>
       </Suspense>
     </RoutedErrorBoundary>
     </Shell>
   );
-}
-
-/**
- * Email-link safety net. If Supabase falls back to the Site URL (redirect not allow-listed),
- * the PKCE ?code= lands on an arbitrary page: forward it to the callback. A recovery session
- * (PASSWORD_RECOVERY) always ends on the reset form, wherever the link landed.
- */
-function AuthRedirects() {
-  const [location, setLocation] = useLocation();
-  const { recovery } = useAuth();
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('code') && location !== '/auth/callback') {
-      setLocation(`/auth/callback${window.location.search}`, { replace: true });
-    } else if (recovery && location !== '/reset-password' && location !== '/auth/callback') {
-      setLocation('/reset-password', { replace: true });
-    }
-  }, [location, recovery, setLocation]);
-  return null;
 }
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
@@ -125,7 +104,6 @@ function App() {
         <AuthProvider>
           <TooltipProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-              <AuthRedirects />
               <Router />
             </WouterRouter>
             <MutationErrorBridge />

@@ -103,6 +103,6 @@ export const v4 = defineMessages({
   'v7.second': '+ المنظر الثاني (V7)', 'v7.secondSet': 'المنظر الثاني: {n}', 'v7.clear': 'إزالة',
   'inbox.title': 'الوارد من أرشيف المستشفى (PACS)', 'inbox.listening': 'مستقبِل DICOM يعمل',
   'inbox.off': 'مستقبِل DICOM متوقف', 'inbox.empty': 'لم تصل أي دراسة بعد. الدراسات المرسلة من سيرفر المستشفى تظهر هنا وتُفتح تلقائيًا.',
-  'inbox.analyzing': 'جارٍ التحليل…', 'inbox.failed': 'تعذّر التحليل', 'inbox.views': '{n} تصوير',
+  'inbox.analyzing': 'جارٍ التحليل…', 'inbox.failed': 'تعذّر التحليل', 'inbox.views': 'التصويرات: {n}',
   'v7.secondHint': 'اختياري: أضف المنظر الآخر للحقنة نفسها (اختر هذا الملف أولًا، ثم ارفع التصوير الأساسي بعد تحديد منظره).',
 });

@@ -1,11 +1,10 @@
 import { type ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useHealthCheck, getHealthCheckQueryKey, useGetSummary } from '@workspace/api-client-react';
-import { Home, Network, FlaskConical, ShieldCheck as Shield, BarChart3, History, Sigma, Languages, LogIn, Moon, Sun, UserRound, ShieldCheck } from 'lucide-react';
+import { Home, FlaskConical, Languages, Moon, Sun } from 'lucide-react';
 import { Logo as BrandLogo } from '@/components/brand';
 import { cn } from '@/lib/utils';
 import { useI18n, type MessageKey } from '@/lib/i18n';
-import { apiJson, useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 
 const NAV: { href: string; label: MessageKey; icon: typeof Home; id: string; match?: string[] }[] = [
@@ -16,13 +15,7 @@ const NAV: { href: string; label: MessageKey; icon: typeof Home; id: string; mat
 
 function LanguageSwitch() {
   const { lang, setLang, t } = useI18n();
-  const { session, refreshProfile } = useAuth();
-  const toggle = () => {
-    const next = lang === 'ar' ? 'en' : 'ar';
-    setLang(next);
-    // Signed-in users keep the choice on their account (applies on other devices too).
-    if (session) apiJson('/api/me', { method: 'PATCH', body: JSON.stringify({ locale: next }) }).then(refreshProfile).catch(() => {});
-  };
+  const toggle = () => setLang(lang === 'ar' ? 'en' : 'ar');
   return (
     <button type="button" onClick={toggle} data-testid="button-lang"
       className="flex items-center gap-1.5 text-[12px] px-2 py-1 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent"
@@ -41,31 +34,6 @@ function ThemeSwitch() {
       className="flex items-center justify-center h-8 w-8 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent">
       {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
-  );
-}
-
-function AccountMenu() {
-  const { t } = useI18n();
-  const { ready, session, profile } = useAuth();
-  if (!ready) return null;
-  if (!session) {
-    return (
-      <Link href="/login" data-testid="link-signin" className="flex items-center gap-1.5 text-[12px] px-2.5 py-1 rounded-md border border-sidebar-border hover:bg-sidebar-accent">
-        <LogIn className="h-4 w-4" />{t('auth.signIn')}
-      </Link>
-    );
-  }
-  return (
-    <div className="flex items-center gap-1">
-      {profile?.role === 'admin' && (
-        <Link href="/admin" data-testid="link-admin" className="flex items-center gap-1.5 text-[12px] px-2 py-1 rounded-md hover:bg-sidebar-accent">
-          <ShieldCheck className="h-4 w-4 text-[#e8b04a]" />{t('nav.admin')}
-        </Link>
-      )}
-      <Link href="/account" data-testid="link-account" className="flex items-center gap-1.5 text-[12px] px-2 py-1 rounded-md hover:bg-sidebar-accent max-w-[180px]">
-        <UserRound className="h-4 w-4 shrink-0" /><span className="truncate" dir="ltr">{profile?.display_name || session.user.email}</span>
-      </Link>
-    </div>
   );
 }
 
@@ -131,7 +99,6 @@ export function Shell({ children }: { children: ReactNode }) {
             <Health />
             <ThemeSwitch />
             <LanguageSwitch />
-            <AccountMenu />
           </div>
         </div>
       </header>

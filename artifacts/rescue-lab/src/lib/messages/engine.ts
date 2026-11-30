@@ -7,11 +7,11 @@
 const EXACT: Record<string, string> = {
   // simulation engine assumptions
   'Proposal §§5–9 specifies experimental design and provisional ≤5% pressure/carryover targets, but contains no calibrated equations or measured datasets.':
-    'الأقسام 5–9 من المقترح تحدد تصميم التجربة والأهداف المبدئية (≤5% للضغط والبقايا)، لكنها ما تحتوي معادلات معايَرة ولا بيانات مقاسة.',
+    'الأقسام 5–9 من المقترح تحدد تصميم التجربة والأهداف المبدئية (≤5% للضغط والبقايا)، لكنها لا تحتوي معادلات معايَرة ولا بيانات مقاسة.',
   'Hagen–Poiseuille flow: straight rigid circular, identical parallel channels; incompressible Newtonian fluid, no-slip laminar flow. Not an RBC/capillary or thrombotic model.':
     'جريان هاغن–بوازوي: قنوات متوازية متطابقة، دائرية مستقيمة صلبة، وسائل نيوتوني غير قابل للانضغاط، وجريان طبقي بدون انزلاق عند الجدار. ليس نموذجًا لكريات الدم الحمراء أو الشعيرات أو التخثر.',
   'Pressure transients are user-prescribed exponential RC relaxations, not a solved manifold geometry or measured controller performance. Equalization attenuates offset by exp(−wait/τ); a comparator may be equally good or better.':
-    'تغيّرات الضغط العابرة استرخاءات أُسّية من نوع RC يحددها المستخدم، وليست حلًا لهندسة المُوزِّع ولا أداءً مقاسًا لوحدة التحكم. معادلة الضغط تخفّض الفرق بالعامل exp(−wait/τ)، وطريقة المقارنة ممكن تكون مساوية أو أفضل.',
+    'تغيّرات الضغط العابرة استرخاءات أُسّية من نوع RC يحددها المستخدم، وليست حلًا لهندسة المُوزِّع ولا أداءً مقاسًا لوحدة التحكم. معادلة الضغط تخفّض الفرق بالعامل exp(−wait/τ)، وقد تكون طريقة المقارنة مساوية أو أفضل.',
   'Washout is a perfectly mixed dead-volume model: dC_old/dt = −Q_positive C_old/V_dead. Viscosity is linearly mixed. Backflow is flagged but reverse-flow composition is not resolved.':
     'الغسل منمذج كحجم ميت مختلط بالكامل: dC_old/dt = −Q_positive C_old/V_dead. اللزوجة تُخلط خطيًا. يُرصد التدفق العكسي، لكن تركيب السائل المعكوس غير محسوب.',
   '2×2 arms are independent virtual chips with seeded lognormal radius variation only. Student-t intervals quantify assumed simulation variability, not biological evidence, statistical power or mixed-effects batch analysis.':
@@ -19,7 +19,7 @@ const EXACT: Record<string, string> = {
   'Injury is user-assumed radius narrowing, loss of open channels and a prescribed permeability multiplier. No injury induction, cell viability, BBB damage or clinical response is predicted.':
     'الإصابة تضيّق في نصف القطر يفترضه المستخدم، وفقدان لقنوات مفتوحة، ومضاعف نفاذية محدد. لا يتنبأ النموذج بإحداث إصابة ولا بحيوية الخلايا ولا بتضرر الحاجز الدموي الدماغي ولا باستجابة سريرية.',
   'Rescue is an optional assumed reversal of geometry (0–1), not therapeutic efficacy. Permeability is held unchanged by rescue; barrier preservation cannot be inferred.':
-    'الإنقاذ عكسٌ اختياري مفترض للهندسة (0–1)، وليس فعالية علاجية. النفاذية ما تتغير بالإنقاذ، فما يمكن استنتاج الحفاظ على الحاجز.',
+    'الإنقاذ عكسٌ اختياري مفترض للهندسة (0–1)، وليس فعالية علاجية. النفاذية لا تتغير بالإنقاذ، فلا يمكن استنتاج الحفاظ على الحاجز.',
   'Barrier traces solve two well-mixed compartments with continuous donor supply and prescribed permeability, common reference geometry/flow. They do not correct real assay data for pressure, filtration, binding or photobleaching.':
     'منحنيات الحاجز تحل حيّزين مختلطين بالكامل مع تزويد مستمر من المانح ونفاذية محددة، بهندسة وتدفق مرجعيين مشتركين. ولا تصحح بيانات اختبار حقيقية للضغط أو الترشيح أو الارتباط أو الابيضاض الضوئي.',
   "Pressure targets are checked on one deterministic nominal switch per topology, not the proposal's ≥95% of experimentally successful switches. Carryover is assessed at the configured run end; flush volume is reported.":
@@ -28,13 +28,13 @@ const EXACT: Record<string, string> = {
     'كل القيم الافتراضية، ما عدا أهداف المقترح والقيمة التوضيحية (ست رقائق لكل ذراع)، افتراضات هندسية تحتاج معايرة معملية. ليست للتشخيص ولا للتوصيل بمريض ولا للعلاج.',
   // engine warnings
   'Rescue benefit is imposed by your geometric reversal input; it is not an efficacy prediction. Barrier outcome is not established.':
-    'فائدة الإنقاذ مفروضة من مدخل العكس الهندسي اللي حددته، وليست تنبؤًا بالفعالية. ونتيجة الحاجز غير مثبتة.',
+    'فائدة الإنقاذ مفروضة من مدخل العكس الهندسي الذي حددته، وليست تنبؤًا بالفعالية. ونتيجة الحاجز غير مثبتة.',
   'Zero radius variability produces zero-width synthetic intervals, not certainty about experiments.':
     'تباين نصف القطر الصفري يعطي فترات اصطناعية بعرض صفر، وهذا ليس يقينًا عن التجارب.',
   'At least one topology has not reached 5% carryover by the configured run end.':
     'طريقة واحدة على الأقل ما وصلت إلى 5% بقايا عند نهاية التشغيل المحددة.',
   'Backflow detected: washout estimates exclude reverse transport and are not valid for experimental interpretation.':
-    'رُصد تدفق عكسي: تقديرات الغسل ما تشمل الانتقال العكسي، وما تصلح للتفسير التجريبي.',
+    'رُصد تدفق عكسي: تقديرات الغسل لا تشمل الانتقال العكسي، ولا تصلح للتفسير التجريبي.',
   'Reynolds number ≥1. Check low-Re modeling assumptions and entrance effects.':
     'عدد رينولدز ≥1. راجع افتراضات النمذجة عند Re المنخفض وتأثيرات المدخل.',
   // visualization notes
@@ -49,7 +49,7 @@ const EXACT: Record<string, string> = {
   "Signed shear = 4 μ_mix ū/r. μ_mix is reconstructed from the engine's old-fluid fraction and the configured reference/altered viscosities.":
     'إجهاد القص بالإشارة = 4 μ_mix ū/r. وتُعاد بناء μ_mix من نسبة السائل القديم في المحرك ومن اللزوجتين المرجعية والمعدّلة المحددتين.',
   'Displacement is the SciPy trapezoidal integral of recorded signed mean velocity in mm. Passive pathline indicators may use displacement × 2(1−ρ²), modulo L, to re-inject visual tracers at boundaries.':
-    'الإزاحة تكامل شبه منحرف من SciPy لمتوسط السرعة المسجّل بالإشارة، بوحدة mm. مؤشرات المسار السلبية ممكن تستخدم الإزاحة × 2(1−ρ²) بباقي القسمة على L لإعادة إدخال المتتبعات البصرية عند الحدود.',
+    'الإزاحة تكامل شبه منحرف من SciPy لمتوسط السرعة المسجّل بالإشارة، بوحدة mm. يمكن لمؤشرات المسار السلبية أن تستخدم الإزاحة × 2(1−ρ²) بباقي القسمة على L لإعادة إدخال المتتبعات البصرية عند الحدود.',
   'Particle count, size and axial spacing are illustrative; particles are neither red blood cells nor a measured concentration. Do not infer cell mechanics, collisions, transport through fittings, or biological rescue.':
     'عدد الجسيمات وحجمها والمسافة المحورية بينها توضيحية، والجسيمات ليست كريات دم حمراء ولا تركيزًا مقاسًا. لا تستنتج منها ميكانيكا الخلايا ولا التصادمات ولا الانتقال عبر الوصلات ولا إنقاذًا بيولوجيًا.',
   'Playback interpolates recorded numerical samples. Valve discontinuities have finite temporal sampling. The quasi-steady reconstruction is an assumption, especially near switching or reverse flow.':
@@ -63,7 +63,7 @@ const EXACT: Record<string, string> = {
   // vascular solver
   'Idealized cerebral microvascular perfusion unit': 'وحدة تروية دماغية دقيقة مثالية',
   'The proposal identifies a cerebral neurovascular research scope but supplies no vascular imaging or segment measurements. This graph is an idealized, configurable topology for solver verification only. Its coordinates and class radii are illustrative numerical inputs, not measured human anatomy.':
-    'المقترح يحدد نطاق بحث عصبي وعائي دماغي، لكنه ما يوفّر تصويرًا وعائيًا ولا قياسات للمقاطع. هذي الشبكة بنية مثالية قابلة للضبط للتحقق من الحلّال فقط، وإحداثياتها وأنصاف أقطار فئاتها مدخلات عددية توضيحية، وليست تشريحًا بشريًا مقاسًا.',
+    'المقترح يحدد نطاق بحث عصبي وعائي دماغي، لكنه لا يوفّر تصويرًا وعائيًا ولا قياسات للمقاطع. هذه الشبكة بنية مثالية قابلة للضبط للتحقق من الحلّال فقط، وإحداثياتها وأنصاف أقطار فئاتها مدخلات عددية توضيحية، وليست تشريحًا بشريًا مقاسًا.',
   'Fixed-pressure mode holds both boundary pressures; total flow is calculated and can change with resistance.':
     'نمط الضغط الثابت يثبّت ضغطي الحدّين، والتدفق الكلي يُحسب ويتغير مع المقاومة.',
   'Fixed-inlet-flow mode holds inlet flow and outlet pressure; the inlet pressure is solved and can change with resistance.':
@@ -71,7 +71,7 @@ const EXACT: Record<string, string> = {
   'The model uses rigid cylindrical segments, steady laminar Newtonian flow, Poiseuille resistance and junction mass conservation.':
     'النموذج يستخدم مقاطع أسطوانية صلبة، وجريانًا طبقيًا نيوتونيًا مستقرًا، ومقاومة بوازوي، وحفظ الكتلة عند التفرعات.',
   'This reduced-order graph is not CFD, a blood-cell transport model, or a calibrated physiological prediction.':
-    'هذي الشبكة المختزلة ليست CFD ولا نموذجًا لانتقال خلايا الدم ولا تنبؤًا فسيولوجيًا معايَرًا.',
+    'هذه الشبكة المختزلة ليست CFD ولا نموذجًا لانتقال خلايا الدم ولا تنبؤًا فسيولوجيًا معايَرًا.',
   'The default geometry is an illustrative engineering fixture, not a measured or patient-specific cerebral vascular anatomy.':
     'الهندسة الافتراضية نموذج هندسي توضيحي، وليست تشريحًا وعائيًا دماغيًا مقاسًا أو خاصًا بمريض.',
   'Listed segments are modeled as zero-conductance blocked edges; disconnected underdetermined components are rejected.':
@@ -91,17 +91,17 @@ const EXACT: Record<string, string> = {
   'The endpoint is a confirmatory assay hit label at 2 uM, not safety, efficacy, clinical outcome, or dose-response.':
     'نقطة القياس تصنيف «فعّال» في اختبار تأكيدي عند 2 µM، وليست أمانًا ولا فعالية ولا نتيجة سريرية ولا علاقة جرعة-استجابة.',
   'PubChem metadata does not state a dataset license; verify source-specific rights before redistribution or commercial use.':
-    'بيانات PubChem الوصفية ما تذكر ترخيصًا لمجموعة البيانات، فتحقّق من حقوق المصدر قبل إعادة التوزيع أو الاستخدام التجاري.',
+    'بيانات PubChem الوصفية لا تذكر ترخيصًا لمجموعة البيانات، فتحقّق من حقوق المصدر قبل إعادة التوزيع أو الاستخدام التجاري.',
   'No calibrated or validated vascular prediction is available. A similarity-qualified model score is a non-actionable exploratory ranking signal only. Never map it into fluid-mechanics parameters.':
     'لا يتوفر أي تنبؤ وعائي معايَر أو مُتحقَّق منه. درجة النموذج المشروطة بالتشابه مجرد إشارة ترتيب استكشافية لا يُبنى عليها قرار، ولا تُحوَّل أبدًا إلى معاملات ميكانيكا الموائع.',
   'These are calculated 2D RDKit descriptors, not experimentally measured properties or biological responses.':
-    'هذي واصفات RDKit ثنائية الأبعاد محسوبة، وليست خصائص مقاسة تجريبيًا ولا استجابات بيولوجية.',
+    'هذه واصفات RDKit ثنائية الأبعاد محسوبة، وليست خصائص مقاسة تجريبيًا ولا استجابات بيولوجية.',
   'Exploratory score computed, but a reliable vascular prediction is unavailable: this candidate model failed calibration/validation gates and applies only to a selected historical primary-screen hit set.':
-    'حُسبت درجة استكشافية، لكن لا يتوفر تنبؤ وعائي موثوق: هذا النموذج المرشّح ما نجح في بوابات المعايرة والتحقق، ولا ينطبق إلا على مجموعة مختارة من نتائج فحص أولي تاريخي.',
+    'حُسبت درجة استكشافية، لكن لا يتوفر تنبؤ وعائي موثوق: هذا النموذج المرشّح لم ينجح في بوابات المعايرة والتحقق، ولا ينطبق إلا على مجموعة مختارة من نتائج فحص أولي تاريخي.',
   'Prediction unavailable or unreliable — outside validated model applicability domain.':
     'التنبؤ غير متاح أو غير موثوق، لأن المدخل خارج نطاق صلاحية النموذج المُتحقَّق منه.',
   'None. Compound scores never alter pressure, flow, viscosity or permeability.':
-    'لا يوجد. درجات المركّبات ما تغيّر أبدًا الضغط أو التدفق أو اللزوجة أو النفاذية.',
+    'لا يوجد. درجات المركّبات لا تغيّر أبدًا الضغط أو التدفق أو اللزوجة أو النفاذية.',
   'One computed gas-phase-style conformer, centered for display. It is not an experimental structure, solvated ensemble, protein-bound pose, or prediction of biological activity. Force-field energy is a model value, not a measurement or comparable cross-compound metric.':
     'بنية فراغية واحدة محسوبة بأسلوب الطور الغازي ومتمركزة للعرض. ليست بنية تجريبية ولا مجموعة بنى في مذيب ولا وضعية ارتباط ببروتين ولا تنبؤًا بنشاط بيولوجي. وطاقة مجال القوة قيمة نموذج، وليست قياسًا ولا مقياسًا للمقارنة بين المركّبات.',
   random_forest: 'الغابة العشوائية (random forest)',
@@ -113,7 +113,7 @@ const EXACT: Record<string, string> = {
 /** Sentences that embed computed numbers. */
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Planned barrier criterion only: injury-matched reference permeability × \(1 \+ ([^)]+)\) = (\S+) µm\/s\. This user-selected margin is reported for experimental planning, not evaluated as a biological rescue outcome\.$/,
-    (m) => `معيار الحاجز المخطط فقط: النفاذية المرجعية للحالة المصابة × (1 + ${m[1]}) = ${m[2]} µm/s. هذا الهامش اللي اختاره المستخدم يُذكر للتخطيط التجريبي، ولا يُقيَّم كنتيجة إنقاذ بيولوجي.`],
+    (m) => `معيار الحاجز المخطط فقط: النفاذية المرجعية للحالة المصابة × (1 + ${m[1]}) = ${m[2]} µm/s. هذا الهامش الذي اختاره المستخدم يُذكر للتخطيط التجريبي، ولا يُقيَّم كنتيجة إنقاذ بيولوجي.`],
 ];
 
 export function translateEngineText(text: string, lang: 'ar' | 'en'): { text: string; translated: boolean } {
