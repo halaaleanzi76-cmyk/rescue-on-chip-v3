@@ -13,6 +13,9 @@ cathlab.py (CATHLAB_01) --C-STORE--> Orthanc (HOSPITAL_PACS :4243, web :8043)
 ```
 
 ## Run
+One click (Windows, project root): **Start-Hospital-Demo.bat** (platform + PACS + hospital server page), **Start-Platform.bat** (platform only), **Stop-All.bat** (stops everything).
+
+Or by hand:
 1. Install Orthanc once (default folder `C:\Program Files\Orthanc Server`).
 2. `.venv\Scripts\python.exe demo\hospital_sim\make_studies.py --real 0065_T0` (the real run needs the local AmTICIS archive; omit `--real` for synthetic only).
 3. `.venv\Scripts\python.exe demo\hospital_sim\run_demo.py` (starts the platform if needed, Orthanc on its own ports with an empty archive, the hospital server page, and opens the platform and the hospital server page). Add `--keep-archive` to keep earlier studies.
