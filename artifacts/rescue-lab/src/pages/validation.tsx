@@ -79,6 +79,17 @@ export function EmpiricalSection({ b }: { b?: Empirical }) {
               </div>
               <div className="mt-1 text-xs text-[#3B5268]" dir="ltr">{st.citation} · <a className="text-[#087F8C] hover:underline" href={`https://doi.org/${st.doi}`} target="_blank" rel="noreferrer">doi:{st.doi}</a></div>
               <div className="mt-0.5 text-[11px] text-muted-foreground">{t('val.Bprotocol', { p: st.protocol })}</div>
+              {st.verdict === 'PASS' && (() => {
+                const all = st.tests.flatMap((x) => x.errors_rel.map(Math.abs));
+                const raw = (st.tests.find((x) => x.compared === 'raw_points')?.errors_rel ?? []).map(Math.abs);
+                const u = Math.min(...st.tests.map((x) => x.tolerance_rel ?? Infinity));
+                return (
+                  <p className="mt-2 text-xs font-medium text-[#087F8C]" data-testid={`text-independent-${st.id}`}>
+                    {t(raw.length ? 'val.BindependentRaw' : 'val.Bindependent', {
+                      max: pct(Math.max(...all), false), lo: pct(Math.min(...raw), false), hi: pct(Math.max(...raw), false), u: pct(u, false) })}
+                  </p>
+                );
+              })()}
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-xs min-w-[720px]">
                   <thead><tr className="text-muted-foreground border-b">
@@ -106,18 +117,18 @@ export function EmpiricalSection({ b }: { b?: Empirical }) {
                 <p className="mt-3 text-xs text-[#10243A]" data-testid={`text-cause-${st.id}`}>{t('val.Bcause', {
                   sq: fc.fRe_square_duct?.toFixed(1) ?? '?', circ: fc.fRe_circle, ref: sysErr(fc.reference_rectangular_series.systems) })}</p>
               )}
-              {(b.posthoc ?? []).filter((ph) => ph.study === st.id).map((ph) => (
-                <div key={ph.id} className="mt-3 rounded-lg border border-dashed border-[#5B6F84]/50 p-3 text-xs text-[#10243A]" data-testid={`posthoc-${ph.id}`}>
-                  <span className="font-semibold">{t('val.BposthocTitle', { id: ph.id })} </span>
-                  <span className="font-num" dir="ltr">{sysErr(ph.systems)}</span>{' · '}
-                  <Verdict v={ph.verdict} />
-                  <p className="mt-1 text-[#3B5268]">{t(ph.verdict === 'PASS' ? 'val.BposthocPass' : 'val.BposthocFail')}</p>
-                </div>
-              ))}
             </div>
           );
         })}
       </div>
+      {(b.posthoc ?? []).map((ph) => (
+        <div key={ph.id} className="mt-5 rounded-xl border-2 border-dashed border-[#5B6F84]/60 p-4 text-xs text-[#10243A]" data-testid={`posthoc-${ph.id}`}>
+          <div className="text-sm font-semibold">{t('val.BengTitle')}</div>
+          <p className="mt-1">{t(ph.verdict === 'PASS' ? 'val.BengBody' : 'val.BengBodyFail', { id: ph.id, study: ph.study })}{' '}
+            <span className="font-num" dir="ltr">{sysErr(ph.systems)}</span></p>
+          <p className="mt-2 font-medium" data-testid={`text-why-not-${ph.id}`}>{t('val.BengWhy', { study: ph.study, p: b.passed ?? 0, n: b.total ?? 0 })}</p>
+        </div>
+      ))}
       {v && <p className="mt-4 text-xs text-[#3B5268]">{t('val.Bverif', { p: v.passed, n: v.total, w: v.worst_rel_error.toExponential(1) })}</p>}
       {b.integrity && (b.integrity.ok
         ? <p className="mt-1 text-[11px] text-muted-foreground">{t('val.BintegrityOk', { n: b.integrity.checked })}</p>
