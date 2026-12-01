@@ -1,9 +1,9 @@
-# Arabic strings to review (branch `v4/evidence-and-engine`)
+# Arabic strings to review (v4 evidence-and-engine work)
 
-Every Arabic string that is new or changed on this branch compared with `main`, generated from the message files.
+Every Arabic string that is new or changed on this branch compared with `origin/main` (6b6b844, before this work), generated from the message files.
 The Arabic was written during this change and has not been read by a native speaker. Placeholders in braces, such as `{n}`, are filled in at run time and must stay unchanged.
 
-Total: 65 strings.
+Total: 68 strings.
 
 ## Scientific Validation page (/validation)
 
@@ -40,6 +40,9 @@ Total: 65 strings.
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.BintegrityOk` | new | Read from the evidence files on the server; all {n} match their recorded SHA-256 checksums. | قُرئت من ملفات الأدلة على الخادم، وتطابق جميعها ({n}) بصمات SHA-256 المسجّلة. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.BintegrityBad` | new | Warning: these evidence files do not match their recorded checksums: {f}. Category B is marked FAIL until this is resolved. | تحذير: ملفات الأدلة التالية لا تطابق بصماتها المسجّلة: {f}. وتُعدّ الفئة B فاشلة إلى أن يُعالَج ذلك. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.Binconsistent` | new | Warning: a verdict stored in the evidence files disagrees with its own numbers. Category B is marked FAIL. | تحذير: حكمٌ مخزَّن في ملفات الأدلة يخالف أرقامه نفسها، وتُعدّ الفئة B فاشلة. |
+| artifacts/rescue-lab/src/lib/messages/site.ts · `val.baselineEnv` | new | Engine-regression baseline produced with {base}. This server runs {now}. | أُنتج خط الأساس لفحص انحدار المحرك باستخدام {base}. ويعمل هذا الخادم على {now}. |
+| artifacts/rescue-lab/src/lib/messages/site.ts · `val.baselineEnvMatch` | new | Python, library versions and platform match. | إصدار بايثون وإصدارات المكتبات والمنصة متطابقة. |
+| artifacts/rescue-lab/src/lib/messages/site.ts · `val.baselineEnvMismatch` | new | Mismatch in {k}: the regression check compares across different environments, so a failure there may come from the environment rather than the code. | عدم تطابق في {k}: يقارن فحص الانحدار بين بيئات مختلفة، فقد يعود الإخفاق فيه إلى البيئة لا إلى الشيفرة. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.Bindependent` | new | This is the independent evidence: every error is at most {max}, against a pre-registered limit of {u}, with no fitted parameter. | هذا هو الدليل المستقل: لا يتجاوز أي خطأ {max}، مقابل حدّ مسجّل مسبقًا قدره {u}، ودون أي معامل مُعايَر. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.BindependentRaw` | new | This is the independent evidence: the raw tube-A points are off by {lo}–{hi}, and the largest error in any of the three tests is {max}, against a pre-registered limit of {u}, with no fitted parameter. | هذا هو الدليل المستقل: يتراوح خطأ القياسات الخام للأنبوب A بين {lo} و{hi}، وأكبر خطأ في الاختبارات الثلاثة {max}، مقابل حدّ مسجّل مسبقًا قدره {u}، ودون أي معامل مُعايَر. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.BengTitle` | new | Engine improvement, not validation evidence | تحسين في المحرك، وليس دليل تحقق |
