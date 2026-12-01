@@ -59,7 +59,21 @@ The test set is 157 compounds with **10 actives**, and the split is the same bef
 | Reliability gate | **FAILING** (not eligible) | **FAILING**, decision text verbatim identical | UNCHANGED (as required) |
 | Training wall time (temp dir) | 16 s | 33 s | REGRESSED (one more candidate model, plus the bootstrap) |
 
-Precision@k shares compounds tied at the cut-off evenly, so the value never depends on input order. Every existing metric key is kept. The stored model artefact in `research/models/` was **not** retrained: the running app still serves the random-forest model until someone retrains it on purpose.
+Precision@k shares compounds tied at the cut-off evenly, so the value never depends on input order. Every existing metric key is kept.
+
+### 3a. Stored model (final pass, Task A)
+
+The model was retrained through `research.training.train_model()`, the function the app's training job calls, and stored in `research/models/`. It ran with `force_refresh=False`, so it trained on the pinned, hash-verified snapshot (SHA-256 `ab191dcc…`) that every benchmark here used, not on a fresh download.
+
+| Item | Result |
+|---|---|
+| Algorithm selected by the existing rule | **extra_trees** (`ExtraTreesClassifier`): development scaffold-CV mean fold PR-AUC 0.140 vs RF 0.121 and LR 0.112. This is the same choice Task 3 measured, so there was nothing to investigate |
+| Stored as | `e-selectin-aid1288-ab191dcc46-scaffold-f2437156` (model SHA-256 `97de2457…`); the previous random-forest model `…-d25e8ff0` is kept for provenance |
+| Loaded by `research.service` | the newest hash-verified manifest, i.e. the extra-trees model |
+| Test metrics | identical, key by key, to the table above (`benchmarks/v4_after.json`): PR-AUC 0.427 [0.116, 0.733] · ROC-AUC 0.709 [0.470, 0.909] · precision@5/10/20 0.80 [0.20, 1.00] / 0.40 [0.10, 0.80] / 0.20 [0.05, 0.40] · enrichment@5/10/20 12.6× [2.9, 20.9] / 6.3× [1.4, 11.4] / 3.1× [0.9, 5.9] · Brier 0.0610 [0.039, 0.087] (prevalence baseline 0.0598) |
+| Reliability gate | **FAILED**, wording identical to before |
+
+**Limitation:** no route in the running site serves this model. The `/api/ai/*` research endpoints were removed in the earlier "platform-only" release (`/api/ai/overview` returns 404), and no page calls `research.service`. Retraining therefore changes what is stored and what the service would load, but nothing a user can reach in the current site.
 
 ## 4. Paired test: random forest vs extra trees, 40 scaffold folds (Task 3)
 
@@ -111,12 +125,25 @@ One finding came out of this work. The series-convergence check, with its 10⁻�
 | `run_S2_buker2026.py`, re-run **unchanged** | M1 +42.9 / +41.3 % (En 3.58 / 3.66), M2 −11.9 / −12.9 % (En 1.28 / 1.52): **FAIL** | **Identical**: largest relative change 9.6 × 10⁻¹⁴ (library versions); **FAIL** |
 | Why the unchanged script cannot change | — | It enters the square channel through a circular radius (M1, M2) by design. The new engine option is never called. The pre-registered protocol and tolerances were not touched |
 | S2-R: the same data and the same En ≤ 1 rule through the engine's rectangular path (`run_S2R_posthoc_rect_engine.py`) | — | MIC −0.23 % (En 0.02), Cetoni −1.35 % (En 0.15): within tolerance. **Post-hoc and not pre-registered.** The outcome was known in advance, because the engine uses the same series as S2's reference (they differ by 1.2 × 10⁻¹⁰). It shows the engine can now express the geometry. It is **not** independent evidence |
-| S2 verdict on the page | (not shown) | **FAIL** (pre-registered), with S2-R listed beneath it as post-hoc |
+| S2 verdict on the page | (not shown) | **FAIL** (pre-registered), with its model-form cause. S2-R is shown in a separate block titled "Engine improvement, not validation evidence", with no verdict badge |
 | Category B | NOT_POSSIBLE | **FAIL, 1/2**. Post-hoc runs never count toward B |
 
 The pre-registered S2 outputs were left exactly as committed (all checksums verify). The re-run copy is in `benchmarks/S2_rerun_v4/`. S2-R's output checksum was appended to `outputs/SHA256SUMS.txt`, and a dated addendum was added to the evidence README.
 
 ---
+
+### 7a. Presentation decision for S2-R (final pass, Task B)
+
+**Decision:** the rectangular cross-section is an engine improvement, not validation evidence. Category B stays at **1 of 2**.
+
+**Reasoning.** Validation evidence must be able to fail independently of the model. S2's "exact rectangular formula agrees with the data" was independent of the engine only while the engine did not contain that formula. S2-R now computes the engine's resistance with the same function S2 used as its reference (they agree to 1.2 × 10⁻¹⁰), so the agreement was guaranteed before the run. In addition, S2-R was written after S2 failed (it is not pre-registered), and its outcome was known in advance. Counting it would turn a documented failure into a pass by moving the reference into the model.
+
+What the page shows, in English and Arabic, inside the existing category-B section:
+- **S1 PASS**, marked as the independent evidence. The raw tube-A points are off by 0.23–0.28 %, and the largest error in any S1 test is 0.81 %, against the pre-registered 5.83 %.
+- **S2 FAIL**, with its cause: a model-form limitation, because a circular-tube formula cannot represent a square duct (fRe 56.9 vs 64), not a numerical bug.
+- Below both, separated and labelled **"Engine improvement, not validation evidence"**: the rectangular option was added, and S2-R gives MIC −0.23 % (En 0.02) and Cetoni −1.35 % (En 0.15). It states that this does not count because the reference is the same formula, the run was not pre-registered, and it does not contribute to category B.
+
+Every number on the page is computed from the evidence files at run time. The pre-registered S2 outputs are unchanged, and their checksums verify.
 
 ## 8. Summary
 
@@ -137,7 +164,7 @@ The pre-registered S2 outputs were left exactly as committed (all checksums veri
 - At the F1-optimal threshold, recall fell from 0.60 to 0.40 (6 → 4 of 10 actives found). This is a threshold trade-off on 10 actives, and the intervals overlap.
 - The paired result is weaker than the brief stated (p = 0.020 vs 0.010; +0.023 vs +0.025), and its independence assumption is violated.
 - S2-R shows that the engine can represent the channel. It is not new independent evidence, and it does not change any verdict. A genuinely blind test of the rectangular path needs a second rectangular-channel dataset.
-- The stored model artefact was not retrained, so the app still serves random forest.
+- The stored model is now extra trees, but no route in the current site serves any model (the research endpoints were removed earlier), so Tasks 3 and A have no user-visible effect.
 - The Arabic for new strings was written for this change and should be read by a native speaker.
 - `research.test_ranking_metrics` takes about 40 s (four bootstrap runs of 2000).
 

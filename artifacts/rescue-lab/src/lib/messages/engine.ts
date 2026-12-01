@@ -113,8 +113,10 @@ const EXACT: Record<string, string> = {
   'One computed gas-phase-style conformer, centered for display. It is not an experimental structure, solvated ensemble, protein-bound pose, or prediction of biological activity. Force-field energy is a model value, not a measurement or comparable cross-compound metric.':
     'بنية فراغية واحدة محسوبة بأسلوب الطور الغازي ومتمركزة للعرض. ليست بنية تجريبية ولا مجموعة بنى في مذيب ولا وضعية ارتباط ببروتين ولا تنبؤًا بنشاط بيولوجي. وطاقة مجال القوة قيمة نموذج، وليست قياسًا ولا مقياسًا للمقارنة بين المركّبات.',
   random_forest: 'الغابة العشوائية (random forest)',
+  extra_trees: 'الأشجار العشوائية القصوى (extra trees)',
   regularized_logistic_regression: 'الانحدار اللوجستي المنتظَم (regularized logistic regression)',
   'random forest': 'الغابة العشوائية (random forest)',
+  'extra trees': 'الأشجار العشوائية القصوى (extra trees)',
   'regularized logistic regression': 'الانحدار اللوجستي المنتظَم (regularized logistic regression)',
 };
 
