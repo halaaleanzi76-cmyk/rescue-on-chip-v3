@@ -558,6 +558,39 @@ components:
       - normalized_flow_pct
       - permeability_um_s
       title: Arm
+    ChannelGeometry:
+      properties:
+        cross_section:
+          type: string
+          title: Cross Section
+        hydraulic_diameter_um:
+          type: number
+          title: Hydraulic Diameter Um
+        radius_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Radius Um
+        width_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Width Um
+        height_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Height Um
+        aspect_ratio:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Aspect Ratio
+      type: object
+      required:
+      - cross_section
+      - hydraulic_diameter_um
+      title: ChannelGeometry
     Chip:
       properties:
         arm:
@@ -1116,6 +1149,35 @@ components:
           minimum: 0.0
           title: Barrier Margin Pct
           default: 10
+        hematocrit:
+          type: number
+          maximum: 0.7
+          minimum: 0.0
+          title: Hematocrit
+          default: 0.45
+        use_fahraeus_lindqvist:
+          type: boolean
+          title: Use Fahraeus Lindqvist
+          default: false
+        cross_section:
+          type: string
+          enum:
+          - circular
+          - rectangular
+          title: Cross Section
+          default: circular
+        channel_width_um:
+          type: number
+          maximum: 2000.0
+          minimum: 5.0
+          title: Channel Width Um
+          default: 50
+        channel_height_um:
+          type: number
+          maximum: 1000.0
+          minimum: 5.0
+          title: Channel Height Um
+          default: 50
       additionalProperties: false
       type: object
       title: ExperimentInput
@@ -1418,6 +1480,56 @@ components:
       - seed
       - note
       title: MoleculeConformerResponse
+    Rheology:
+      properties:
+        model:
+          type: string
+          title: Model
+        viscosity_used_mpas:
+          type: number
+          title: Viscosity Used Mpas
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference
+        plasma_viscosity_mpas:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Plasma Viscosity Mpas
+        hematocrit:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Hematocrit
+        nominal_diameter_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Nominal Diameter Um
+        relative_apparent_viscosity:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Relative Apparent Viscosity
+        smallest_arm_diameter_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Smallest Arm Diameter Um
+        fit_diameter_range_um:
+          anyOf:
+          - items:
+              type: number
+            type: array
+          - type: 'null'
+          title: Fit Diameter Range Um
+      type: object
+      required:
+      - model
+      - viscosity_used_mpas
+      title: Rheology
     RunSummary:
       properties:
         id:
@@ -1550,6 +1662,19 @@ components:
         resistance_pa_s_m3:
           type: number
           title: Resistance Pa S M3
+        viscosity_used_mpas:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Viscosity Used Mpas
+        rheology:
+          anyOf:
+          - $ref: '#/components/schemas/Rheology'
+          - type: 'null'
+        geometry:
+          anyOf:
+          - $ref: '#/components/schemas/ChannelGeometry'
+          - type: 'null'
         metrics:
           items:
             $ref: '#/components/schemas/MethodMetric'
@@ -2195,6 +2320,21 @@ components:
         outlet_pressure_pa:
           type: number
           title: Outlet Pressure Pa
+        cross_section:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cross Section
+        width_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Width Um
+        height_um:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Height Um
       type: object
       required:
       - radius_um

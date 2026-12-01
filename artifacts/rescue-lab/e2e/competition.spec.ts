@@ -37,7 +37,19 @@ test('validation lab keeps the four verdicts separate and lists the negative fin
   await setLang(page, 'en');
   await page.goto('/validation');
   await expect(page.getByTestId('verdict-A')).toContainText('PASS', { timeout: 60_000 });
-  await expect(page.getByTestId('verdict-B')).toContainText(/not possible/i);
+  // B is derived from the pre-registered evidence files: S1 (Poiseuille 1846) passes, S2 (square channel) fails on model form.
+  await expect(page.getByTestId('verdict-B')).toContainText(/pass|fail/i);
+  await expect(page.getByTestId('study-S1')).toContainText(/PASS/);
+  await expect(page.getByTestId('study-S2')).toContainText(/FAIL/);
+  await expect(page.getByTestId('text-cause-S2')).toContainText(/not a numerical bug/i);
+  // The post-hoc rectangular-engine run is shown beside S2 but never changes its pre-registered verdict.
+  await expect(page.getByTestId('text-why-not-S2-R')).toContainText(/not pre-registered/i);
+  await expect(page.getByTestId('posthoc-S2-R')).toContainText(/not validation evidence/i);
+  await expect(page.getByTestId('text-why-not-S2-R')).toContainText(/not independent evidence/i);
+  await expect(page.getByTestId('text-why-not-S2-R')).toContainText(/does not contribute to category B/i);
+  await expect(page.getByTestId('posthoc-S2-R')).not.toContainText('PASS');  // no verdict badge on an engine improvement
+  await expect(page.getByTestId('text-independent-S1')).toContainText(/independent evidence/i);
+  await expect(page.locator('body')).toContainText(/not evidence of agreement with experiments/i);
   await expect(page.getByTestId('verdict-C')).toContainText(/not performed/i);
   await expect(page.getByTestId('list-negative-findings')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/PMID/);

@@ -26,7 +26,15 @@ const EXACT: Record<string, string> = {
     'أهداف الضغط تُفحص على تبديل اسمي حتمي واحد لكل طريقة، وليس على معيار المقترح (≥95% من التبديلات الناجحة تجريبيًا). البقايا تُقيَّم عند نهاية التشغيل المحددة، ويُذكر حجم الغسل.',
   'All defaults except proposal endpoint targets and illustrative six chips per arm are engineering assumptions requiring laboratory calibration. Not for diagnosis, patient connection or treatment.':
     'كل القيم الافتراضية، ما عدا أهداف المقترح والقيمة التوضيحية (ست رقائق لكل ذراع)، افتراضات هندسية تحتاج معايرة معملية. ليست للتشخيص ولا للتوصيل بمريض ولا للعلاج.',
+  'Fåhræus–Lindqvist option: viscosity is plasma viscosity × the relative apparent viscosity of a red-cell suspension in a tube of each channel\'s own diameter at the given discharge haematocrit (Pries et al. 1992, in-vitro glass-tube fit). Steady flow, uniform haematocrit; no phase separation at bifurcations, no endothelial surface layer, no plasma skimming.':
+    'خيار فاريوس–ليندكفيست: اللزوجة هي لزوجة البلازما مضروبة في اللزوجة الظاهرية النسبية لمعلّق خلايا الدم الحمراء في أنبوب بقطر كل قناة، عند هيماتوكريت التصريف المُدخل (Pries وآخرون 1992، توفيق لبيانات أنابيب زجاجية في المختبر). يُفترض جريان مستقر وهيماتوكريت منتظم، دون انفصال طوري عند التفرعات، ودون طبقة سطح بطانية، ودون قشط البلازما.',
+  'Rectangular channels: exact steady laminar resistance of a straight rigid w × h duct (Fourier series, Bruus 2008), identical parallel channels; incompressible Newtonian fluid, no slip. Width and height scale together under chip variability and narrowing. Wall shear is the perimeter average ΔP·D_h/(4L); Reynolds number uses the hydraulic diameter. The tracer exchange area is all four walls. Not an RBC/capillary or thrombotic model.':
+    'قنوات مستطيلة: المقاومة الدقيقة للجريان الطبقي المستقر في مجرى مستقيم صلب بعرض w وارتفاع h (متسلسلة فورييه، Bruus 2008)، وقنوات متوازية متطابقة؛ مائع نيوتوني غير قابل للانضغاط، دون انزلاق. يتغيّر العرض والارتفاع معًا مع تباين الرقائق والتضيّق. إجهاد القص الجداري هو المتوسط على المحيط ΔP·D_h/(4L)، ويُحسب رقم رينولدز بالقطر الهيدروليكي. ومساحة تبادل المتتبِّع هي الجدران الأربعة. ليس نموذجًا لخلايا الدم الحمراء أو الشعيرات أو الخثار.',
+  'Rectangular channels: flow, mean speed (Q/(N·w·h)) and perimeter-averaged wall shear use the exact duct resistance. The 3D view, the parabolic profile and the centreline speed 2ū are drawn for a circular tube of the same hydraulic diameter; they illustrate, and do not reproduce, the rectangular velocity field.':
+    'قنوات مستطيلة: يُحسب الجريان ومتوسط السرعة (Q/(N·w·h)) وإجهاد القص الجداري المتوسط على المحيط من المقاومة الدقيقة للمجرى. أما العرض ثلاثي الأبعاد والمقطع المكافئ للسرعة وسرعة المحور 2ū فتُرسم لأنبوب دائري له القطر الهيدروليكي نفسه؛ وهي توضيح لا يعيد إنتاج حقل السرعة في المجرى المستطيل.',
   // engine warnings
+  'Fåhræus–Lindqvist correction evaluated outside the 3.3–1978 µm diameter range of its fit; apparent viscosity there is an extrapolation.':
+    'حُسب تصحيح فاريوس–ليندكفيست خارج نطاق القطر الذي وُفِّق عليه (3.3–1978 ميكرومتر)، فاللزوجة الظاهرية هناك استقراء.',
   'Rescue benefit is imposed by your geometric reversal input; it is not an efficacy prediction. Barrier outcome is not established.':
     'فائدة الإنقاذ مفروضة من مدخل العكس الهندسي الذي حددته، وليست تنبؤًا بالفعالية. ونتيجة الحاجز غير مثبتة.',
   'Zero radius variability produces zero-width synthetic intervals, not certainty about experiments.':
@@ -105,8 +113,10 @@ const EXACT: Record<string, string> = {
   'One computed gas-phase-style conformer, centered for display. It is not an experimental structure, solvated ensemble, protein-bound pose, or prediction of biological activity. Force-field energy is a model value, not a measurement or comparable cross-compound metric.':
     'بنية فراغية واحدة محسوبة بأسلوب الطور الغازي ومتمركزة للعرض. ليست بنية تجريبية ولا مجموعة بنى في مذيب ولا وضعية ارتباط ببروتين ولا تنبؤًا بنشاط بيولوجي. وطاقة مجال القوة قيمة نموذج، وليست قياسًا ولا مقياسًا للمقارنة بين المركّبات.',
   random_forest: 'الغابة العشوائية (random forest)',
+  extra_trees: 'الأشجار العشوائية القصوى (extra trees)',
   regularized_logistic_regression: 'الانحدار اللوجستي المنتظَم (regularized logistic regression)',
   'random forest': 'الغابة العشوائية (random forest)',
+  'extra trees': 'الأشجار العشوائية القصوى (extra trees)',
   'regularized logistic regression': 'الانحدار اللوجستي المنتظَم (regularized logistic regression)',
 };
 

@@ -7,15 +7,23 @@ import math
 import numpy as np
 from scipy.integrate import cumulative_trapezoid
 from .config import ExperimentInput
-from .engine import METHODS
+from .engine import METHODS, rect_resistance_si
 
 VISUALIZATION_VERSION = "analytical-fields-1.0.0"
 
 
 def derive_visualization(run):
     config = ExperimentInput.model_validate(run["config"])
-    radius_m = config.radius_um * 1e-6
-    area_m2 = config.channels * math.pi * radius_m**2
+    rect = config.cross_section == "rectangular"
+    if rect:
+        w, h, length_m = config.channel_width_um * 1e-6, config.channel_height_um * 1e-6, config.length_mm * 1e-3
+        radius_m = w * h / (w + h)  # drawn as a tube of the same hydraulic diameter (illustration only)
+        area_m2 = config.channels * w * h
+        # Perimeter-averaged wall shear per unit (viscosity x mean speed): w·h·R(μ=1)·D_h/(4L)
+        shear_per_mu_u = w * h * rect_resistance_si(w, h, 1.0, length_m) * (2 * radius_m) / (4 * length_m)
+    else:
+        radius_m = config.radius_um * 1e-6
+        area_m2 = config.channels * math.pi * radius_m**2
     axial_mm = np.linspace(0, config.length_mm, 25)
     radial = np.linspace(0, 1, 17)
     frames = []
@@ -30,7 +38,9 @@ def derive_visualization(run):
         displacement = cumulative_trapezoid(mean_velocity, times, initial=0)
         for i, point in enumerate(trace):
             old_fraction = float(point["carryover_pct"]) / 100
-            viscosity = config.viscosity_mpas * (old_fraction + (1-old_fraction)*config.altered_viscosity_ratio)
+            # Viscosity the engine used for the nominal channel (apparent viscosity when the
+            # Fåhræus–Lindqvist option is on; the configured value otherwise and for older runs).
+            viscosity = run.get("viscosity_used_mpas", config.viscosity_mpas) * (old_fraction + (1-old_fraction)*config.altered_viscosity_ratio)
             pressure = float(point["pressure_pa"])
             mean_v = float(mean_velocity[i])
             frames.append({
@@ -41,7 +51,7 @@ def derive_visualization(run):
                 "mean_velocity_mm_s": mean_v,
                 "centerline_velocity_mm_s": 2*mean_v,
                 "viscosity_mpas": viscosity,
-                "wall_shear_pa": 4*(viscosity*1e-3)*(mean_v*1e-3)/radius_m,
+                "wall_shear_pa": (viscosity*1e-3)*(mean_v*1e-3)*shear_per_mu_u if rect else 4*(viscosity*1e-3)*(mean_v*1e-3)/radius_m,
                 "carryover_pct": float(point["carryover_pct"]),
                 "displacement_mm": float(displacement[i]),
                 "axial_pressure_pa": (pressure * (1-axial_mm/config.length_mm)).tolist(),
@@ -50,8 +60,10 @@ def derive_visualization(run):
     return {
         "run_id": run["id"], "model_version": run["model_version"],
         "visualization_version": VISUALIZATION_VERSION,
-        "geometry": {"radius_um": config.radius_um, "length_mm": config.length_mm,
-                     "channels": config.channels, "outlet_pressure_pa": 0.0},
+        "geometry": {"radius_um": radius_m * 1e6 if rect else config.radius_um, "length_mm": config.length_mm,
+                     "channels": config.channels, "outlet_pressure_pa": 0.0,
+                     **({"cross_section": "rectangular", "width_um": config.channel_width_um,
+                         "height_um": config.channel_height_um} if rect else {})},
         "axial_positions_mm": axial_mm.tolist(),
         "radial_fractions": radial.tolist(),
         "frames": frames,
@@ -69,5 +81,7 @@ def derive_visualization(run):
             "Playback interpolates recorded numerical samples. Valve discontinuities have finite temporal sampling. The quasi-steady reconstruction is an assumption, especially near switching or reverse flow.",
             "Before/after refers to pre-switch versus selected playback time, not treatment efficacy. Topology comparisons use their recorded outputs and should share physical color scales.",
             "All biological effects, permeability and rescue retain the original engine's explicit unvalidated assumptions. A polished 3D display does not constitute experimental or clinical validation.",
-        ],
+        ] + ([
+            "Rectangular channels: flow, mean speed (Q/(N·w·h)) and perimeter-averaged wall shear use the exact duct resistance. The 3D view, the parabolic profile and the centreline speed 2ū are drawn for a circular tube of the same hydraulic diameter; they illustrate, and do not reproduce, the rectangular velocity field.",
+        ] if rect else []),
     }

@@ -10,7 +10,9 @@ const R = (k: string) => tr(`in.r.${k}` as never);
 
 const INFO: Record<string, Info> = {
   'reservoir-a': { title: 'Reservoir A · base perfusate', quantitative: false, text: 'Source of F0 perfusate before the switch. Shown as a conceptual vessel; liquid level and colour are decorative.',
-    rows: (c) => [[R('baseViscosity'), `${fmt(c.config?.viscosity_mpas)} mPa·s`]] },
+    rows: (c) => (c.config?.use_fahraeus_lindqvist
+      ? [[R('plasmaViscosity'), `${fmt(c.config?.viscosity_mpas)} mPa·s`], [R('hematocrit'), fmt(c.config?.hematocrit)]]
+      : [[R('baseViscosity'), `${fmt(c.config?.viscosity_mpas)} mPa·s`]]) },
   'reservoir-b': { title: 'Reservoir B · incoming line', quantitative: false, text: 'Line selected at the switch. Its pressure mismatch is the configured offset; the model treats reservoirs as ideal pressure sources.',
     rows: (c) => [[R('offset'), `${fmt(c.config?.offset_pct, 0)} %`], [R('alteredRatio'), `${fmt(c.config?.altered_viscosity_ratio, 1)} ×`]] },
   manifold: { title: 'Selector + equalization manifold', quantitative: false, text: 'Represents the three switching topologies (stop-flow, pressure-controlled, equalized). Valve motion is not modelled; topology behaviour enters only through the first-order τ and waits.',
@@ -28,7 +30,9 @@ const INFO: Record<string, Info> = {
   channels: { title: 'Parallel microchannels', quantitative: true, text: 'Straight circular channels with Hagen-Poiseuille flow. Pressure falls linearly along x; velocity is parabolic in r. Quasi-steady analytical reconstruction from Python traces, not CFD.',
     rows: (c) => {
       const n = c.vis?.geometry.channels ?? c.config?.channels ?? 0;
-      return [[R('shownTotal'), tr('in.r.shownOf', { shown: displayCount(n), total: n })], [R('radius'), `${fmt(c.vis?.geometry.radius_um ?? c.config?.radius_um, 1)} µm`], [R('length'), `${fmt(c.vis?.geometry.length_mm ?? c.config?.length_mm, 1)} mm`],
+      return [[R('shownTotal'), tr('in.r.shownOf', { shown: displayCount(n), total: n })], ...(c.config?.cross_section === 'rectangular'
+        ? [[R('crossSection'), tr('in.r.rectSize', { w: fmt(c.config.channel_width_um, 1), h: fmt(c.config.channel_height_um, 1) })] as [string, string]]
+        : [[R('radius'), `${fmt(c.vis?.geometry.radius_um ?? c.config?.radius_um, 1)} µm`] as [string, string]]), [R('length'), `${fmt(c.vis?.geometry.length_mm ?? c.config?.length_mm, 1)} mm`],
         [R('flowAll'), c.s ? `${fmt(c.s.flow_ul_min, 3)} µL/min` : '—'], [R('meanVelocity'), c.s ? `${fmt(c.s.mean_velocity_mm_s, 3)} mm/s` : '—'], [R('wallShear'), c.s ? `${fmt(c.s.wall_shear_pa, 3)} Pa` : '—']];
     } },
 };

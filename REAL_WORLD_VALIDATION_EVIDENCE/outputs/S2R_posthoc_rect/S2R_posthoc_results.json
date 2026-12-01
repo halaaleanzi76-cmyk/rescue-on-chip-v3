@@ -1,0 +1,57 @@
+{
+  "id": "S2-R",
+  "study": "S2",
+  "title": "S2 channel through the engine's rectangular cross-section option",
+  "preregistered": false,
+  "posthoc": true,
+  "counts_toward_B": false,
+  "independent_of_S2_reference": false,
+  "disclosure": [
+    "Not pre-registered: written after S2 failed and after the engine gained the rectangular option.",
+    "Outcome known before running: the engine calls the same rect_resistance_si that S2 used as its reference.",
+    "Shows that the engine can now express the geometry; it is not independent evidence beyond S2's reference.",
+    "S2's pre-registered verdict (FAIL for M1 and M2) is unchanged."
+  ],
+  "engine_path": "simulation.engine.simulate(ExperimentInput(cross_section='rectangular'))",
+  "inputs": {
+    "w_um": 50.0,
+    "h_um": 50.0,
+    "L_mm": 40.0,
+    "mu_mPa_s": 1.0016,
+    "calibrated_parameters": []
+  },
+  "rule": "En <= 1 for both systems (S2 protocol section 5)",
+  "tolerance_En": 1.0,
+  "U_model": 0.067,
+  "engine_fRe_square": 56.90830753912382,
+  "engine_vs_S2_reference_rel_diff": 1.1620460149686096e-10,
+  "systems": {
+    "MIC": {
+      "R_model_mbar_h_per_mL": 506.6609851661017,
+      "R_measured_mbar_h_per_mL": 507.84190875188915,
+      "U_meas_rel": 0.072,
+      "rel_error": -0.002325376392605714,
+      "En": 0.023669075469424896,
+      "pass": true,
+      "pointwise_dp_mae_mbar": 3.03548380831306
+    },
+    "Cetoni": {
+      "R_model_mbar_h_per_mL": 506.6609851661017,
+      "R_measured_mbar_h_per_mL": 513.6041467980572,
+      "U_meas_rel": 0.061,
+      "rel_error": -0.01351850773643667,
+      "En": 0.15030354510906407,
+      "pass": true,
+      "pointwise_dp_mae_mbar": 4.973417146951593
+    }
+  },
+  "verdict": "PASS",
+  "provenance": {
+    "simulation_engine": "bench-1.2.0",
+    "vascular_engine": "vascular-poiseuille-network-0.1.0",
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "engine_model_version": "bench-1.2.0"
+  }
+}

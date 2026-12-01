@@ -9,7 +9,8 @@ import {
 import { Play, RotateCcw, Undo2, ChevronDown, AlertCircle, Beaker } from 'lucide-react';
 import { Panel, usePageTitle } from '@/components/shell';
 import { RunHeader, MetricsTable, TraceChart, ArmsPanel, TracerChart, NotesPanel } from '@/components/results';
-import { GROUPS, ALL_FIELDS, fieldLabel, groupTitle, groupNote, fieldHint, fieldUnit, type FormState, toForm, validate, changedKeys, humanError } from '@/lib/lab';
+import { GROUPS, ALL_FIELDS, fieldLabel, groupTitle, groupNote, fieldHint, fieldUnit, type FormState, toForm, validate, changedKeys, humanError, specFor, isShown } from '@/lib/lab';
+import { ChoiceField } from '@/components/lab/choice-field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlainSummary, FairComparison, AssumedInjuryNote } from '@/components/plain-summary';
 import { useToast } from '@/hooks/use-toast';
@@ -109,9 +110,12 @@ export default function Workbench() {
                     <div className="px-4 pb-4">
                       <p className="text-[11px] text-muted-foreground mb-3">{groupNote(g)}</p>
                       <div className="grid grid-cols-2 gap-x-3 gap-y-3">
-                        {g.fields.map((f) => {
+                        {g.fields.map((f0) => {
+                          const f = specFor(f0, form);
+                          if (!isShown(f, form)) return null;
                           const err = touched || changed.includes(f.key) ? v.errors[f.key] : undefined;
                           const mod = changed.includes(f.key);
+                          if (f.bool || f.choices) return <ChoiceField key={f.key} f={f} value={form[f.key]} onChange={(x) => set(f.key, x)} changed={mod} />;
                           return (
                             <label key={f.key} className={cn('block', (f.text || f.key === 'barrier_margin_pct') && 'col-span-2')} title={fieldHint(f)}>
                               <span className="flex items-center gap-1 text-[11px] font-medium leading-tight mb-1">

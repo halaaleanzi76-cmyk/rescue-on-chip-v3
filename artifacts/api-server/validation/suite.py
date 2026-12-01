@@ -3,7 +3,8 @@
 Categories (kept strictly separate in every report):
   A  mathematical verification        — equations implemented/solved correctly (independent references)
   S  synthetic benchmark performance  — engine recovers KNOWN injected effects (2x2) and behaves per physics (A/B/C)
-  B  independent empirical validation — comparison with measured data: NOT POSSIBLE with available data
+  B  independent empirical validation — comparison with other groups' published measurements, read from the
+     pre-registered evidence outputs in REAL_WORLD_VALIDATION_EVIDENCE/ (see validation/empirical.py)
   C  clinical validation              — NOT PERFORMED
 Every tolerance is fixed here, before execution. Nothing is calibrated to pass.
 """
@@ -20,12 +21,17 @@ import scipy.stats
 from scipy.linalg import expm
 
 from simulation.config import ExperimentInput
-from simulation.engine import MODEL_VERSION, flow_ul_min, simulate
+from pydantic import ValidationError
+
+from simulation.engine import MODEL_VERSION, flow_ul_min, rect_resistance_si, simulate
+from simulation.rheology import (FIT_DIAMETER_RANGE_UM, PLASMA_VISCOSITY_RANGE_MPAS, fahraeus_lindqvist_factor,
+                                 relative_apparent_viscosity)
+from validation.empirical import empirical_validation
 from vascular.contracts import VascularSolveInput
 from vascular.graph import build_default_network
 from vascular.solver import MODEL_VERSION as VASC_VERSION, solve_network
 
-SUITE_VERSION = "validation-suite-1.0.0"
+SUITE_VERSION = "validation-suite-1.3.0"  # 1.1.0: B from evidence files; 1.2.0: rheology; 1.3.0: rectangular duct
 TOL = {
     "closed_form_rel": 1e-12, "network_rel": 1e-9, "mass_residual": 1e-9, "scaling_rel": 1e-9,
     "ode_rel": 1e-4, "delta_method_rel": 0.15, "benchmark_exact_rel": 1e-9, "benchmark_noisy_rel": 0.05,
@@ -146,6 +152,68 @@ def run_suite(extra_csv: dict | None = None) -> dict:
     fl = np.array([z["flow_ul_min"] for z in r5["replicates"] if z["arm"] == "F0V0"]); cv = fl.std(ddof=1) / fl.mean()
     rec.add(A, "uncertainty", "Uncertainty propagation CV_Q ≈ 4·CV_r (n=100)", "rel_diff", abs(cv - 0.12) / 0.12, TOL["delta_method_rel"], {"cv_mc": cv, "cv_first_order": 0.12})
 
+    # ---- A8 optional Fåhræus–Lindqvist viscosity (Pries 1992 in vitro): implementation behaviour, not validation
+    lims = {d: abs(fahraeus_lindqvist_factor(d, 0.45) - 1) for d in (200.0, 1978.0, 1e4, 1e5)}
+    rec.add(A, "rheology", "FL factor → 1 in the large-diameter limit (|f−1| at D = 10 mm, H = 0.45)", "abs_err", lims[1e4], 1e-6,
+            {"abs_f_minus_1": {f"{d:g} um": v for d, v in lims.items()},
+             "decreasing_towards_limit": all(a > b for a, b in zip(list(lims.values()), list(lims.values())[1:]))})
+    d_grid = np.geomspace(7.0, FIT_DIAMETER_RANGE_UM[1], 400)  # above the in-vitro minimum near 6.9 µm
+    eta_d = [relative_apparent_viscosity(d, 0.45) for d in d_grid]
+    rec.add(A, "rheology", "Apparent viscosity rises with diameter, 7–1978 µm (Fåhræus–Lindqvist direction), 400 points", "violations",
+            float(sum(b <= a for a, b in zip(eta_d, eta_d[1:]))), 0.0)
+    h_viol = 0
+    for d in (10.0, 50.0, 200.0, 1000.0):
+        eta_h = [relative_apparent_viscosity(d, h) for h in np.linspace(0, 0.7, 71)]
+        h_viol += sum(b <= a for a, b in zip(eta_h, eta_h[1:]))
+    rec.add(A, "rheology", "Apparent viscosity rises with haematocrit 0–0.7 at D = 10, 50, 200, 1000 µm", "violations", float(h_viol), 0.0)
+    rejected = 0.0
+    try:
+        ExperimentInput(use_fahraeus_lindqvist=True, viscosity_mpas=3.5)
+    except ValidationError:
+        rejected = 1.0
+    rec.add(A, "rheology", "Correction on: whole-blood viscosity (3.5 mPa·s) is rejected", "rejected", rejected, 1.0, mode="ge",
+            detail={"accepted_plasma_range_mpas": list(PLASMA_VISCOSITY_RANGE_MPAS)})
+    fl_cfg = ExperimentInput(use_fahraeus_lindqvist=True, viscosity_mpas=1.2, hematocrit=0.45)
+    fl_run = simulate(fl_cfg)
+    mu_app = 1.2e-3 * relative_apparent_viscosity(2 * fl_cfg.radius_um, 0.45)
+    q_fl = _hp(fl_cfg.pressure_pa, fl_cfg.radius_um * 1e-6, mu_app, fl_cfg.length_mm * 1e-3, fl_cfg.channels)
+    rec.add(A, "rheology", "Correction on: plasma (1.2 mPa·s) accepted; baseline flow = Poiseuille with plasma·η_rel(D, H)", "rel_err",
+            abs(fl_run["baseline_flow_ul_min"] - q_fl) / q_fl, TOL["closed_form_rel"],
+            {"viscosity_used_mpas": fl_run["viscosity_used_mpas"], "relative_apparent_viscosity": fl_run["rheology"]["relative_apparent_viscosity"]})
+    off = simulate(ExperimentInput())
+    rec.add(A, "rheology", "Correction off: engine uses the configured viscosity unchanged", "abs_err",
+            abs(off["viscosity_used_mpas"] - ExperimentInput().viscosity_mpas), 0.0)
+
+    # ---- A9 rectangular cross-section: the engine's duct resistance against independent literature limits
+    a, L_sq, mu_sq = 50e-6, 0.04, 1.0016e-3
+    sq = simulate(ExperimentInput(cross_section="rectangular", channel_width_um=50, channel_height_um=50, channels=1,
+                                  length_mm=40, viscosity_mpas=1.0016, radius_cv_pct=0, replicates=3))
+    fre = 2 * sq["resistance_pa_s_m3"] * a**4 / (mu_sq * L_sq)  # R·a⁴/(μL) = fRe/2 for a square duct
+    rec.add(A, "rectangular", "Square duct: engine resistance gives fRe = 56.908 (Shah & London 1978)", "rel_err",
+            abs(fre - 56.908) / 56.908, 1e-4, {"engine_fRe": fre, "reference_fRe": 56.908, "circle_fRe": 64.0})
+    r_eng, r_ref = rect_resistance_si(a, a, mu_sq, L_sq), rect_resistance_si(a, a, mu_sq, L_sq, nmax=20001)
+    rec.add(A, "rectangular", "Series converged: engine's 1000 odd terms vs 10,000 (square duct)", "rel_diff", abs(r_eng - r_ref) / r_ref, 1e-12,
+            {"note": "With the evidence default of 100 terms the difference is about 1e-10; the engine uses 1000 terms."})
+    plate = {}
+    for w_um in (50.0, 500.0, 2000.0):  # h = 5 µm: aspect ratios 10, 100, 400
+        run_ = simulate(ExperimentInput(cross_section="rectangular", channel_width_um=w_um, channel_height_um=5, channels=1,
+                                        radius_cv_pct=0, replicates=3))
+        w_, h_ = w_um * 1e-6, 5e-6
+        plate[w_um / 5] = run_["resistance_pa_s_m3"] * w_ * h_**3 / (12 * 1.2e-3 * 0.01)  # → 1/(1 − 0.630 h/w) → 1
+    rec.add(A, "rectangular", "High aspect ratio (400): R·w·h³/(12μL) = 1/(1 − 0.630·h/w), the parallel-plate limit", "rel_err",
+            abs(plate[400.0] * (1 - 0.630 / 400) - 1), 1e-5,
+            {"ratio_to_parallel_plate": {f"w/h={k:g}": v for k, v in plate.items()},
+             "approaches_1_monotonically": plate[10.0] > plate[100.0] > plate[400.0] > 1})
+    from validation.regression import compare as _regression
+    try:
+        reg = _regression()
+        rec.add(A, "rectangular", f"Circular path reproduces the stored bench-1.0.2 outputs ({reg['compared_numbers']} values, benchmarks/v4_baseline.json)",
+                "max_rel_dev", reg["max_rel"], 1e-9,
+                {"bit_identical": reg["bit_identical"], "missing": reg["missing"][:5], "changed_other": reg["changed_other"][:5]})
+    except FileNotFoundError:
+        rec.add(A, "rectangular", "Circular path reproduces the stored bench-1.0.2 outputs (benchmarks/v4_baseline.json)",
+                "max_rel_dev", math.inf, 1e-9, {"error": "baseline file not found"})
+
     # ---- S1 2x2 synthetic benchmark recovery (known injected effects)
     def truth(c: ExperimentInput):
         mu0, rr = c.viscosity_mpas * 1e-3, c.radius_um * 1e-6
@@ -211,9 +279,8 @@ def run_suite(extra_csv: dict | None = None) -> dict:
         "verdicts": {
             "A_mathematical_verification": {"status": "PASS" if by_cat["A"]["passed"] == by_cat["A"]["total"] else "FAIL", **by_cat["A"]},
             "S_synthetic_benchmarks": {"status": "PASS" if by_cat["S"]["passed"] == by_cat["S"]["total"] else "FAIL", **by_cat["S"]},
-            "B_independent_empirical_validation": {"status": "NOT_POSSIBLE",
-                "statement": "Independent empirical validation is not currently possible with the available data.",
-                "sources_assessed": ["PMID 40160088", "PMID 41078791 (PMC12508954, CC BY)", "PMID 41808629"]},
+            "B_independent_empirical_validation": {**empirical_validation(),
+                "background_sources_assessed_not_comparable": ["PMID 40160088", "PMID 41078791 (PMC12508954, CC BY)", "PMID 41808629"]},
             "C_clinical_validation": {"status": "NOT_PERFORMED", "statement": "Research-use in-vitro/in-silico tool; no clinical data are linked to model outputs."},
         },
         "results": rows,

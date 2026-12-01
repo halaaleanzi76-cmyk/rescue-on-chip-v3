@@ -2409,3 +2409,4 @@ export const useSolveVascularNetwork = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getSolveVascularNetworkMutationOptions(options), queryClient);
     }
+
