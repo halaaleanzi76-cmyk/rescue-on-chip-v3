@@ -51,6 +51,10 @@ test('validation lab keeps the four verdicts separate and lists the negative fin
   await expect(page.getByTestId('text-independent-S1')).toContainText(/independent evidence/i);
   await expect(page.locator('body')).toContainText(/not evidence of agreement with experiments/i);
   await expect(page.getByTestId('verdict-C')).toContainText(/not performed/i);
+  // R: regression against the previous build, filed apart from A and stated as environment-dependent.
+  await expect(page.getByTestId('verdict-R')).toContainText(/pass|fail/i);
+  await expect(page.getByTestId('text-regression-statement')).toContainText(/not a mathematical error/i);
+  await expect(page.getByTestId('text-baseline-environment')).toContainText(/NumPy/);
   await expect(page.getByTestId('list-negative-findings')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/PMID/);
   void consoleErrors;

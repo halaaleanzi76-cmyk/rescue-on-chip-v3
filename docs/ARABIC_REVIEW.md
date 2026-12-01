@@ -3,12 +3,14 @@
 Every Arabic string that is new or changed on this branch compared with `origin/main` (6b6b844, before this work), generated from the message files.
 The Arabic was written during this change and has not been read by a native speaker. Placeholders in braces, such as `{n}`, are filled in at run time and must stay unchanged.
 
-Total: 68 strings.
+Total: 72 strings.
 
 ## Scientific Validation page (/validation)
 
 | Location | Status | English | Arabic |
 |---|---|---|---|
+| artifacts/rescue-lab/src/lib/messages/site.ts · `val.R` | new | R · Regression against the previous build | R · الانحدار مقارنةً بالإصدار السابق |
+| artifacts/rescue-lab/src/lib/messages/site.ts · `val.Rd` | new | Do this build’s outputs match the stored previous build? | هل تطابق مخرجات هذا الإصدار الإصدارَ السابق المخزَّن؟ |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.evidenceMissing` | new | EVIDENCE MISSING | ملفات الأدلة غير متاحة |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.cached` | new | Executed by this server at {t} and served from its cache for code fingerprint {fp}. Any change to the engines, the test suite or the evidence files voids the cache and the suite runs again. | نفّذها هذا الخادم في {t}، وتُعرض من ذاكرته المؤقتة الخاصة ببصمة الشيفرة {fp}. وأي تغيير في المحركات أو مجموعة الاختبارات أو ملفات الأدلة يُبطل الذاكرة المؤقتة فتُشغَّل المجموعة من جديد. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.fresh` | new | Executed by this server just now (code fingerprint {fp}). | نفّذها هذا الخادم الآن (بصمة الشيفرة {fp}). |
@@ -40,6 +42,8 @@ Total: 68 strings.
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.BintegrityOk` | new | Read from the evidence files on the server; all {n} match their recorded SHA-256 checksums. | قُرئت من ملفات الأدلة على الخادم، وتطابق جميعها ({n}) بصمات SHA-256 المسجّلة. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.BintegrityBad` | new | Warning: these evidence files do not match their recorded checksums: {f}. Category B is marked FAIL until this is resolved. | تحذير: ملفات الأدلة التالية لا تطابق بصماتها المسجّلة: {f}. وتُعدّ الفئة B فاشلة إلى أن يُعالَج ذلك. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.Binconsistent` | new | Warning: a verdict stored in the evidence files disagrees with its own numbers. Category B is marked FAIL. | تحذير: حكمٌ مخزَّن في ملفات الأدلة يخالف أرقامه نفسها، وتُعدّ الفئة B فاشلة. |
+| artifacts/rescue-lab/src/lib/messages/site.ts · `val.Rtitle` | new | R · Regression against the previous build | R · الانحدار مقارنةً بالإصدار السابق |
+| artifacts/rescue-lab/src/lib/messages/site.ts · `val.Rstatement` | new | This build’s engine outputs are compared with a stored snapshot of the previous build (benchmarks/v4_baseline.json) to a relative 1e-9. This is a check against an earlier build, not a check of the mathematics (that is category A), and it depends on the environment: a mismatch in Python, library versions or platform means a different build environment, not a mathematical error. | تُقارَن مخرجات المحرك في هذا الإصدار بلقطة مخزَّنة من الإصدار السابق (benchmarks/v4_baseline.json) بدقة نسبية 1e-9. وهذا فحص مقابل إصدار سابق، وليس فحصًا للرياضيات (فذلك هو الفئة A)، ويتوقف على البيئة: فعدم التطابق في إصدار بايثون أو إصدارات المكتبات أو المنصة يعني بيئة بناء مختلفة، لا خطأً رياضيًا. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.baselineEnv` | new | Engine-regression baseline produced with {base}. This server runs {now}. | أُنتج خط الأساس لفحص انحدار المحرك باستخدام {base}. ويعمل هذا الخادم على {now}. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.baselineEnvMatch` | new | Python, library versions and platform match. | إصدار بايثون وإصدارات المكتبات والمنصة متطابقة. |
 | artifacts/rescue-lab/src/lib/messages/site.ts · `val.baselineEnvMismatch` | new | Mismatch in {k}: the regression check compares across different environments, so a failure there may come from the environment rather than the code. | عدم تطابق في {k}: يقارن فحص الانحدار بين بيئات مختلفة، فقد يعود الإخفاق فيه إلى البيئة لا إلى الشيفرة. |

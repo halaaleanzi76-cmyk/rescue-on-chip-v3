@@ -170,6 +170,15 @@ Every number on the page is computed from the evidence files at run time. The pr
 
 **Found and fixed along the way:** a server process running old code could have cached its result under the new code's fingerprint; the series truncation described in §6; and the JSON report no longer matching the API record after the contract change (caught by `check_simulation_workflow.py`).
 
+## 9. Category R: regression against the previous build (deploy pass)
+
+The comparison with `benchmarks/v4_baseline.json` has moved out of category A into its own category, **R · Regression against the previous build** (validation suite 1.4.0). A says the equations are implemented and solved correctly, which must hold on any machine. A comparison with a stored file only says this build matches an earlier one, and that legitimately depends on the environment.
+
+- **A is now 33/33.** Its 34th check was the one that moved. Every remaining A check compares against an analytic or independent reference. In a second environment (Python 3.13, NumPy 2.5.5, SciPy 1.18.1, Windows) all 33 still pass. The tightest margin is the statistical uncertainty-propagation check, at 60 % of its tolerance; every other check uses at most 6 % of its tolerance, or holds exactly by construction.
+- **R has 2 checks**, and the 1e-9 tolerance is unchanged. The first: every number within 1e-9 relative. The second, new: no engine output is missing, and no text or flag has changed. Before this, missing outputs or changed text did not fail the suite's check. The library versions stamped into each run are now reported in R's environment comparison (baseline vs this server: Python, NumPy, SciPy, pandas, platform) rather than counted as an engine change. The page says a mismatch there means a different build environment, not a mathematical error.
+- **R is still a build gate.** `scripts/engine_regression.py` now runs as its own step in `test-all.ps1`, since verdict A no longer covers it.
+- **Correction to the deploy-pinning commit (`b4ebc3f`).** That commit said the drifted library versions would have made A fail on the live site. That failure came from `engine_regression.py`, which also failed on the library-version strings. The suite's own check compared only the largest numeric deviation (3.5e-10, within 1e-9), so the page would most likely have shown A as passing. The version pins remain correct, because they keep R comparable. But the stated reason was overstated.
+
 ## Test results on the final commit
 
 `scripts/windows/test-all.ps1` on `6cd088b`: **0 of 20 suites failed**. That covers 11 unit-test modules (including auth, with the local PostgreSQL running), the clinical-evidence importer tests, typecheck, Arabic coverage of engine text, the verification runner, both live API checks, and Playwright (39 passed; the 12 capture specs skip by design).

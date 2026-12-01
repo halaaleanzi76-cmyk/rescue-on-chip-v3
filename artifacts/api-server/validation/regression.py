@@ -27,6 +27,9 @@ def current_environment() -> dict:
     return {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__,
             "pandas": pandas.__version__, "platform": platform.system()}
 EXPECTED_TO_DIFFER = ("model_version", "fingerprint", "config")
+# Library versions the engine stamps into each run: environment, reported in the environment comparison,
+# not engine output. Everything else (every number, string and flag) must match.
+ENVIRONMENT_FIELDS = ("software",)
 
 
 def _walk(old, new, path, out):
@@ -87,11 +90,14 @@ def compare(baseline_path: Path = BASELINE) -> dict:
     for name, cfg in base["configs"].items():
         old = base["simulate"][name]
         new = simulate(ExperimentInput(**cfg))
+        if old.get("software") != new.get("software"):
+            out["expected_to_differ"].setdefault("software (environment)", []).append(name)
         for k in EXPECTED_TO_DIFFER:
             if old.get(k) != new.get(k):
                 out["expected_to_differ"].setdefault(k, []).append(name)
-        _walk({k: v for k, v in old.items() if k not in EXPECTED_TO_DIFFER},
-              {k: v for k, v in new.items() if k not in EXPECTED_TO_DIFFER}, f"simulate[{name}]", out)
+        skip = EXPECTED_TO_DIFFER + ENVIRONMENT_FIELDS
+        _walk({k: v for k, v in old.items() if k not in skip},
+              {k: v for k, v in new.items() if k not in skip}, f"simulate[{name}]", out)
         # config: every baseline key must be unchanged; new keys must be the new options at their defaults
         _walk(old["config"], new["config"], f"simulate[{name}].config", out)
     _walk(base["vascular_default"], solve_network(build_default_network(), VascularSolveInput()).model_dump(mode="json"),

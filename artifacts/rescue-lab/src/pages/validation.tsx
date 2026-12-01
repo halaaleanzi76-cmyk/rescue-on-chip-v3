@@ -7,13 +7,17 @@ import { apiJson } from '@/lib/auth';
 import { PageHeader, Card } from '@/components/page-parts';
 import { cn } from '@/lib/utils';
 
-export type SuiteRow = { category: 'A' | 'S'; group: string; check: string; metric: string; value: number; tolerance: number; pass: boolean; detail?: Record<string, unknown> };
+export type SuiteRow = { category: 'A' | 'S' | 'R'; group: string; check: string; metric: string; value: number; tolerance: number; pass: boolean; detail?: Record<string, unknown> };
 export type Suite = {
   suite_version: string; generated_at_utc: string; engine_versions: Record<string, string>;
-  verdicts: Record<string, { status: string; passed?: number; total?: number; statement?: string }> & { B_independent_empirical_validation?: Empirical };
+  verdicts: Record<string, { status: string; passed?: number; total?: number; statement?: string }> & {
+    B_independent_empirical_validation?: Empirical; R_regression_previous_build?: Regression };
   results: SuiteRow[];
   cache?: { fingerprint: string; served_from_cache: boolean; executed_at_utc: string };
 };
+type Env = Record<string, string>;
+export type Regression = { status: string; passed?: number; total?: number; baseline_environment: Env | null; current_environment: Env | null;
+  environment_matches: boolean | null; environment_mismatches: string[] | null };
 type BSystem = { rel_error: number; En: number };
 export type BTest = {
   id: string; compared: string; n?: number; errors_rel: number[]; bias_rel?: number; max_abs_rel?: number;
@@ -56,6 +60,22 @@ function testErr(t: T, x: BTest) {
   if (x.max_abs_rel != null) return `${t('val.Berr.max', { m: pct(x.max_abs_rel, false) })} · ${t('val.Berr.bias', { b: pct(x.bias_rel ?? NaN) })}`;
   const list = x.errors_rel.map((e) => pct(e)).join(', ');
   return x.bias_rel != null && x.errors_rel.length > 1 ? `${list} · ${t('val.Berr.bias', { b: pct(x.bias_rel) })}` : list;
+}
+
+/** Category R: regression against the previous build, with both build environments side by side. */
+export function RegressionSection({ r }: { r?: Regression }) {
+  const { t } = useI18n();
+  if (!r) return null;
+  const env = (e: Env | null) => (e ? `Python ${e.python} · NumPy ${e.numpy} · SciPy ${e.scipy} · pandas ${e.pandas}${e.platform ? ` · ${e.platform}` : ''}` : '—');
+  return (
+    <Card title={t('val.Rtitle')}>
+      <p className="text-sm text-[#10243A]" data-testid="text-regression-statement">{t('val.Rstatement')}</p>
+      <p className={cn('mt-2 text-xs', r.environment_matches ? 'text-[#3B5268]' : 'font-semibold text-[#C2410C]')} data-testid="text-baseline-environment">
+        {t('val.baselineEnv', { base: env(r.baseline_environment), now: env(r.current_environment) })}{' '}
+        {r.environment_matches ? t('val.baselineEnvMatch') : t('val.baselineEnvMismatch', { k: (r.environment_mismatches ?? []).join(', ') })}
+      </p>
+    </Card>
+  );
 }
 
 /** Category B: every number, tolerance and verdict comes from the API, which reads the evidence files. */
@@ -164,9 +184,10 @@ export function VerdictCards({ s, compact = false }: { s?: Suite; compact?: bool
     );
   };
   return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
       {card(t('val.A'), t('val.Ad'), v?.A_mathematical_verification?.status, v ? `${v.A_mathematical_verification.passed}/${v.A_mathematical_verification.total}` : undefined, 'verdict-A')}
       {card(t('val.S'), t('val.Sd'), v?.S_synthetic_benchmarks?.status, v ? `${v.S_synthetic_benchmarks.passed}/${v.S_synthetic_benchmarks.total}` : undefined, 'verdict-S')}
+      {card(t('val.R'), t('val.Rd'), v?.R_regression_previous_build?.status, v?.R_regression_previous_build?.total ? `${v.R_regression_previous_build.passed}/${v.R_regression_previous_build.total}` : undefined, 'verdict-R')}
       {card(t('val.B'), t('val.Bd'), v?.B_independent_empirical_validation?.status, v?.B_independent_empirical_validation?.total ? `${v.B_independent_empirical_validation.passed}/${v.B_independent_empirical_validation.total}` : undefined, 'verdict-B')}
       {card(t('val.C'), t('val.Cd'), v?.C_clinical_validation?.status, undefined, 'verdict-C')}
     </div>
@@ -206,6 +227,7 @@ export default function Validation() {
       {s?.cache && <p className="-mt-2 text-xs text-muted-foreground" data-testid="text-validation-cache">
         {s.cache.served_from_cache ? t('val.cached', { t: fmtDate(s.cache.executed_at_utc), fp: s.cache.fingerprint.slice(0, 12) }) : t('val.fresh', { fp: s.cache.fingerprint.slice(0, 12) })}</p>}
       <VerdictCards s={s} />
+      <RegressionSection r={s?.verdicts.R_regression_previous_build} />
       <EmpiricalSection b={s?.verdicts.B_independent_empirical_validation} />
       <Card><p className="text-sm text-[#10243A]">{t('val.Cstatement')}</p><p className="mt-2 text-xs text-muted-foreground">{t('val.never')}</p></Card>
 
@@ -234,18 +256,6 @@ export default function Validation() {
       </Card>
 
       <Card>
-        {(() => {
-          const reg = s?.results.find((r) => r.detail && 'baseline_environment' in r.detail)?.detail as
-            { baseline_environment: Record<string, string>; current_environment: Record<string, string>; environment_matches: boolean; environment_mismatches: string[] } | undefined;
-          if (!reg) return null;
-          const env = (e: Record<string, string>) => `Python ${e.python} · NumPy ${e.numpy} · SciPy ${e.scipy} · pandas ${e.pandas}${e.platform ? ` · ${e.platform}` : ''}`;
-          return (
-            <p className={cn('mb-3 text-xs', reg.environment_matches ? 'text-[#3B5268]' : 'font-semibold text-[#C2410C]')} data-testid="text-baseline-environment">
-              {t('val.baselineEnv', { base: env(reg.baseline_environment), now: env(reg.current_environment) })}{' '}
-              {reg.environment_matches ? t('val.baselineEnvMatch') : t('val.baselineEnvMismatch', { k: reg.environment_mismatches.join(', ') })}
-            </p>
-          );
-        })()}
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[760px]" data-testid="table-validation">
             <thead><tr className="text-start text-muted-foreground border-b">

@@ -1,7 +1,12 @@
 """Scientific Validation Lab — executable verification suite (shared by the API and the evidence script).
 
 Categories (kept strictly separate in every report):
-  A  mathematical verification        — equations implemented/solved correctly (independent references)
+  A  mathematical verification        — equations implemented/solved correctly (independent references).
+                                        Only checks that hold on any platform and library version.
+  R  regression vs the previous build — this build's engine outputs against a stored snapshot of the previous
+                                        build (benchmarks/v4_baseline.json), to 1e-9. Depends on the environment:
+                                        a Python, library or platform mismatch is a different build environment,
+                                        not a mathematical error. Reported with both environments.
   S  synthetic benchmark performance  — engine recovers KNOWN injected effects (2x2) and behaves per physics (A/B/C)
   B  independent empirical validation — comparison with other groups' published measurements, read from the
      pre-registered evidence outputs in REAL_WORLD_VALIDATION_EVIDENCE/ (see validation/empirical.py)
@@ -31,7 +36,7 @@ from vascular.contracts import VascularSolveInput
 from vascular.graph import build_default_network
 from vascular.solver import MODEL_VERSION as VASC_VERSION, solve_network
 
-SUITE_VERSION = "validation-suite-1.3.0"  # 1.1.0: B from evidence files; 1.2.0: rheology; 1.3.0: rectangular duct
+SUITE_VERSION = "validation-suite-1.4.0"  # 1.1.0: B from evidence; 1.2.0: rheology; 1.3.0: rectangular; 1.4.0: R split from A
 TOL = {
     "closed_form_rel": 1e-12, "network_rel": 1e-9, "mass_residual": 1e-9, "scaling_rel": 1e-9,
     "ode_rel": 1e-4, "delta_method_rel": 0.15, "benchmark_exact_rel": 1e-9, "benchmark_noisy_rel": 0.05,
@@ -54,7 +59,7 @@ def _hp(p, r, mu, L, n):
 
 def run_suite(extra_csv: dict | None = None) -> dict:
     rec = _Recorder()
-    A, S = "A", "S"
+    A, S, RG = "A", "S", "R"
 
     # ---- A1 Hagen–Poiseuille (implementation + units)
     rng = np.random.default_rng(2026)
@@ -207,13 +212,17 @@ def run_suite(extra_csv: dict | None = None) -> dict:
     from validation.regression import compare as _regression
     try:
         reg = _regression()
-        rec.add(A, "rectangular", f"Circular path reproduces the stored bench-1.0.2 outputs ({reg['compared_numbers']} values, benchmarks/v4_baseline.json)",
+        rec.add(RG, "regression", f"Circular path reproduces the stored bench-1.0.2 outputs ({reg['compared_numbers']} values, benchmarks/v4_baseline.json)",
                 "max_rel_dev", reg["max_rel"], 1e-9,
                 {"bit_identical": reg["bit_identical"], "missing": reg["missing"][:5], "changed_other": reg["changed_other"][:5],
                  "baseline_environment": reg["baseline_environment"], "current_environment": reg["current_environment"],
                  "environment_matches": reg["environment_matches"], "environment_mismatches": reg["environment_mismatches"]})
+        rec.add(RG, "regression", "No engine output missing, and no text or flag changed (assumptions, labels, warnings, booleans)",
+                "count", float(len(reg["missing"]) + len(reg["changed_other"])), 0.0,
+                {"missing": reg["missing"][:10], "changed": reg["changed_other"][:10], "compared_text_and_flags": reg["compared_other"]})
     except FileNotFoundError:
-        rec.add(A, "rectangular", "Circular path reproduces the stored bench-1.0.2 outputs (benchmarks/v4_baseline.json)",
+        reg = None
+        rec.add(RG, "regression", "Circular path reproduces the stored bench-1.0.2 outputs (benchmarks/v4_baseline.json)",
                 "max_rel_dev", math.inf, 1e-9, {"error": "baseline file not found"})
 
     # ---- S1 2x2 synthetic benchmark recovery (known injected effects)
@@ -269,7 +278,7 @@ def run_suite(extra_csv: dict | None = None) -> dict:
             1.0 if mm["stop_flow"]["interruption_s"] > 0 and mm["equalized"]["interruption_s"] == 0 and mm["pressure_controlled"]["interruption_s"] == 0 else 0.0, 1.0, mode="ge")
 
     rows = rec.rows
-    by_cat = {c: {"total": sum(r_["category"] == c for r_ in rows), "passed": sum(r_["category"] == c and r_["pass"] for r_ in rows)} for c in ("A", "S")}
+    by_cat = {c: {"total": sum(r_["category"] == c for r_ in rows), "passed": sum(r_["category"] == c and r_["pass"] for r_ in rows)} for c in ("A", "S", "R")}
     if extra_csv is not None:
         extra_csv["washout"] = rows_w; extra_csv["tracer"] = rows_t
     return {
@@ -281,6 +290,15 @@ def run_suite(extra_csv: dict | None = None) -> dict:
         "verdicts": {
             "A_mathematical_verification": {"status": "PASS" if by_cat["A"]["passed"] == by_cat["A"]["total"] else "FAIL", **by_cat["A"]},
             "S_synthetic_benchmarks": {"status": "PASS" if by_cat["S"]["passed"] == by_cat["S"]["total"] else "FAIL", **by_cat["S"]},
+            "R_regression_previous_build": {
+                "status": "PASS" if by_cat["R"]["total"] and by_cat["R"]["passed"] == by_cat["R"]["total"] else "FAIL", **by_cat["R"],
+                "baseline": "benchmarks/v4_baseline.json", "tolerance_rel": 1e-9,
+                "baseline_environment": reg["baseline_environment"] if reg else None,
+                "current_environment": reg["current_environment"] if reg else None,
+                "environment_matches": reg["environment_matches"] if reg else None,
+                "environment_mismatches": reg["environment_mismatches"] if reg else None,
+                "statement": "Regression against the previous build, not a check of the mathematics: a mismatch in Python, "
+                             "library versions or platform means a different build environment, not a mathematical error."},
             "B_independent_empirical_validation": {**empirical_validation(),
                 "background_sources_assessed_not_comparable": ["PMID 40160088", "PMID 41078791 (PMC12508954, CC BY)", "PMID 41808629"]},
             "C_clinical_validation": {"status": "NOT_PERFORMED", "statement": "Research-use in-vitro/in-silico tool; no clinical data are linked to model outputs."},

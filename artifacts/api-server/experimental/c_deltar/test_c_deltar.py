@@ -21,8 +21,8 @@ ORIGINAL_SHA256 = {
     "artifacts/api-server/simulation/engine.py": "fc461130f050d1bc4577e69ccc55b75506d047351bee3d82aa0d5a0538b744ff",
     # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults: outputs bit-identical to bench-1.0.2).
     "artifacts/api-server/simulation/config.py": "0cc788695f8f06f334de18d62c674ff1ec0b73b097adba4f184a67e5e0d5d1f4",
-    # Re-pinned 2026-12-01 (v4 pass): category B from the evidence outputs; rheology and rectangular-duct checks; regression check records the baseline environment.
-    "artifacts/api-server/validation/suite.py": "be1f0f47cb9942d025679a8d42dbe622aa32930e771249b0dc5be1a943ecb103",
+    # Re-pinned 2026-12-01 (v4 pass): category B from evidence; rheology and rectangular checks; regression moved to its own category R.
+    "artifacts/api-server/validation/suite.py": "7987f1a8fd7fe345aad0b60a2b5005b9d63a163a3c55b291e078abf13920c59f",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/verification_results.json": "378c35f3c868761229cc4e8a0d967d8f2aa97a4dd3e110eaa812b7112cdfacc9",
     "REAL_WORLD_VALIDATION_EVIDENCE/package/EXPERIMENT_RESULTS.csv": "b65cb30ff8791c1dd86c085b92452ebc510510c37a01555b3f4b83c07208ff04",
 }

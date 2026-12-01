@@ -139,5 +139,55 @@ class ValidationCache(unittest.TestCase):
         self.assertEqual(a, self.cache.fingerprint()["sha256"])
 
 
+class RegressionCategoryR(unittest.TestCase):
+    """R compares with the stored previous build: numbers to 1e-9, every text and flag exactly; the library
+    versions stamped into each run are environment, reported but not counted as an engine change."""
+
+    @classmethod
+    def setUpClass(cls):
+        from validation import regression
+        cls.regression = regression
+        cls.base = json.loads(regression.BASELINE.read_text(encoding="utf-8"))
+
+    def compare_with(self, mutate):
+        import copy
+        import tempfile
+        doc = copy.deepcopy(self.base)
+        mutate(doc["engine"]["simulate"]["defaults"])
+        with tempfile.TemporaryDirectory(dir=self.regression.ROOT) as tmp:
+            path = Path(tmp) / "baseline.json"
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            return self.regression.compare(path)
+
+    def test_unchanged_baseline_passes(self):
+        out = self.compare_with(lambda run: None)
+        self.assertTrue(out["pass"])
+        self.assertEqual(out["max_rel"], 0.0)
+
+    def test_number_beyond_tolerance_fails(self):
+        def bump(run):
+            run["baseline_flow_ul_min"] *= 1 + 2e-9
+        out = self.compare_with(bump)
+        self.assertFalse(out["pass"])
+        self.assertGreater(out["max_rel"], 1e-9)
+
+    def test_changed_text_or_missing_output_fails(self):
+        def edit(run):
+            run["assumptions"][1] = run["assumptions"][1] + " (edited)"
+        self.assertFalse(self.compare_with(edit)["pass"])
+        def extra(run):
+            run["a_field_the_engine_no_longer_returns"] = 1.0
+        out = self.compare_with(extra)
+        self.assertFalse(out["pass"])
+        self.assertTrue(out["missing"])
+
+    def test_library_version_strings_are_environment_not_failure(self):
+        def other_libs(run):
+            run["software"] = {"numpy": "0.0.0", "scipy": "0.0.0", "pandas": "0.0.0"}
+        out = self.compare_with(other_libs)
+        self.assertTrue(out["pass"])
+        self.assertIn("software (environment)", out["expected_to_differ"])
+
+
 if __name__ == "__main__":
     unittest.main()

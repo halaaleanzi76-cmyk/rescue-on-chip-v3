@@ -15,6 +15,8 @@ foreach ($m in 'simulation.test_engine','simulation.test_rheology','simulation.t
 Run 'clinical_evidence' (Join-Path $api 'research\clinical_evidence') @($Py, '-m', 'unittest')
 Run 'TypeScript typecheck' $Root @('pnpm.cmd', 'run', 'typecheck')
 Run 'Arabic coverage of engine text' $Root @($Py, 'scripts\check_engine_translations.py')
+# Category R (regression against the previous build) is not part of verdict A; enforce it as its own step.
+Run 'Engine regression vs benchmarks/v4_baseline.json (category R)' $Root @($Py, 'scripts\engine_regression.py')
 Run 'Verdict A: mathematical verification' $Root @($Py, (Join-Path (Join-Path (Join-Path $Root 'REAL_WORLD_VALIDATION_EVIDENCE') 'runs') 'run_verification.py'))
 Run 'API workflow (live server)' $Root @($Py, 'scripts\check_simulation_workflow.py')
 Run 'Visualization API (live server)' $Root @($Py, 'scripts\check_visualization_api.py')
