@@ -172,4 +172,8 @@ Every number on the page is computed from the evidence files at run time. The pr
 
 ## Test results on the final commit
 
-All checks in `scripts/windows/test-all.ps1` pass on `6f3ff8e`: 11 unit-test modules (including auth, with the local PostgreSQL running), the clinical-evidence importer tests, typecheck, Arabic coverage of engine text (53 sentences, 0 untranslated), the verification runner, both live API checks, and Playwright (39 passed; the 12 capture specs skip by design). The verification runner rewrites `REAL_WORLD_VALIDATION_EVIDENCE/results/`, so those files were restored to their committed state afterwards.
+`scripts/windows/test-all.ps1` on `6cd088b`: **0 of 20 suites failed**. That covers 11 unit-test modules (including auth, with the local PostgreSQL running), the clinical-evidence importer tests, typecheck, Arabic coverage of engine text, the verification runner, both live API checks, and Playwright (39 passed; the 12 capture specs skip by design).
+
+The first run after retraining had one failure: the Arabic-coverage check found that the new algorithm name `extra_trees` had no Arabic display text. It was added, listed for review, and the whole suite re-run.
+
+The verification runner rewrites `REAL_WORLD_VALIDATION_EVIDENCE/results/`. Those files were restored to their committed state, which is the record of the earlier suite (see the evidence README).
