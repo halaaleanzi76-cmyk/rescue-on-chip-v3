@@ -15,7 +15,7 @@ function Step($m) { Write-Host "`n==> $m" -ForegroundColor Cyan }
 
 Step 'Checking Python environment'
 if (-not (Test-Path $Py)) {
-  & py -3.12 -m venv .venv
+  & py -3.11 -m venv .venv   # must match the Python that produced benchmarks/v4_baseline.json
   & $Py -m pip install --upgrade pip
   & $Py -m pip install -r requirements-windows.txt
 }

@@ -1,9 +1,9 @@
-# Python 3.12 (Windows). Mirrors pyproject.toml; pgserver provides local PostgreSQL without admin rights.
+# Python 3.11.9 (Windows). Mirrors pyproject.toml; pgserver provides local PostgreSQL without admin rights.
 fastapi>=0.115
 httpx>=0.27
 joblib>=1.4
-numpy>=2.0
-pandas>=2.2
+numpy==2.4.6      # exact: must match benchmarks/v4_baseline.json (1e-9 regression check)
+pandas==3.1.2     # exact: its version string is part of every engine output
 psycopg[binary]>=3.2
 pyyaml>=6
 pydicom>=3.0
@@ -11,6 +11,6 @@ python-gdcm>=3.0
 pynetdicom>=2.1   # live hospital demo (demo/hospital_sim): DICOM C-STORE
 rdkit>=2024.3
 scikit-learn>=1.5
-scipy>=1.13
+scipy==1.17.1     # exact: ODE traces are compared with the baseline to 1e-9
 uvicorn>=0.30
 pgserver>=0.1.4

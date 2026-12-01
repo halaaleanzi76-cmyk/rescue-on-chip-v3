@@ -209,7 +209,9 @@ def run_suite(extra_csv: dict | None = None) -> dict:
         reg = _regression()
         rec.add(A, "rectangular", f"Circular path reproduces the stored bench-1.0.2 outputs ({reg['compared_numbers']} values, benchmarks/v4_baseline.json)",
                 "max_rel_dev", reg["max_rel"], 1e-9,
-                {"bit_identical": reg["bit_identical"], "missing": reg["missing"][:5], "changed_other": reg["changed_other"][:5]})
+                {"bit_identical": reg["bit_identical"], "missing": reg["missing"][:5], "changed_other": reg["changed_other"][:5],
+                 "baseline_environment": reg["baseline_environment"], "current_environment": reg["current_environment"],
+                 "environment_matches": reg["environment_matches"], "environment_mismatches": reg["environment_mismatches"]})
     except FileNotFoundError:
         rec.add(A, "rectangular", "Circular path reproduces the stored bench-1.0.2 outputs (benchmarks/v4_baseline.json)",
                 "max_rel_dev", math.inf, 1e-9, {"error": "baseline file not found"})

@@ -14,6 +14,18 @@ ROOT = Path(__file__).resolve().parents[3]
 BASELINE = ROOT / "benchmarks" / "v4_baseline.json"
 
 TOL = 1e-9
+# Libraries whose versions determine the compared outputs (pandas' version string is part of every run).
+ENVIRONMENT_KEYS = ("python", "numpy", "scipy", "pandas")
+
+
+def current_environment() -> dict:
+    import platform
+
+    import numpy
+    import pandas
+    import scipy
+    return {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__,
+            "pandas": pandas.__version__, "platform": platform.system()}
 EXPECTED_TO_DIFFER = ("model_version", "fingerprint", "config")
 
 
@@ -59,8 +71,17 @@ def compare(baseline_path: Path = BASELINE) -> dict:
     from vascular.contracts import VascularSolveInput
     from vascular.graph import build_default_network
     from vascular.solver import solve_network
-    base = json.loads(baseline_path.read_text(encoding="utf-8"))["engine"]
+    doc = json.loads(baseline_path.read_text(encoding="utf-8"))
+    base = doc["engine"]
+    env_base = doc.get("environment", {})
+    env_now = current_environment()
     out = {"baseline": str(baseline_path.relative_to(ROOT)).replace("\\", "/"), "model_version_now": MODEL_VERSION,
+           # Shown on the validation page so that a library or platform mismatch is visible, not silent.
+           "baseline_environment": {**{k: env_base.get(k) for k in ENVIRONMENT_KEYS},
+                                    "platform": (env_base.get("platform") or "").split("-")[0] or None},
+           "current_environment": env_now,
+           "environment_mismatches": [k for k in ENVIRONMENT_KEYS if env_base.get(k) != env_now[k]]
+                                     + (["platform"] if (env_base.get("platform") or "").split("-")[0] != env_now["platform"] else []),
            "tolerance_rel": TOL, "compared_numbers": 0, "compared_other": 0, "bit_identical": 0, "max_rel": 0.0,
            "max_rel_at": None, "max_abs": 0.0, "missing": [], "added": [], "changed_other": [], "expected_to_differ": {}}
     for name, cfg in base["configs"].items():
@@ -75,5 +96,6 @@ def compare(baseline_path: Path = BASELINE) -> dict:
         _walk(old["config"], new["config"], f"simulate[{name}].config", out)
     _walk(base["vascular_default"], solve_network(build_default_network(), VascularSolveInput()).model_dump(mode="json"),
           "vascular_default", out)
+    out["environment_matches"] = not out["environment_mismatches"]
     out["pass"] = out["max_rel"] <= TOL and not out["missing"] and not out["changed_other"]
     return out

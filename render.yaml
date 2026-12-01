@@ -12,8 +12,9 @@ services:
     healthCheckPath: /api/healthz
     autoDeploy: true
     envVars:
+      # Must equal the Python that produced benchmarks/v4_baseline.json (see requirements-deploy.txt).
       - key: PYTHON_VERSION
-        value: 3.12.8
+        value: 3.11.9
       - key: WARM_VALIDATION
         value: "1"
       - key: DATABASE_URL

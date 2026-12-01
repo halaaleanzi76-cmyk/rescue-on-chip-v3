@@ -1,8 +1,12 @@
+# Exact pins. numpy, scipy and pandas MUST equal the versions benchmarks/v4_baseline.json was produced with
+# (its 'environment' block): the validation suite compares engine outputs with that baseline to 1e-9, and
+# pandas' version string is part of every engine output. Python itself is pinned in render.yaml (PYTHON_VERSION).
+# Change these only together with a new baseline (scripts/benchmark.py).
 fastapi==0.165.0
 httpx==0.28.1
 joblib==1.6.0
-numpy==2.5.5
-pandas==3.1.1
+numpy==2.4.6
+pandas==3.1.2
 pillow==13.0.0
 psycopg==3.3.9
 psycopg-binary==3.3.9
@@ -11,8 +15,8 @@ pydicom==3.0.2
 python-gdcm==3.2.6
 pydantic_core==2.50.5
 PyYAML==6.0.4
-rdkit==2026.9.2
+rdkit==2026.9.3
 scikit-learn==1.9.1
-scipy==1.18.1
+scipy==1.17.1
 starlette==1.10.0
 uvicorn==0.54.0

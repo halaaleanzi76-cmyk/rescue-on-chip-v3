@@ -234,6 +234,18 @@ export default function Validation() {
       </Card>
 
       <Card>
+        {(() => {
+          const reg = s?.results.find((r) => r.detail && 'baseline_environment' in r.detail)?.detail as
+            { baseline_environment: Record<string, string>; current_environment: Record<string, string>; environment_matches: boolean; environment_mismatches: string[] } | undefined;
+          if (!reg) return null;
+          const env = (e: Record<string, string>) => `Python ${e.python} · NumPy ${e.numpy} · SciPy ${e.scipy} · pandas ${e.pandas}${e.platform ? ` · ${e.platform}` : ''}`;
+          return (
+            <p className={cn('mb-3 text-xs', reg.environment_matches ? 'text-[#3B5268]' : 'font-semibold text-[#C2410C]')} data-testid="text-baseline-environment">
+              {t('val.baselineEnv', { base: env(reg.baseline_environment), now: env(reg.current_environment) })}{' '}
+              {reg.environment_matches ? t('val.baselineEnvMatch') : t('val.baselineEnvMismatch', { k: reg.environment_mismatches.join(', ') })}
+            </p>
+          );
+        })()}
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[760px]" data-testid="table-validation">
             <thead><tr className="text-start text-muted-foreground border-b">
