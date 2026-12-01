@@ -1,0 +1,6 @@
+# Offline validation and evaluation scripts only (not needed by the API server or the deploy):
+#   REAL_WORLD_VALIDATION_EVIDENCE/runs/run_S1_poiseuille1846.py, run_S2_buker2026.py (figures),
+#   artifacts/api-server/v4_eval/evaluate.py, artifacts/api-server/experimental/c_deltar/benchmark.py.
+# Install on top of the runtime requirements:  .venv\Scripts\python.exe -m pip install -r requirements-validation.txt
+-r requirements-windows.txt
+matplotlib>=3.10
