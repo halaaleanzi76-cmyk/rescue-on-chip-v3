@@ -1,5 +1,6 @@
 """Rectangular cross-section option: literature limits, consistency with the shared series, input rules."""
 import importlib.util
+from pathlib import Path
 import json
 import math
 import unittest
@@ -8,8 +9,12 @@ from pydantic import ValidationError
 
 from .config import ExperimentInput
 from .contracts import RunVisualization, SimulationRun
-from .engine import EVIDENCE_RUNS, rect_resistance_si, simulate
+from . import engine
+from .engine import rect_resistance_si, simulate
 from .visualization import derive_visualization
+
+
+EVIDENCE_HELPER = Path(__file__).resolve().parents[3] / "REAL_WORLD_VALIDATION_EVIDENCE" / "runs" / "validation_common.py"
 
 
 def rect(**kw):
@@ -22,10 +27,25 @@ class RectangularChannels(unittest.TestCase):
         self.assertEqual(c.cross_section, "circular")
         self.assertEqual(simulate(c)["geometry"]["cross_section"], "circular")
 
-    def test_one_implementation_shared_with_the_evidence_runs(self):
-        spec = importlib.util.spec_from_file_location("vc_test", EVIDENCE_RUNS)
+    def test_engine_does_not_depend_on_the_evidence_folder(self):
+        import ast
+        import inspect
+        tree = ast.parse(inspect.getsource(engine))
+        docstrings = {id(n.body[0].value) for n in ast.walk(tree)
+                      if isinstance(n, (ast.Module, ast.FunctionDef)) and n.body and isinstance(n.body[0], ast.Expr)}
+        imported = [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
+        imported += [n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
+        self.assertFalse([m for m in imported if "validation_common" in m or m.startswith("importlib")], imported)
+        code_strings = [n.value for n in ast.walk(tree)
+                        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings]
+        self.assertFalse([s for s in code_strings if "REAL_WORLD_VALIDATION_EVIDENCE" in s or "validation_common" in s])
+
+    @unittest.skipUnless(EVIDENCE_HELPER.exists(), "evidence folder not present")
+    def test_evidence_scripts_use_the_engine_implementation(self):
+        spec = importlib.util.spec_from_file_location("vc_test", EVIDENCE_HELPER)
         vc = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(vc)
+        self.assertIs(vc._engine_rect_resistance_si, rect_resistance_si)  # imported, not copied
         self.assertEqual(rect_resistance_si(50e-6, 30e-6, 1e-3, 0.01, nmax=201), vc.rect_resistance_si(50e-6, 30e-6, 1e-3, 0.01))
 
     def test_square_duct_fRe(self):

@@ -17,8 +17,8 @@ FAST = Params(t_end=12.0)
 # The published engine, its validation suite and the packaged evidence must stay byte-identical.
 # A pin is changed only together with a deliberate change to that file, with the reason noted beside it.
 ORIGINAL_SHA256 = {
-    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults: outputs bit-identical to bench-1.0.2).
-    "artifacts/api-server/simulation/engine.py": "7fe9ffa3957144e69dbcfb97503ea7440b62cd08a890931963e9ad3bec0a97c9",
+    # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults bit-identical to bench-1.0.2); duct series moved into the engine.
+    "artifacts/api-server/simulation/engine.py": "fc461130f050d1bc4577e69ccc55b75506d047351bee3d82aa0d5a0538b744ff",
     # Re-pinned 2026-12-01 (v4 pass): optional Fahraeus-Lindqvist viscosity and rectangular cross-section (defaults: outputs bit-identical to bench-1.0.2).
     "artifacts/api-server/simulation/config.py": "0cc788695f8f06f334de18d62c674ff1ec0b73b097adba4f184a67e5e0d5d1f4",
     # Re-pinned 2026-12-01 (v4 pass): category B from the evidence outputs; rheology and rectangular-duct checks; regression check records the baseline environment.

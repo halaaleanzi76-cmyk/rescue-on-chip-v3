@@ -24,8 +24,8 @@ API = Path(__file__).resolve().parents[1]
 ROOT = API.parents[1]
 EVIDENCE = ROOT / "REAL_WORLD_VALIDATION_EVIDENCE"
 SOURCE_PACKAGES = ("simulation", "validation", "vascular")
-# Evidence read by category B, plus the shared duct-resistance code the engine loads from the evidence runs.
-EVIDENCE_GLOBS = ("outputs/SHA256SUMS.txt", "outputs/*/*.json", "sources/extracted/*", "runs/validation_common.py")
+# Evidence read by category B (data only: no engine code lives in the evidence folder).
+EVIDENCE_GLOBS = ("outputs/SHA256SUMS.txt", "outputs/*/*.json", "sources/extracted/*")
 # The engine-regression check compares against this snapshot.
 EXTRA_FILES = (ROOT / "benchmarks" / "v4_baseline.json",)
 _lock = threading.Lock()

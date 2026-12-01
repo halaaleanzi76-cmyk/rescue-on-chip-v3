@@ -16,6 +16,7 @@ API = HERE.parents[1] / "artifacts" / "api-server"
 sys.path.insert(0, str(API))
 
 from simulation.engine import MODEL_VERSION as SIM_VERSION, flow_ul_min  # noqa: E402
+from simulation.engine import rect_resistance_si as _engine_rect_resistance_si  # noqa: E402
 from vascular.contracts import (  # noqa: E402
     VascularNetwork, VascularNode, VascularSegment, VascularSolveInput)
 from vascular.solver import MODEL_VERSION as VASC_VERSION, solve_network  # noqa: E402
@@ -71,10 +72,14 @@ def vascular_dp_pa(q_ul_min: float, radius_m: float, length_m: float, mu: float)
 
 def rect_resistance_si(w, h, mu, length, nmax=201):
     """Exact laminar resistance of a rectangular duct (Fourier series; Bruus, Theoretical Microfluidics, 2008).
-    Independent REFERENCE used for context in S2. It is not part of the engines."""
-    a, b = max(w, h), min(w, h)
-    s = sum(math.tanh(n * math.pi * a / (2 * b)) / n**5 for n in range(1, nmax, 2))
-    return 12 * mu * length / (a * b**3 * (1 - 192 * b / (math.pi**5 * a) * s))
+
+    S2 used this as an independent REFERENCE, written here before the engine had a rectangular option.
+    Since engine bench-1.2.0 the series lives in the engine (simulation.engine.rect_resistance_si) and is
+    imported from there, so there is one implementation; the same arithmetic, moved unchanged. The default
+    of 100 odd terms (nmax=201) is kept so S2 and V reproduce their recorded numbers. Because the engine
+    now contains this formula, agreement between the engine's rectangular path and this reference is not
+    independent evidence (see README, addendum 2026-12-01)."""
+    return _engine_rect_resistance_si(w, h, mu, length, nmax=nmax)
 
 
 def error_stats(rel_errors) -> dict:

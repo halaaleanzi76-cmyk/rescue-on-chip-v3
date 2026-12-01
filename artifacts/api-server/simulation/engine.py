@@ -1,9 +1,7 @@
 """Auditable, uncalibrated hydraulic + tracer calculations, not a disease model."""
 import hashlib
-import importlib.util
 import json
 import math
-from pathlib import Path
 import numpy as np
 import scipy
 import pandas as pd
@@ -18,27 +16,22 @@ from .rheology import FIT_DIAMETER_RANGE_UM, REFERENCE as RHEOLOGY_REFERENCE, re
 #        With both options at their defaults every numerical output equals 1.0.2
 #        (checked against benchmarks/v4_baseline.json by scripts/engine_regression.py).
 MODEL_VERSION = "bench-1.2.0"
-EVIDENCE_RUNS = Path(__file__).resolve().parents[3] / "REAL_WORLD_VALIDATION_EVIDENCE" / "runs" / "validation_common.py"
-_rect = None
 # Odd-term count of the duct series: 1000 terms keep the truncation error below 1e-12 (checked in the
 # validation suite against 10,000 terms); the evidence default of 100 terms leaves about 1e-10.
 RECT_SERIES_NMAX = 2001
 
 
 def rect_resistance_si(w, h, mu, length, nmax=RECT_SERIES_NMAX):
-    """Exact laminar resistance of one rectangular duct [Pa·s/m³].
+    """Exact laminar resistance of one rectangular duct [Pa·s/m³] (Fourier series; Bruus, Theoretical
+    Microfluidics, 2008). nmax bounds the odd terms summed (n = 1, 3, ..., nmax-2).
 
-    One implementation only: this delegates to rect_resistance_si in
-    REAL_WORLD_VALIDATION_EVIDENCE/runs/validation_common.py (Fourier series, Bruus 2008), the
-    function the S2 study and the V verification already use. Loaded on first use, because that
-    module itself imports this engine."""
-    global _rect
-    if _rect is None:
-        spec = importlib.util.spec_from_file_location("validation_common", EVIDENCE_RUNS)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        _rect = module.rect_resistance_si
-    return _rect(w, h, mu, length, nmax=nmax)
+    The only implementation in the repository. The validation evidence scripts
+    (REAL_WORLD_VALIDATION_EVIDENCE/runs/validation_common.py) import it from here, with their own
+    default of nmax=201, so their recorded numbers are unchanged. The engine does not import anything
+    from the evidence folder."""
+    a, b = max(w, h), min(w, h)
+    s = sum(math.tanh(n * math.pi * a / (2 * b)) / n**5 for n in range(1, nmax, 2))
+    return 12 * mu * length / (a * b**3 * (1 - 192 * b / (math.pi**5 * a) * s))
 METHODS = ["stop_flow", "pressure_controlled", "equalized"]
 LABELS = {"stop_flow": "Stop-flow selector", "pressure_controlled": "Pressure-controlled", "equalized": "Proposed equalization"}
 
